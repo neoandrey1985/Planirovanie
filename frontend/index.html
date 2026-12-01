@@ -1780,7 +1780,20 @@ function migrate(d){
  if(!Array.isArray(d.portfolio))d.portfolio=[
   {id:'PO-01',name:'Маркетплейс (текущий)',status:'Жёлтый',health:0.62,velocity:34,budget:8000000,spent:3200000,progress:0.45,owner:'PMO',note:'Активный проект'},
   {id:'PO-02',name:'Мобильное приложение',status:'Зелёный',health:0.82,velocity:28,budget:5000000,spent:1500000,progress:0.30,owner:'Mobile Lead',note:'По плану'},
-  {id:'PO-03',name:'Миграция в облако',status:'Красный',health:0.48,velocity:18,budget:6000000,spent:4800000,progress:0.70,owner:'Platform',note:'Перерасход, риск сроков'}];
+  {id:'PO-03',name:'Миграция в облако',status:'Красный',health:0.48,velocity:18,budget:6000000,spent:4800000,progress:0.70,owner:'Platform',note:'Перерасход, риск сроков'},
+  // v1.58: история проектов из экспорта Claude.ai (projects + frames)
+  {id:'PO-04',name:'How to use Claude',status:'Зелёный',health:0.90,velocity:0,budget:0,spent:0,progress:1.00,owner:'Andrey',note:'Claude Projects · стартовый гайд (создан 2026-06-27, обновлён 2026-07-08); документ «Claude prompting guide.md»'},
+  {id:'PO-05',name:'Sprint PRO — дашборд планирования',status:'Зелёный',health:0.85,velocity:0,budget:0,spent:0,progress:1.00,owner:'Andrey',note:'Claude Frames · дашборд по книге «Планирование_спринта_PRO.xlsx» (28 листов); артефакт 2026-08-04'},
+  {id:'PO-06',name:'Планирование спринтов — приложение',status:'Зелёный',health:0.88,velocity:0,budget:0,spent:0,progress:1.00,owner:'Andrey',note:'Claude Frames · прототип SPA (18 версий, 2026-08-04…2026-09-11); предшественник текущего приложения Planirovanie'}];
+ else if(d.portfolio.length){
+  // дозаполнить историю из экспорта Claude только в непустом портфеле
+  // (пустой массив после «Новый проект» не трогаем)
+  const hist=[
+   {id:'PO-04',name:'How to use Claude',status:'Зелёный',health:0.90,velocity:0,budget:0,spent:0,progress:1.00,owner:'Andrey',note:'Claude Projects · стартовый гайд (создан 2026-06-27, обновлён 2026-07-08); документ «Claude prompting guide.md»'},
+   {id:'PO-05',name:'Sprint PRO — дашборд планирования',status:'Зелёный',health:0.85,velocity:0,budget:0,spent:0,progress:1.00,owner:'Andrey',note:'Claude Frames · дашборд по книге «Планирование_спринта_PRO.xlsx» (28 листов); артефакт 2026-08-04'},
+   {id:'PO-06',name:'Планирование спринтов — приложение',status:'Зелёный',health:0.88,velocity:0,budget:0,spent:0,progress:1.00,owner:'Andrey',note:'Claude Frames · прототип SPA (18 версий, 2026-08-04…2026-09-11); предшественник текущего приложения Planirovanie'}];
+  hist.forEach(p=>{if(!d.portfolio.some(x=>x.id===p.id||x.name===p.name))d.portfolio.push(Object.assign({},p));});
+ }
  // v1.43: здоровье и производительность кросс-функциональной команды
  if(!Array.isArray(d.teamHealth))d.teamHealth=[
   {id:'HC-01',date:'2026-09-11',sprint:3,dimension:'Поставка ценности',rating:'Зелёный',trend:'Растёт',note:'Регулярные демо принимаются'},
@@ -6035,9 +6048,11 @@ const NAV=[
  {g:'Система',items:[['params','Параметры','⚙️'],['integrations','Интеграции','🔌'],['calendar','Календарь','📅'],['budget','Бюджет','💰'],['checks','Проверки данных','🧪'],['eda','EDA отчёт','🔬'],['audit','Журнал событий','🧾']]},
  {g:'Справка',items:[['faq','FAQ','❓'],['support','Support','🛟']]},
 ];
-const APP_VERSION='1.57.0';const APP_DATE='2026-11-27';
+const APP_VERSION='1.58.0';const APP_DATE='2026-12-01';
 const APP_ABOUT='Кросс-функциональная команда — это группа специалистов из разных областей (разработчиков, дизайнеров, маркетологов, аналитиков, менеджеров и других), которые объединяются для работы над одним конкретным проектом или задачей. Ключевая идея в том, чтобы собрать внутри команды всех необходимых экспертов, чтобы она могла самостоятельно пройти путь от идеи до результата, не передавая задачу последовательно из одного отдела в другой.';
 const CHANGELOG=[
+ {v:'1.58.0',date:'2026-12-01',items:[
+   'Портфель: в историю проектов добавлены записи из экспорта Claude.ai — стартовый проект «How to use Claude», артефакт «Sprint PRO — дашборд планирования» и прототип «Планирование спринтов — приложение» (18 версий Frames); при загрузке непустого портфеля недостающие записи дозаполняются, пустой портфель после «Новый проект» не трогается.']},
  {v:'1.57.0',date:'2026-11-27',items:[
    'Kanban-доска: администратор может менять порядок колонок перетаскиванием за ⠿ — в том числе сразу после добавления новой колонки; порядок сохраняется в настройках доски и действует на всех вкладках со статусами (ролевые доски, «Все задачи», релизная доска).']},
  {v:'1.56.1',date:'2026-10-30',items:[

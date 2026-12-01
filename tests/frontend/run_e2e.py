@@ -1132,6 +1132,35 @@ def main():
             assert r['grew'], 'portfolio snapshot did not add/update entry'
         case('pm-registers: change/issues/stakeholders/... + portfolio snapshot', t_pm)
 
+        # ---- 29b. Portfolio history from Claude.ai export (v1.58) ----
+        def t_portfolio_claude():
+            r = page.evaluate("""()=>{try{
+              // Seed path: fresh SEED via migrate must include PO-04..06.
+              const seeded=migrate(JSON.parse(JSON.stringify(SEED)));
+              const ids=(seeded.portfolio||[]).map(x=>x.id);
+              const seedOk=['PO-04','PO-05','PO-06'].every(id=>ids.includes(id));
+              // Merge path: non-empty portfolio without Claude ids → migrate restores them.
+              // Empty portfolio (мастер «Новый проект») must stay empty.
+              const snap=JSON.stringify(ST.portfolio||[]);
+              ST.portfolio=(ST.portfolio||[]).filter(x=>!/^PO-0[456]$/.test(x.id)
+                &&!/How to use Claude|Sprint PRO|Планирование спринтов — приложение/.test(x.name||''));
+              if(!ST.portfolio.length)ST.portfolio=[{id:'PO-01',name:'Маркетплейс (текущий)',status:'Жёлтый',health:0.62,velocity:34,budget:0,spent:0,progress:0.1,owner:'PMO',note:'t'}];
+              const before=ST.portfolio.length;
+              migrate(ST);
+              const afterIds=(ST.portfolio||[]).map(x=>x.id);
+              const merged=['PO-04','PO-05','PO-06'].every(id=>afterIds.includes(id));
+              const grew=(ST.portfolio||[]).length>=before+3;
+              ST.portfolio=[]; migrate(ST); const blankStaysEmpty=Array.isArray(ST.portfolio)&&ST.portfolio.length===0;
+              ST.portfolio=JSON.parse(snap);
+              return {seedOk, merged, grew, blankStaysEmpty, seedCount:(seeded.portfolio||[]).length, names:(seeded.portfolio||[]).map(x=>x.name)};
+            }catch(e){return 'ERR:'+e.message;}}""")
+            assert isinstance(r, dict), 'portfolio claude history failed: ' + str(r)
+            assert r.get('seedOk'), 'SEED portfolio missing Claude history: ' + str(r)
+            assert r.get('merged') and r.get('grew'), 'migrate() did not merge Claude history: ' + str(r)
+            assert r.get('blankStaysEmpty'), 'empty portfolio must stay empty after migrate (Новый проект)'
+            assert r.get('seedCount', 0) >= 6, 'seed portfolio should include demo + Claude history'
+        case('portfolio: Claude export history (PO-04..06) seeded/merged', t_portfolio_claude)
+
         # ---- 30. Team health & performance package (v1.43) ----
         def t_health_perf():
             r = page.evaluate("""()=>{try{
