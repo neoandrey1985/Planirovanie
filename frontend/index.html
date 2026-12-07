@@ -410,6 +410,34 @@ body.noadmin #rst,body.noadmin #imp{display:none}
 .chat-input input{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:9px 11px;font-family:inherit;font-size:13px}
 .chat-input .btn{padding:8px 13px}
 @media(max-width:560px){.chat-panel{right:8px;left:8px;width:auto;bottom:78px}.chat-fab{right:14px;bottom:14px}}
+/* ---------- Wiki / база знаний ---------- */
+.wiki-layout{display:grid;grid-template-columns:200px 240px 1fr;gap:12px;min-height:520px;align-items:stretch}
+@media(max-width:1100px){.wiki-layout{grid-template-columns:1fr;}}
+.wiki-pane{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px;overflow:auto}
+.wiki-pane h3{margin:0 0 10px;font-size:13px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.wiki-space{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;cursor:pointer;font-size:13.5px;border:1px solid transparent}
+.wiki-space:hover{background:var(--panel2)}.wiki-space.on{background:var(--accent-soft);border-color:var(--accent);font-weight:700}
+.wiki-tree{list-style:none;margin:0;padding:0}
+.wiki-tree li{margin:0}
+.wiki-row{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:13px;border:1px solid transparent}
+.wiki-row:hover{background:var(--panel2)}.wiki-row.on{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+.wiki-row .w-indent{flex:0 0 auto;color:var(--muted);font-size:11px}
+.wiki-row .w-st{font-size:10px;color:var(--muted);margin-left:auto}
+.wiki-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.wiki-meta{font-size:12px;color:var(--muted)}
+.wiki-title{width:100%;font-size:20px;font-weight:700;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:10px 12px;font-family:inherit;margin-bottom:8px}
+.wiki-body{width:100%;min-height:280px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;resize:vertical}
+.wiki-read{font-size:14px;line-height:1.65;color:var(--ink)}
+.wiki-read h1,.wiki-read h2,.wiki-read h3{margin:14px 0 8px}
+.wiki-read p{margin:0 0 10px}
+.wiki-read ul{margin:0 0 10px;padding-left:20px}
+.wiki-read code{background:var(--panel2);padding:1px 5px;border-radius:6px;font-size:12.5px}
+.wiki-read pre{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow:auto;font-size:12.5px}
+.wiki-live{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0;background:var(--panel2)}
+.wiki-live .wl-h{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em}
+.wiki-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px;margin:2px 4px 2px 0;background:var(--panel)}
+.wiki-chip button{border:none;background:transparent;cursor:pointer;color:var(--muted);font-size:12px;padding:0 2px}
+.wiki-search{width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:8px 10px;font-family:inherit;font-size:13px;margin-bottom:8px}
 /* ---------- change history (all pages) ---------- */
 .changelog{margin-top:24px}
 .changelog details{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
@@ -709,7 +737,7 @@ body.ro .depc button,body.ro .depm select{display:none}
  </div>
 </div></header>
 <div class="shell"><aside class="side" id="side"><nav id="nav"></nav><div class="side-foot" id="sidefoot"></div></aside><div class="scrim" id="scrim"></div>
-<main id="main"><section class="view" id="v_myday"></section><section class="view" id="v_profile"></section><section class="view" id="v_dash"></section><section class="view" id="v_board"></section><section class="view" id="v_kanban"></section><section class="view" id="v_backlog"></section><section class="view" id="v_team"></section><section class="view" id="v_starmap"></section><section class="view" id="v_roadmap"></section><section class="view" id="v_quarters"></section><section class="view" id="v_rice"></section><section class="view" id="v_wsjf"></section><section class="view" id="v_moscow"></section><section class="view" id="v_sprintGoals"></section><section class="view" id="v_gantt"></section><section class="view" id="v_hgantt"></section><section class="view" id="v_deps"></section><section class="view" id="v_piboard"></section><section class="view" id="v_releases"></section><section class="view" id="v_milestones"></section><section class="view" id="v_debt"></section><section class="view" id="v_okr"></section><section class="view" id="v_budget"></section><section class="view" id="v_analytics"></section><section class="view" id="v_risks"></section><section class="view" id="v_bugs"></section><section class="view" id="v_daily"></section><section class="view" id="v_grooming"></section><section class="view" id="v_demo"></section><section class="view" id="v_vacation"></section><section class="view" id="v_birthdays"></section><section class="view" id="v_retro"></section><section class="view" id="v_agile"></section><section class="view" id="v_calendar"></section><section class="view" id="v_scope"></section><section class="view" id="v_checks"></section><section class="view" id="v_eda"></section><section class="view" id="v_integrations"></section><section class="view" id="v_params"></section><section class="view" id="v_faq"></section><section class="view" id="v_support"></section><section class="view" id="v_audit"></section><section class="view" id="v_evm"></section><section class="view" id="v_changes"></section><section class="view" id="v_issues"></section><section class="view" id="v_stakeholders"></section><section class="view" id="v_statusreport"></section><section class="view" id="v_decisions"></section><section class="view" id="v_wbs"></section><section class="view" id="v_storymap"></section><section class="view" id="v_impediments"></section><section class="view" id="v_poker"></section><section class="view" id="v_lessons"></section><section class="view" id="v_raci"></section><section class="view" id="v_portfolio"></section><section class="view" id="v_busfactor"></section><section class="view" id="v_healthcheck"></section><section class="view" id="v_dora"></section><section class="view" id="v_incidents"></section></main></div>
+<main id="main"><section class="view" id="v_myday"></section><section class="view" id="v_profile"></section><section class="view" id="v_dash"></section><section class="view" id="v_board"></section><section class="view" id="v_kanban"></section><section class="view" id="v_backlog"></section><section class="view" id="v_team"></section><section class="view" id="v_starmap"></section><section class="view" id="v_roadmap"></section><section class="view" id="v_quarters"></section><section class="view" id="v_rice"></section><section class="view" id="v_wsjf"></section><section class="view" id="v_moscow"></section><section class="view" id="v_sprintGoals"></section><section class="view" id="v_gantt"></section><section class="view" id="v_hgantt"></section><section class="view" id="v_deps"></section><section class="view" id="v_piboard"></section><section class="view" id="v_releases"></section><section class="view" id="v_milestones"></section><section class="view" id="v_debt"></section><section class="view" id="v_okr"></section><section class="view" id="v_budget"></section><section class="view" id="v_analytics"></section><section class="view" id="v_risks"></section><section class="view" id="v_bugs"></section><section class="view" id="v_daily"></section><section class="view" id="v_grooming"></section><section class="view" id="v_demo"></section><section class="view" id="v_vacation"></section><section class="view" id="v_birthdays"></section><section class="view" id="v_retro"></section><section class="view" id="v_agile"></section><section class="view" id="v_calendar"></section><section class="view" id="v_scope"></section><section class="view" id="v_checks"></section><section class="view" id="v_eda"></section><section class="view" id="v_integrations"></section><section class="view" id="v_params"></section><section class="view" id="v_faq"></section><section class="view" id="v_support"></section><section class="view" id="v_audit"></section><section class="view" id="v_evm"></section><section class="view" id="v_changes"></section><section class="view" id="v_issues"></section><section class="view" id="v_stakeholders"></section><section class="view" id="v_statusreport"></section><section class="view" id="v_decisions"></section><section class="view" id="v_wbs"></section><section class="view" id="v_storymap"></section><section class="view" id="v_impediments"></section><section class="view" id="v_poker"></section><section class="view" id="v_lessons"></section><section class="view" id="v_raci"></section><section class="view" id="v_wiki"></section><section class="view" id="v_portfolio"></section><section class="view" id="v_busfactor"></section><section class="view" id="v_healthcheck"></section><section class="view" id="v_dora"></section><section class="view" id="v_incidents"></section></main></div>
 <div class="palette" id="palette"><div class="pbox"><input class="pin" id="pin" placeholder="Поиск раздела или действия…" autocomplete="off"><div class="plist" id="plist"></div></div></div>
 <div class="role-pop" id="rolepop"></div>
 <div class="modal" id="accmodal"><div class="mbox">
@@ -1794,6 +1822,25 @@ function migrate(d){
    {id:'PO-06',name:'Планирование спринтов — приложение',status:'Зелёный',health:0.88,velocity:0,budget:0,spent:0,progress:1.00,owner:'Andrey',note:'Claude Frames · прототип SPA (18 версий, 2026-08-04…2026-09-11); предшественник текущего приложения Planirovanie'}];
   hist.forEach(p=>{if(!d.portfolio.some(x=>x.id===p.id||x.name===p.name))d.portfolio.push(Object.assign({},p));});
  }
+
+ // v1.59: база знаний (wiki) — пространства и страницы
+ // пустые массивы после «Новый проект» не трогаем (как portfolio)
+ if(!Array.isArray(d.wikiSpaces))d.wikiSpaces=[
+  {id:'WS-01',name:'Проект',kind:'project',homePageId:'WP-01',owner:'PMO',visibility:'team'}];
+ if(!Array.isArray(d.wikiPages))d.wikiPages=[
+  {id:'WP-01',spaceId:'WS-01',parentId:'',title:'Обзор проекта',slug:'overview',status:'published',labels:['обзор'],
+   links:[{type:'task',id:'T-01'}],author:'PMO',updatedBy:'PMO',updatedAt:'2026-09-10',history:[],
+   body:'# Обзор проекта\n\nЖивая страница знаний команды. Ниже — метрики текущего спринта и портфеля.\n\n```wiki-live sprint-kpis\n```\n\n```wiki-live portfolio-rag\n```\n\nСвязанная задача: [[task:T-01]].'},
+  {id:'WP-02',spaceId:'WS-01',parentId:'WP-01',title:'Риски и статус',slug:'risks-status',status:'published',labels:['риски','статус'],
+   links:[{type:'release',id:'R-1'}],author:'PMO',updatedBy:'PMO',updatedAt:'2026-09-12',history:[],
+   body:'# Риски и статус\n\nОткрытые риски проекта (live):\n\n```wiki-live risks-open\n```\n\nСостав релиза R-1:\n\n```wiki-live release-scope\nrelease: R-1\n```'}];
+ (d.wikiPages||[]).forEach(pg=>{
+  if(!Array.isArray(pg.labels))pg.labels=[];
+  if(!Array.isArray(pg.links))pg.links=[];
+  if(!Array.isArray(pg.history))pg.history=[];
+  if(pg.body==null)pg.body='';
+  if(!pg.status)pg.status='draft';
+ });
  // v1.43: здоровье и производительность кросс-функциональной команды
  if(!Array.isArray(d.teamHealth))d.teamHealth=[
   {id:'HC-01',date:'2026-09-11',sprint:3,dimension:'Поставка ценности',rating:'Зелёный',trend:'Растёт',note:'Регулярные демо принимаются'},
@@ -3664,6 +3711,7 @@ function views(){
  setView('raci','RACI','Матрица ответственности: для каждой активности — Responsible / Accountable / Consulted / Informed.',raciView());
  setView('profile','Мой профиль','Кто вы в команде, ваша работа и время, упоминания на доске и личные настройки (тема, плотность, стартовая страница, пароль).',profileView());
  setView('myday','Мой день','Ваши задачи текущего спринта, блокеры и ближайшие события команды — стартовая страница.',mydayView());
+ setView('wiki','База знаний','Проектная вики: пространства, дерево страниц, версии, связи с бэклогом и live-блоки метрик.',wikiView());
  setView('portfolio','Портфель','Портфельный обзор нескольких проектов: статус RAG, health, velocity, бюджет и прогресс; снимок текущего проекта одной кнопкой.',portfolioView());
  setView('busfactor','Bus factor / покрытие компетенций','Риск ключевого человека: сколько людей владеют каждым навыком (из Star Map), одиночные точки отказа и непокрытые навыки.',busFactorView());
  setView('healthcheck','Team Health Check','Периодическая самооценка здоровья команды (модель Spotify Squad): светофор и тренд по измерениям.',healthCheckView());
@@ -5091,6 +5139,339 @@ function raciView(){const w=document.createElement('div');
  lg.innerHTML='<p class="ctitle">Матрица ответственности (RACI)</p><p style="font-size:13px;color:var(--muted);line-height:1.7;margin:0">'
   +'Для каждой активности распределяются роли: <b>R</b> (Responsible) — кто выполняет, <b>A</b> (Accountable) — кто отвечает за результат (ровно один!), <b>C</b> (Consulted) — с кем советуются, <b>I</b> (Informed) — кого информируют. Правило здоровья: у каждой строки один и только один <b>A</b>.</p>';
  w.appendChild(lg);return w;}
+/* ---- E0: база знаний (wiki) — пространства, дерево, версии, связи, live-блоки ---- */
+var WIKI={spaceId:'',pageId:'',mode:'view',q:''};
+var WIKI_TEMPLATES=[
+ {k:'blank',name:'Пустая страница',title:'Новая страница',body:'# Новая страница\n\n'},
+ {k:'meeting',name:'Протокол встречи',title:'Протокол встречи',body:'# Протокол встречи\n\n**Дата:** \n**Участники:** \n\n## Повестка\n- \n\n## Решения\n- \n\n## Action items\n- [ ] \n'},
+ {k:'adr',name:'ADR (развёрнутый)',title:'ADR: ',body:'# ADR: название\n\n## Контекст\n\n## Варианты\n\n## Решение\n\n## Последствия\n'},
+ {k:'sprint',name:'Обзор спринта',title:'Обзор спринта',body:'# Обзор спринта\n\n```wiki-live sprint-kpis\n```\n\n## Фокус\n\n## Риски\n\n```wiki-live risks-open\n```\n'},
+ {k:'release',name:'Релизные notes',title:'Релизные notes',body:'# Релиз\n\n```wiki-live release-scope\nrelease: R-1\n```\n\n## Что вошло\n\n## Известные ограничения\n'}
+];
+function wikiSpaces(){return ST.wikiSpaces||(ST.wikiSpaces=[]);}
+function wikiPages(){return ST.wikiPages||(ST.wikiPages=[]);}
+function wikiCanRead(pg){
+ if(!pg)return false;
+ const sp=(wikiSpaces().find(s=>s.id===pg.spaceId)||{});
+ const vis=sp.visibility||'team';
+ if(vis==='admin'&&!PERM.canAdmin)return false;
+ if(vis==='editors'&&!PERM.canEdit)return false;
+ if(pg.status==='draft'&&!PERM.canEdit)return false;
+ if(pg.status==='archived'&&!PERM.canEdit)return false;
+ return true;
+}
+function wikiEnsureSel(){
+ const spaces=wikiSpaces();
+ if(!spaces.length)return;
+ if(!WIKI.spaceId||!spaces.some(s=>s.id===WIKI.spaceId))WIKI.spaceId=spaces[0].id;
+ const pages=wikiPages().filter(p=>p.spaceId===WIKI.spaceId&&wikiCanRead(p));
+ if(!pages.length){WIKI.pageId='';return;}
+ if(!WIKI.pageId||!pages.some(p=>p.id===WIKI.pageId)){
+  const sp=spaces.find(s=>s.id===WIKI.spaceId);WIKI.pageId=(sp&&sp.homePageId&&pages.some(p=>p.id===sp.homePageId))?sp.homePageId:pages[0].id;
+ }
+}
+function wikiWho(){return (typeof AUTH!=='undefined'&&AUTH&&(AUTH.user||AUTH.username))||(PERM.role||'user');}
+function wikiPushHistory(pg){
+ if(!pg)return;
+ if(!Array.isArray(pg.history))pg.history=[];
+ pg.history.unshift({at:todayISO(),by:wikiWho(),title:pg.title||'',body:pg.body||''});
+ if(pg.history.length>20)pg.history.length=20;
+}
+function wikiSlug(s){return String(s||'').toLowerCase().replace(/[^a-z0-9а-яё_-]+/gi,'-').replace(/^-+|-+$/g,'').slice(0,48)||'page';}
+function wikiCreatePage(tpl){
+ if(!PERM.canEdit){toast('Только для редактора/администратора');return;}
+ wikiEnsureSel();if(!WIKI.spaceId){toast('Сначала создайте пространство');return;}
+ const t=tpl||WIKI_TEMPLATES[0];
+ const arr=wikiPages();
+ const id=genId(arr,'id','WP-');
+ const pg={id:id,spaceId:WIKI.spaceId,parentId:WIKI.pageId||'',title:t.title||'Новая страница',slug:wikiSlug(t.title||id),
+  body:t.body||'',status:'draft',labels:[],links:[],history:[],author:wikiWho(),updatedBy:wikiWho(),updatedAt:todayISO()};
+ arr.push(pg);WIKI.pageId=id;WIKI.mode='edit';
+ save();if(typeof auditClient==='function')auditClient('wiki_page_create',id);
+ views();activate('wiki');toast('Страница создана');
+}
+function wikiCreateSpace(){
+ if(!PERM.canAdmin){toast('Только администратор создаёт пространства');return;}
+ const name=(prompt('Название пространства:','Команда')||'').trim();if(!name)return;
+ const arr=wikiSpaces();const id=genId(arr,'id','WS-');
+ arr.push({id:id,name:name,kind:'team',homePageId:'',owner:wikiWho(),visibility:'team'});
+ WIKI.spaceId=id;WIKI.pageId='';WIKI.mode='view';
+ save();views();activate('wiki');toast('Пространство создано');
+}
+function wikiSavePage(fields){
+ if(!PERM.canEdit){toast('Только для редактора/администратора');return;}
+ const pg=wikiPages().find(p=>p.id===WIKI.pageId);if(!pg)return;
+ wikiPushHistory(pg);
+ Object.assign(pg,fields||{});
+ pg.updatedBy=wikiWho();pg.updatedAt=todayISO();
+ if(!pg.slug)pg.slug=wikiSlug(pg.title);
+ save();if(typeof auditClient==='function')auditClient('wiki_page_save',pg.id);
+ toast('Страница сохранена');
+}
+function wikiRestoreVersion(idx){
+ if(!PERM.canEdit){toast('Только для редактора/администратора');return;}
+ const pg=wikiPages().find(p=>p.id===WIKI.pageId);if(!pg||!pg.history||!pg.history[idx])return;
+ const h=pg.history[idx];
+ wikiPushHistory(pg);
+ pg.title=h.title;pg.body=h.body;pg.updatedBy=wikiWho();pg.updatedAt=todayISO();
+ WIKI.mode='edit';save();views();activate('wiki');toast('Версия восстановлена');
+}
+function wikiAddLink(){
+ if(!PERM.canEdit){toast('Только для редактора/администратора');return;}
+ const pg=wikiPages().find(p=>p.id===WIKI.pageId);if(!pg)return;
+ const type=(prompt('Тип связи: task / decision / release / sprint','task')||'').trim().toLowerCase();
+ if(!['task','decision','release','sprint'].includes(type)){toast('Неизвестный тип');return;}
+ let id='';
+ if(type==='task'){id=(prompt('ID задачи (например T-01):','T-01')||'').trim();}
+ else if(type==='decision'){id=(prompt('ID решения (DC-01):','DC-01')||'').trim();}
+ else if(type==='release'){id=(prompt('ID релиза (R-1):','R-1')||'').trim();}
+ else {id=(prompt('Номер спринта:','3')||'').trim();}
+ if(!id)return;
+ if(!Array.isArray(pg.links))pg.links=[];
+ if(pg.links.some(x=>x.type===type&&String(x.id)===String(id))){toast('Связь уже есть');return;}
+ pg.links.push({type:type,id:id});
+ const token='[['+type+':'+id+']]';
+ if((pg.body||'').indexOf(token)<0)pg.body=(pg.body||'')+'\n\nСвязь: '+token+'\n';
+ pg.updatedBy=wikiWho();pg.updatedAt=todayISO();
+ save();views();activate('wiki');toast('Связь добавлена');
+}
+function wikiInsertLive(kind){
+ if(!PERM.canEdit){toast('Только для редактора/администратора');return;}
+ const pg=wikiPages().find(p=>p.id===WIKI.pageId);if(!pg)return;
+ let block='\n\n```wiki-live '+kind+'\n```\n';
+ if(kind==='release-scope')block='\n\n```wiki-live release-scope\nrelease: R-1\n```\n';
+ if(kind==='task-table')block='\n\n```wiki-live task-table\nsprint: current\n```\n';
+ pg.body=(pg.body||'')+block;WIKI.mode='edit';
+ save();views();activate('wiki');toast('Live-блок вставлен');
+}
+function wikiSnapshotLive(){
+ if(!PERM.canEdit){toast('Только для редактора/администратора');return;}
+ const pg=wikiPages().find(p=>p.id===WIKI.pageId);if(!pg)return;
+ wikiPushHistory(pg);
+ pg.body=wikiMaterializeLive(pg.body||'');
+ pg.updatedBy=wikiWho();pg.updatedAt=todayISO();
+ save();views();activate('wiki');toast('Live-блоки зафиксированы снимком');
+}
+function wikiParseLiveArgs(raw){
+ const o={};String(raw||'').split(/\n/).forEach(line=>{
+  const m=line.match(/^\s*([a-zA-Z0-9_-]+)\s*:\s*(.+?)\s*$/);
+  if(m)o[m[1].toLowerCase()]=m[2].trim();
+ });return o;
+}
+function wikiLiveHtml(kind,args){
+ const C=(typeof compute==='function')?compute():{};
+ const a=args||{};
+ if(kind==='sprint-kpis'){
+  const cur=C.cur!=null?C.cur:'—';
+  let say='—';try{const sd=typeof sayDo==='function'?sayDo(C):null;if(sd&&sd.avg!=null)say=pctf(sd.avg);}catch(e){}
+  return '<div class="wiki-live"><div class="wl-h">Sprint KPIs · спринт #'+esc(cur)+'</div>'
+   +'<div class="grid kpis">'+kpiCard('Velocity',fmt(C.avgVel,1),'средняя','neut')+kpiCard('Health',pctf(C.health),'команда',C.health>=.8?'good':C.health>=.6?'warn':'crit')
+   +kpiCard('Остаток',fmt(C.remain,1),'SP','neut')+kpiCard('Say/Do',say,'последний','neut')+'</div></div>';
+ }
+ if(kind==='risks-open'){
+  const risks=(ST.risks||[]).filter(r=>r.status!=='Закрыт'&&r.status!=='Снят');
+  let rows=risks.slice(0,12).map(r=>'<tr><td>'+esc(r.id||'')+'</td><td>'+esc(r.title||r.name||'')+'</td><td>'+esc(r.severity||r.sev||'')+'</td><td>'+esc(r.status||'')+'</td></tr>').join('');
+  if(!rows)rows='<tr><td colspan="4" style="color:var(--muted)">Открытых рисков нет</td></tr>';
+  return '<div class="wiki-live"><div class="wl-h">Открытые риски · '+risks.length+'</div><div class="twrap"><table><tr><th>ID</th><th>Риск</th><th>Severity</th><th>Статус</th></tr>'+rows+'</table></div></div>';
+ }
+ if(kind==='portfolio-rag'){
+  const po=ST.portfolio||[];
+  let rows=po.map(x=>'<tr><td>'+esc(x.id||'')+'</td><td>'+esc(x.name||'')+'</td><td>'+esc(x.status||'')+'</td><td>'+pctf(x.health)+'</td><td>'+pctf(x.progress)+'</td></tr>').join('');
+  if(!rows)rows='<tr><td colspan="5" style="color:var(--muted)">Портфель пуст</td></tr>';
+  return '<div class="wiki-live"><div class="wl-h">Портфель RAG</div><div class="twrap"><table><tr><th>ID</th><th>Проект</th><th>RAG</th><th>Health</th><th>Прогресс</th></tr>'+rows+'</table></div></div>';
+ }
+ if(kind==='release-scope'){
+  const rel=a.release||((ST.releases||[])[0]||{}).id||'';
+  const tasks=(ST.tasks||[]).filter(t=>String(t.release||'')===String(rel));
+  let rows=tasks.slice(0,30).map(t=>'<tr><td>'+esc(t.id)+'</td><td>'+esc(t.title||'')+'</td><td>'+esc(t.status||'')+'</td><td>'+esc(t.est||'')+'</td></tr>').join('');
+  if(!rows)rows='<tr><td colspan="4" style="color:var(--muted)">Нет задач в релизе '+esc(rel)+'</td></tr>';
+  return '<div class="wiki-live"><div class="wl-h">Состав релиза '+esc(rel)+' · '+tasks.length+'</div><div class="twrap"><table><tr><th>ID</th><th>Задача</th><th>Статус</th><th>SP</th></tr>'+rows+'</table></div></div>';
+ }
+ if(kind==='task-table'){
+  let sprint=a.sprint;if(!sprint||sprint==='current')sprint=C.cur;
+  const tasks=(ST.tasks||[]).filter(t=>String(t.sprint||'')===String(sprint)&&t.type!=='Эпик');
+  let rows=tasks.slice(0,40).map(t=>'<tr><td>'+esc(t.id)+'</td><td>'+esc(t.title||'')+'</td><td>'+esc(t.role||'')+'</td><td>'+esc(t.status||'')+'</td></tr>').join('');
+  if(!rows)rows='<tr><td colspan="4" style="color:var(--muted)">Нет задач в спринте #'+esc(sprint)+'</td></tr>';
+  return '<div class="wiki-live"><div class="wl-h">Задачи спринта #'+esc(sprint)+'</div><div class="twrap"><table><tr><th>ID</th><th>Задача</th><th>Роль</th><th>Статус</th></tr>'+rows+'</table></div></div>';
+ }
+ return '<div class="wiki-live"><div class="wl-h">'+esc(kind)+'</div><p style="margin:0;color:var(--muted)">Неизвестный live-блок</p></div>';
+}
+function wikiMaterializeLive(md){
+ return String(md||'').replace(/```wiki-live([^\n`]*)\n([\s\S]*?)```/g,function(_,head,body){
+  const kind=(String(head||'').trim().split(/\s+/)[0]||wikiParseLiveArgs(body).type||'sprint-kpis').trim();
+  const args=wikiParseLiveArgs(body);if(head&&head.trim().split(/\s+/).length>1){/* kind only in head */}
+  // turn live html into plain markdown snapshot table-ish text
+  const tmp=document.createElement('div');tmp.innerHTML=wikiLiveHtml(kind,args);
+  const text=tmp.innerText.replace(/\n{3,}/g,'\n\n').trim();
+  return '<!-- snapshot:'+kind+' '+todayISO()+' -->\n\n'+text+'\n';
+ });
+}
+function wikiRenderMd(md){
+ let s=String(md||'');
+ // extract live blocks first to placeholders
+ const lives=[];
+ s=s.replace(/```wiki-live([^\n`]*)\n([\s\S]*?)```/g,function(_,head,body){
+  const kind=(String(head||'').trim().split(/\s+/)[0]||wikiParseLiveArgs(body).type||'sprint-kpis').trim();
+  const args=wikiParseLiveArgs(body);
+  const i=lives.length;lives.push(wikiLiveHtml(kind,args));
+  return '\n%%LIVE'+i+'%%\n';
+ });
+ s=esc(s);
+ s=s.replace(/^### (.*)$/gm,'<h3>$1</h3>').replace(/^## (.*)$/gm,'<h2>$1</h2>').replace(/^# (.*)$/gm,'<h1>$1</h1>');
+ s=s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');
+ s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
+ s=s.replace(/\[\[(task|decision|release|sprint):([^\]]+)\]\]/g,function(_,ty,id){
+  const goto=ty==='task'?'backlog':ty==='decision'?'decisions':ty==='release'?'releases':'roadmap';
+  return '<a href="#" data-wiki-ref="'+esc(ty)+':'+esc(id)+'" data-goto="'+goto+'">'+esc(ty)+':'+esc(id)+'</a>';
+ });
+ s=s.replace(/(^|\n)- (.*)/g,'$1<ul><li>$2</li></ul>').replace(/<\/ul>\n<ul>/g,'');
+ s=s.replace(/\n{2,}/g,'</p><p>').replace(/^/,'<p>').replace(/$/,'</p>');
+ s=s.replace(/<p><h/g,'<h').replace(/<\/h(\d)><\/p>/g,'</h$1>');
+ s=s.replace(/%%LIVE(\d+)%%/g,function(_,i){return lives[+i]||'';});
+ return s;
+}
+function wikiTreeHtml(spaceId,q){
+ const pages=wikiPages().filter(p=>p.spaceId===spaceId&&wikiCanRead(p));
+ const qq=String(q||'').trim().toLowerCase();
+ const filtered=qq?pages.filter(p=>((p.title||'')+' '+(p.body||'')+' '+(p.labels||[]).join(' ')).toLowerCase().indexOf(qq)>=0):pages;
+ const byParent={};filtered.forEach(p=>{const k=p.parentId||'';(byParent[k]=byParent[k]||[]).push(p);});
+ Object.keys(byParent).forEach(k=>byParent[k].sort((a,b)=>(a.ord||0)-(b.ord||0)||String(a.title).localeCompare(String(b.title),'ru')));
+ function walk(pid,depth){
+  const kids=byParent[pid||'']||[];let h='';
+  kids.forEach(p=>{
+   const on=p.id===WIKI.pageId?' on':'';
+   h+='<li><div class="wiki-row'+on+'" data-wpage="'+esc(p.id)+'"><span class="w-indent">'+'·'.repeat(Math.min(depth,6))+'</span><span>'+esc(p.title||p.id)+'</span><span class="w-st">'+esc(p.status||'')+'</span></div>';
+   h+=walk(p.id,depth+1);
+   h+='</li>';
+  });
+  return h;
+ }
+ const roots=walk('',0);
+ // orphans whose parent missing in filter
+ let extra='';
+ filtered.forEach(p=>{
+  if(p.parentId&&!filtered.some(x=>x.id===p.parentId)&&!(byParent['']||[]).includes(p)){
+   // if parent not visible, still show at root once
+  }
+ });
+ return '<ul class="wiki-tree">'+(roots||'<li style="color:var(--muted);font-size:13px;padding:8px">Нет страниц</li>')+'</ul>';
+}
+function wikiView(){
+ wikiEnsureSel();
+ const w=document.createElement('div');
+ const spaces=wikiSpaces();
+ const pg=wikiPages().find(p=>p.id===WIKI.pageId);
+ const layout=document.createElement('div');layout.className='wiki-layout';
+
+ // spaces pane
+ const sp=document.createElement('div');sp.className='wiki-pane';
+ sp.innerHTML='<h3>Пространства</h3>';
+ spaces.forEach(s=>{
+  const d=document.createElement('div');d.className='wiki-space'+(s.id===WIKI.spaceId?' on':'');
+  d.textContent=(s.name||s.id);d.title=(s.kind||'')+' · '+(s.visibility||'team');
+  d.onclick=()=>{WIKI.spaceId=s.id;WIKI.pageId=s.homePageId||'';WIKI.mode='view';views();activate('wiki');};
+  sp.appendChild(d);
+ });
+ if(PERM.canAdmin){
+  const b=document.createElement('button');b.className='btn';b.style.marginTop='10px';b.textContent='＋ Пространство';b.onclick=wikiCreateSpace;sp.appendChild(b);
+ }
+ layout.appendChild(sp);
+
+ // tree pane
+ const tr=document.createElement('div');tr.className='wiki-pane';
+ tr.innerHTML='<h3>Страницы</h3>';
+ const search=document.createElement('input');search.className='wiki-search';search.placeholder='Поиск…';search.value=WIKI.q||'';
+ search.oninput=()=>{WIKI.q=search.value;const box=tr.querySelector('.wiki-tree-box');if(box)box.innerHTML=wikiTreeHtml(WIKI.spaceId,WIKI.q);};
+ tr.appendChild(search);
+ const box=document.createElement('div');box.className='wiki-tree-box';box.innerHTML=wikiTreeHtml(WIKI.spaceId,WIKI.q);
+ box.onclick=e=>{const r=e.target.closest('[data-wpage]');if(!r)return;WIKI.pageId=r.dataset.wpage;WIKI.mode='view';views();activate('wiki');};
+ tr.appendChild(box);
+ if(PERM.canEdit){
+  const bar=document.createElement('div');bar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:10px';
+  const add=document.createElement('button');add.className='btn primary';add.textContent='＋ Страница';add.onclick=()=>wikiCreatePage(WIKI_TEMPLATES[0]);
+  const tpl=document.createElement('select');tpl.style.cssText='font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel2);color:var(--ink)';
+  WIKI_TEMPLATES.forEach(t=>{const o=document.createElement('option');o.value=t.k;o.textContent=t.name;tpl.appendChild(o);});
+  const use=document.createElement('button');use.className='btn';use.textContent='Из шаблона';use.onclick=()=>{const t=WIKI_TEMPLATES.find(x=>x.k===tpl.value)||WIKI_TEMPLATES[0];wikiCreatePage(t);};
+  bar.appendChild(add);bar.appendChild(tpl);bar.appendChild(use);tr.appendChild(bar);
+ }
+ layout.appendChild(tr);
+
+ // editor pane
+ const ed=document.createElement('div');ed.className='wiki-pane';
+ if(!pg){
+  ed.innerHTML='<h3>Страница</h3><p style="color:var(--muted);margin:0">Выберите или создайте страницу.</p>';
+ }else{
+  const tb=document.createElement('div');tb.className='wiki-toolbar';
+  const st=document.createElement('select');st.title='Статус';
+  ['draft','published','archived'].forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;if(pg.status===s)o.selected=true;st.appendChild(o);});
+  st.disabled=!PERM.canEdit;
+  st.onchange=()=>{if(!PERM.canEdit)return;wikiSavePage({status:st.value});views();activate('wiki');};
+  tb.appendChild(st);
+  if(PERM.canEdit){
+   const editBtn=document.createElement('button');editBtn.className='btn'+(WIKI.mode==='edit'?' primary':'');editBtn.textContent=WIKI.mode==='edit'?'👁 Чтение':'✏️ Правка';
+   editBtn.onclick=()=>{WIKI.mode=WIKI.mode==='edit'?'view':'edit';views();activate('wiki');};tb.appendChild(editBtn);
+   const linkBtn=document.createElement('button');linkBtn.className='btn';linkBtn.textContent='🔗 Связь';linkBtn.onclick=wikiAddLink;tb.appendChild(linkBtn);
+   const live=document.createElement('select');live.innerHTML='<option value="">＋ Live-блок…</option><option value="sprint-kpis">sprint-kpis</option><option value="risks-open">risks-open</option><option value="portfolio-rag">portfolio-rag</option><option value="release-scope">release-scope</option><option value="task-table">task-table</option>';
+   live.onchange=()=>{if(!live.value)return;wikiInsertLive(live.value);live.value='';};tb.appendChild(live);
+   const snap=document.createElement('button');snap.className='btn';snap.textContent='📌 Snapshot live';snap.title='Зафиксировать live-блоки как текст';snap.onclick=wikiSnapshotLive;tb.appendChild(snap);
+  }
+  const meta=document.createElement('span');meta.className='wiki-meta';
+  meta.textContent=(pg.updatedAt||'')+' · '+(pg.updatedBy||pg.author||'')+' · меток: '+((pg.labels||[]).length);
+  tb.appendChild(meta);ed.appendChild(tb);
+
+  // labels + links chips
+  const chips=document.createElement('div');chips.style.marginBottom='8px';
+  (pg.labels||[]).forEach(lb=>{const c=document.createElement('span');c.className='wiki-chip';c.textContent=lb;chips.appendChild(c);});
+  if(PERM.canEdit){
+   const addL=document.createElement('button');addL.className='btn';addL.textContent='＋ Метка';addL.onclick=()=>{
+    const v=(prompt('Метка:','')||'').trim();if(!v)return;if(!Array.isArray(pg.labels))pg.labels=[];if(!pg.labels.includes(v))pg.labels.push(v);save();views();activate('wiki');
+   };chips.appendChild(addL);
+  }
+  (pg.links||[]).forEach((ln,i)=>{
+   const c=document.createElement('span');c.className='wiki-chip';c.innerHTML=esc(ln.type)+':'+esc(ln.id)+(PERM.canEdit?' <button title="Убрать" data-i="'+i+'">×</button>':'');
+   chips.appendChild(c);
+  });
+  if(PERM.canEdit)chips.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;pg.links.splice(+b.dataset.i,1);save();views();activate('wiki');};
+  ed.appendChild(chips);
+
+  if(WIKI.mode==='edit'&&PERM.canEdit){
+   const title=document.createElement('input');title.className='wiki-title';title.value=pg.title||'';
+   const body=document.createElement('textarea');body.className='wiki-body';body.value=pg.body||'';
+   const saveBtn=document.createElement('button');saveBtn.className='btn primary';saveBtn.textContent='Сохранить';
+   saveBtn.onclick=()=>{wikiSavePage({title:title.value.trim()||pg.title,body:body.value,slug:wikiSlug(title.value)});WIKI.mode='view';views();activate('wiki');};
+   ed.appendChild(title);ed.appendChild(body);ed.appendChild(saveBtn);
+  }else{
+   const h=document.createElement('h2');h.style.margin='0 0 8px';h.textContent=pg.title||pg.id;ed.appendChild(h);
+   const read=document.createElement('div');read.className='wiki-read';read.innerHTML=wikiRenderMd(pg.body||'');
+   read.onclick=e=>{const a=e.target.closest('[data-goto]');if(!a)return;e.preventDefault();activate(a.dataset.goto);};
+   ed.appendChild(read);
+  }
+
+  // history
+  if((pg.history||[]).length){
+   const hs=document.createElement('details');hs.style.marginTop='14px';
+   hs.innerHTML='<summary style="cursor:pointer;font-weight:700;font-size:13px">История версий ('+pg.history.length+')</summary>';
+   const ul=document.createElement('div');ul.style.marginTop='8px';
+   pg.history.forEach((h,i)=>{
+    const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;align-items:center;font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--line)';
+    row.innerHTML='<span style="color:var(--muted)">'+esc(h.at||'')+' · '+esc(h.by||'')+'</span><span>'+esc((h.title||'').slice(0,40))+'</span>';
+    if(PERM.canEdit){const b=document.createElement('button');b.className='btn';b.textContent='Восстановить';b.onclick=()=>wikiRestoreVersion(i);row.appendChild(b);}
+    ul.appendChild(row);
+   });
+   hs.appendChild(ul);ed.appendChild(hs);
+  }
+ }
+ layout.appendChild(ed);
+ w.appendChild(layout);
+
+ const lg=document.createElement('div');lg.className='card';lg.style.marginTop='14px';
+ lg.innerHTML='<p class="ctitle">База знаний</p><p style="font-size:13px;color:var(--muted);line-height:1.7;margin:0">'
+  +'Проектная вики: пространства → дерево страниц → Markdown с версиями и связями на бэклог ([[task:T-01]], decision, release, sprint). '
+  +'Live-блоки <code>wiki-live</code> подтягивают метрики спринта, риски, портфель и состав релиза; «Snapshot live» фиксирует их текст для аудита.</p>';
+ w.appendChild(lg);
+ return w;
+}
+
 /* ---- E1: портфель ---- */
 function portfolioSnapshot(){if(!PERM.canEdit){toast('Только для редактора/администратора');return;}
  const C=compute();const arr=ST.portfolio||(ST.portfolio=[]);
@@ -5819,6 +6200,7 @@ function exportXlsx(){const C=compute();const s=[];
  s.push({name:'Story Map',aoa:[['ID','Активность','Релиз','История','Задача']].concat((ST.storyMap||[]).map(x=>[x.id,x.activity,x.release,x.story,x.task]))});
  s.push({name:'Planning Poker',aoa:[['ID','Задача','История','Голоса','Итог','Статус']].concat((ST.poker||[]).map(x=>[x.id,x.task,x.title,x.votes,x.result,x.status]))});
  s.push({name:'Портфель',aoa:[['ID','Проект','RAG','Health','Velocity','Бюджет','Потрачено','Прогресс','Владелец','Комментарий']].concat((ST.portfolio||[]).map(x=>[x.id,x.name,x.status,num(x.health),num(x.velocity),num(x.budget),num(x.spent),num(x.progress),x.owner,x.note]))});
+ s.push({name:'Wiki',aoa:[['ID','Space','Parent','Title','Status','Labels','Links','Updated']].concat((ST.wikiPages||[]).map(x=>[x.id,x.spaceId,x.parentId,x.title,x.status,(x.labels||[]).join(', '),(x.links||[]).map(l=>l.type+':'+l.id).join('; '),x.updatedAt]))});
  s.push({name:'Team Health Check',aoa:[['ID','Дата','Спринт','Измерение','Оценка','Тренд','Комментарий']].concat((ST.teamHealth||[]).map(x=>[x.id,x.date,num(x.sprint),x.dimension,x.rating,x.trend,x.note]))});
  s.push({name:'Деплои',aoa:[['ID','Дата','Релиз','Среда','Статус','Lead time (дн)','Комментарий']].concat((ST.deployments||[]).map(x=>[x.id,x.date,x.release,x.env,x.status,num(x.leadDays),x.note]))});
  s.push({name:'Инциденты',aoa:[['ID','Дата','Инцидент','Серьёзность','Восстановление (ч)','Причина','Статус','Постмортем']].concat((ST.incidents||[]).map(x=>[x.id,x.date,x.title,x.severity,num(x.downHours),x.cause,x.status,x.postmortem]))});
@@ -6037,6 +6419,7 @@ function recomputeSoft(){/* light: refresh dashboard only, keep edit focus */ re
 /* ---------- sidebar navigation ---------- */
 const NAV=[
  {g:'Обзор',items:[['myday','Мой день','🏠'],['profile','Мой профиль','👤'],['dash','Дашборд','📋'],['statusreport','Статус-отчёт','📰'],['portfolio','Портфель','🗂']]},
+ {g:'Знания',items:[['wiki','База знаний','📖']]},
  {g:'Планирование',items:[['roadmap','Дорожная карта','🗺️'],['quarters','Кварталы','🗓️'],['sprintGoals','Цели спринтов','🎯'],['kanban','Kanban-доска','🗃️'],['board','Доска','🧩'],['okr','OKR','🧭']]},
  {g:'Бэклог и приоритизация',items:[['backlog','Бэклог','🗂️'],['wbs','Иерархия работ','🌳'],['storymap','Story Map','🗺'],['rice','RICE','📊'],['wsjf','WSJF','⚖️'],['moscow','MoSCoW','📌']]},
  {g:'Расписание и зависимости',items:[['gantt','Гант','📊'],['hgantt','Гант по иерархии','🪜'],['deps','Зависимости','🔗'],['piboard','Программная доска','🧭'],['milestones','Вехи','🏁']]},
@@ -6048,9 +6431,12 @@ const NAV=[
  {g:'Система',items:[['params','Параметры','⚙️'],['integrations','Интеграции','🔌'],['calendar','Календарь','📅'],['budget','Бюджет','💰'],['checks','Проверки данных','🧪'],['eda','EDA отчёт','🔬'],['audit','Журнал событий','🧾']]},
  {g:'Справка',items:[['faq','FAQ','❓'],['support','Support','🛟']]},
 ];
-const APP_VERSION='1.58.0';const APP_DATE='2026-12-01';
+const APP_VERSION='1.59.0';const APP_DATE='2026-12-07';
 const APP_ABOUT='Кросс-функциональная команда — это группа специалистов из разных областей (разработчиков, дизайнеров, маркетологов, аналитиков, менеджеров и других), которые объединяются для работы над одним конкретным проектом или задачей. Ключевая идея в том, чтобы собрать внутри команды всех необходимых экспертов, чтобы она могла самостоятельно пройти путь от идеи до результата, не передавая задачу последовательно из одного отдела в другой.';
 const CHANGELOG=[
+{v:'1.59.0',date:'2026-12-07',items:[
+   'База знаний (wiki): пространства → дерево страниц → Markdown с черновиком/публикацией, история версий, связи с бэклогом ([[task:]] / decision / release / sprint) и live-блоки sprint-kpis, risks-open, portfolio-rag, release-scope, task-table; хаб «Знания» в компактном меню.',
+   'Сервер: таблицы wiki_spaces / wiki_pages в state snapshot (Flyway V16); демо-сиды WS-01 / WP-01…WP-02.']},
  {v:'1.58.0',date:'2026-12-01',items:[
    'Портфель: в историю проектов добавлены записи из экспорта Claude.ai — стартовый проект «How to use Claude», артефакт «Sprint PRO — дашборд планирования» и прототип «Планирование спринтов — приложение» (18 версий Frames); при загрузке непустого портфеля недостающие записи дозаполняются, пустой портфель после «Новый проект» не трогается.']},
  {v:'1.57.0',date:'2026-11-27',items:[
@@ -6668,13 +7054,12 @@ var LAZY={on:false,n:0};
 /* ---------- Компактная навигация: пункты-хабы с вкладками, «Все разделы» ----------
    Слой поверх NAV: разделы не меняются (id, контейнеры, тесты), меняется только меню. Разделы, не попавшие в карту
    (например, добавленные позже), автоматически попадают в пункт «Ещё». */
-const NAV2=[['myday','Мой день','🏠',['myday','profile']],['h_over','Обзор','📋',['dash','statusreport','portfolio']],['h_backlog','Бэклог','🗂️',['backlog','wbs','storymap']],
+const NAV2=[['myday','Мой день','🏠',['myday','profile']],['h_over','Обзор','📋',['dash','statusreport','portfolio']],['h_know','Знания','📖',['wiki','faq','support']],['h_backlog','Бэклог','🗂️',['backlog','wbs','storymap']],
   ['h_prio','Приоритизация','⚖️',['rice','wsjf','moscow']],['h_boards','Доски','🗃️',['kanban','board']],['h_plan','Планирование','🗺️',['roadmap','sprintGoals','quarters','okr']],
   ['h_sched','Расписание','📅',['gantt','hgantt','milestones','deps','piboard']],['h_cer','Церемонии','☀️',['daily','grooming','poker','demo','retro']],
   ['h_rel','Выпуск','🚀',['releases','changes','scope','debt']],['h_raid','Риски и журналы','⚠️',['risks','issues','impediments','decisions','lessons']],
   ['h_qual','Качество','📈',['analytics','bugs','dora','incidents','evm']],['h_people','Люди','👥',['team','raci','starmap','stakeholders','vacation','birthdays']],
-  ['h_health','Здоровье','🩺',['healthcheck','busfactor','agile']],['h_set','Настройки','⚙️',['params','calendar','budget','integrations','checks','eda','audit']],
-  ['h_help','Справка','❓',['faq','support']]];
+  ['h_health','Здоровье','🩺',['healthcheck','busfactor','agile']],['h_set','Настройки','⚙️',['params','calendar','budget','integrations','checks','eda','audit']]];
 (function(){const known=new Set();NAV2.forEach(e=>e[3].forEach(id=>known.add(id)));
  const extra=NAV.flatMap(g=>g.items.map(i=>i[0])).filter(id=>!known.has(id));if(extra.length)NAV2.push(['h_more','Ещё','➕',extra]);
  NAV2.forEach(e=>{e[3]=e[3].filter(id=>ID2ITEM[id]);});})();
@@ -6876,7 +7261,7 @@ startAnalytics();setInterval(startAnalytics,30000);
     Пересобирается на каждой загрузке из NAV + DOM (h1/.lede каждого раздела) + TOUR + CHANGELOG,
     поэтому «обучение» помощника происходит само после каждого обновления приложения:
     новый или переименованный раздел, изменённое описание и новая версия подхватываются без правок. */
- const AKA={hgantt:'режим вида обзор план контроль этапы настроить слои легенда фокус цепочка компактно плотность презентация pptx по эпикам масштаб недели месяцы кварталы к сегодня вехи релизы на шкале фильтр гант поиск только мои колонки перетащить полосу перенести в спринт базовый план сдвиг сроков прогноз завершения загрузка спринтов экспорт png pdf excel резерв стрелки зависимостей связи между задачами предшественник преемник зависит от критический путь конфликт сроков метки этапов бизнес-анализ системный анализ разработка ифт пси выход в прод этапы гант по иерархии иерархический гант диаграмма ганта эпики фичи истории сводная полоса роллап прогресс эпика сроки фичи план факт просрочено',profile:'мой профиль профиль пользователя кто я учётная запись аккаунт пароль сменить пароль мои задачи мои компетенции упоминания настройки тема плотность выйти',myday:'мой день мои задачи стартовая страница блокеры события сегодня',dash:'обзор kpi сводка панель главная',statusreport:'статус отчёт доклад сводка',portfolio:'портфель проектов программа',
+ const AKA={hgantt:'режим вида обзор план контроль этапы настроить слои легенда фокус цепочка компактно плотность презентация pptx по эпикам масштаб недели месяцы кварталы к сегодня вехи релизы на шкале фильтр гант поиск только мои колонки перетащить полосу перенести в спринт базовый план сдвиг сроков прогноз завершения загрузка спринтов экспорт png pdf excel резерв стрелки зависимостей связи между задачами предшественник преемник зависит от критический путь конфликт сроков метки этапов бизнес-анализ системный анализ разработка ифт пси выход в прод этапы гант по иерархии иерархический гант диаграмма ганта эпики фичи истории сводная полоса роллап прогресс эпика сроки фичи план факт просрочено',profile:'мой профиль профиль пользователя кто я учётная запись аккаунт пароль сменить пароль мои задачи мои компетенции упоминания настройки тема плотность выйти',myday:'мой день мои задачи стартовая страница блокеры события сегодня',dash:'обзор kpi сводка панель главная',statusreport:'статус отчёт доклад сводка',wiki:'вики confluence база знаний статьи страницы пространство live блок макрос markdown adr протокол',portfolio:'портфель проектов программа',
   roadmap:'дорожная карта план спринтов график спринтов',quarters:'кварталы квартальный план',sprintGoals:'цель спринта обязательство ценность',
   kanban:'канбан доска статусы колонки карточки',board:'холст схемы стикеры мозговой штурм whiteboard рисование шаблоны ретро swot lean canvas карточки задач виджеты метрики отмена группировка мини-карта голосование презентация показ комментарии упоминания блок-схема майнд-карта mind map таблица дорожки swimlane',okr:'цели ключевые результаты objectives key results',
   backlog:'бэклог задачи список работ',wbs:'иерархия работ декомпозиция эпик фича история роллап',storymap:'карта историй активности',
@@ -6965,6 +7350,7 @@ startAnalytics();setInterval(startAnalytics,30000);
   if(/(стейкхолдер|заинтересован.*стор)/.test(s)){return {t:'Стейкхолдеров в реестре: '+((ST.stakeholders||[]).length)+'. Матрица «Влияние/Интерес» — в разделе.',goto:'stakeholders'};}
   if(/(запрос.*измен|change request|ccb)/.test(s)){const cr=ST.changeRequests||[];return {t:'Запросы на изменение: '+cr.length+' (ждут решения '+cr.filter(x=>x.status==='Предложен').length+').',goto:'changes'};}
   if(/(импедимент|препятстви)/.test(s)){const op=(ST.impediments||[]).filter(x=>x.status!=='Снят').length;return {t:'Импедиментов открыто: '+op+'.',goto:'impediments'};}
+  if(/(вики|wiki|база знаний|confluence)/.test(s)){return {t:'В базе знаний страниц: '+((ST.wikiPages||[]).length)+', пространств: '+((ST.wikiSpaces||[]).length)+'.',goto:'wiki'};}
   if(/(портфел|portfolio)/.test(s)){return {t:'Проектов в портфеле: '+((ST.portfolio||[]).length)+'.',goto:'portfolio'};}
   if(/(покер|planning poker|оцен.*покер)/.test(s)){return {t:'Planning Poker: раундов '+((ST.poker||[]).length)+'.',goto:'poker'};}
   if(/(story ?map|карта историй)/.test(s))return {t:'Карта историй (Story Map) — активности × релизы.',goto:'storymap'};

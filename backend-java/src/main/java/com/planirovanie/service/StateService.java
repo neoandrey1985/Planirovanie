@@ -29,6 +29,8 @@ public class StateService {
     private final StoryMapItemRepo storyMap;
     private final PokerRoundRepo poker;
     private final PortfolioProjectRepo portfolio;
+    private final WikiSpaceRepo wikiSpaces;
+    private final WikiPageRepo wikiPages;
     private final TeamHealthRepo teamHealth;
     private final DeploymentRepo deployments;
     private final IncidentRepo incidents;
@@ -77,7 +79,7 @@ public class StateService {
                         ChangeRequestRepo changeRequests, IssueRepo issues, StakeholderRepo stakeholders,
                         DecisionRepo decisions, ImpedimentRepo impediments, LessonRepo lessons,
                         RaciRepo raci, StoryMapItemRepo storyMap, PokerRoundRepo poker,
-                        PortfolioProjectRepo portfolio,
+                        PortfolioProjectRepo portfolio, WikiSpaceRepo wikiSpaces, WikiPageRepo wikiPages,
                         TeamHealthRepo teamHealth, DeploymentRepo deployments, IncidentRepo incidents,
                         IshikawaCatRepo ishikawaCats, IshikawaCauseRepo ishikawa) {
         this.params = params; this.meta = meta; this.dod = dod; this.team = team; this.tasks = tasks;
@@ -92,6 +94,7 @@ public class StateService {
         this.changeRequests = changeRequests; this.issues = issues; this.stakeholders = stakeholders;
         this.decisions = decisions; this.impediments = impediments; this.lessons = lessons;
         this.raci = raci; this.storyMap = storyMap; this.poker = poker; this.portfolio = portfolio;
+        this.wikiSpaces = wikiSpaces; this.wikiPages = wikiPages;
         this.teamHealth = teamHealth; this.deployments = deployments; this.incidents = incidents;
         this.ishikawaCats = ishikawaCats; this.ishikawa = ishikawa;
     }
@@ -148,6 +151,8 @@ public class StateService {
         s.storyMap = storyMap.findAllByOrderByOrdAsc();
         s.poker = poker.findAllByOrderByOrdAsc();
         s.portfolio = portfolio.findAllByOrderByOrdAsc();
+        s.wikiSpaces = wikiSpaces.findAllByOrderByOrdAsc();
+        s.wikiPages = wikiPages.findAllByOrderByOrdAsc();
         s.teamHealth = teamHealth.findAllByOrderByOrdAsc();
         s.deployments = deployments.findAllByOrderByOrdAsc();
         s.incidents = incidents.findAllByOrderByOrdAsc();
@@ -234,6 +239,8 @@ public class StateService {
         order(s.storyMap, (e, i) -> { e.pk = null; e.ord = i; });
         order(s.poker, (e, i) -> { e.pk = null; e.ord = i; });
         order(s.portfolio, (e, i) -> { e.pk = null; e.ord = i; });
+        order(s.wikiSpaces, (e, i) -> { e.pk = null; e.ord = i; });
+        order(s.wikiPages, (e, i) -> { e.pk = null; e.ord = i; });
         order(s.teamHealth, (e, i) -> { e.pk = null; e.ord = i; });
         order(s.deployments, (e, i) -> { e.pk = null; e.ord = i; });
         order(s.incidents, (e, i) -> { e.pk = null; e.ord = i; });
@@ -281,6 +288,8 @@ public class StateService {
         storyMap.deleteAllInBatch();   if (s.storyMap != null)   storyMap.saveAll(s.storyMap);
         poker.deleteAllInBatch();      if (s.poker != null)      poker.saveAll(s.poker);
         portfolio.deleteAllInBatch();  if (s.portfolio != null)  portfolio.saveAll(s.portfolio);
+        wikiSpaces.deleteAllInBatch(); if (s.wikiSpaces != null) wikiSpaces.saveAll(s.wikiSpaces);
+        wikiPages.deleteAllInBatch();  if (s.wikiPages != null)  wikiPages.saveAll(s.wikiPages);
         teamHealth.deleteAllInBatch(); if (s.teamHealth != null) teamHealth.saveAll(s.teamHealth);
         deployments.deleteAllInBatch();if (s.deployments != null) deployments.saveAll(s.deployments);
         incidents.deleteAllInBatch();  if (s.incidents != null)  incidents.saveAll(s.incidents);
