@@ -1168,36 +1168,43 @@ def main():
               const spaces=(seeded.wikiSpaces||[]).length, pages=(seeded.wikiPages||[]).length;
               const home=(seeded.wikiPages||[]).find(p=>p.id==='WP-01');
               const live=/wiki-live\\s+sprint-kpis/.test((home&&home.body)||'');
-              // blank project keeps empty wiki
               const blank=migrate(blankState(ST));
               const blankEmpty=Array.isArray(blank.wikiSpaces)&&blank.wikiSpaces.length===0
                 &&Array.isArray(blank.wikiPages)&&blank.wikiPages.length===0;
-              // UI render
               setPerm('editor');applyPerms();
-              WIKI.spaceId='WS-01';WIKI.pageId='WP-01';WIKI.mode='view';
+              WIKI.spaceId='WS-01';WIKI.pageId='WP-01';WIKI.mode='view';WIKI.src=false;
               views();activate('wiki');
               const v=document.getElementById('v_wiki');
               const tree=v.querySelectorAll('[data-wpage]').length;
               const liveBlocks=v.querySelectorAll('.wiki-live').length;
               const html=wikiRenderMd('Hello [[task:T-01]]\\n\\n```wiki-live portfolio-rag\\n```');
               const hasRef=/data-wiki-ref="task:T-01"/.test(html)&&/wiki-live/.test(html);
-              // create page + version history
+              // WYSIWYG: open edit, ribbon + contentEditable, round-trip MD
+              WIKI.mode='edit';WIKI.src=false;views();activate('wiki');
+              const rib=document.querySelectorAll('#v_wiki .wiki-ribbon .wiki-rib-g').length;
+              const ed=document.querySelector('#v_wiki .wiki-ed');
+              const editable=!!(ed&&ed.isContentEditable);
+              const ph=ed?ed.querySelectorAll('.wiki-live-ph').length:0;
+              const round=wikiHtmlToMd(wikiMdToEditableHtml('# Hello\\n\\n**x** и [[task:T-01]]\\n\\n```wiki-live sprint-kpis\\n```\\n'));
+              const roundOk=/^# Hello/m.test(round)&&/\\*\\*x\\*\\*/.test(round)&&/\\[\\[task:T-01\\]\\]/.test(round)&&/wiki-live\\s+sprint-kpis/.test(round);
               const n0=(ST.wikiPages||[]).length;
               wikiCreatePage({k:'blank',name:'t',title:'E2E page',body:'# E2E\\n'});
               const created=(ST.wikiPages||[]).length===n0+1;
               const pg=(ST.wikiPages||[]).find(p=>p.title==='E2E page');
               wikiSavePage({title:'E2E page v2',body:'# v2'});
               const hist=pg&&(pg.history||[]).length>=1;
-              // cleanup created page
               ST.wikiPages=(ST.wikiPages||[]).filter(p=>p.id!==(pg&&pg.id));
-              save();
-              return {spaces,pages,live,blankEmpty,tree,liveBlocks,hasRef,created,hist,nav:!!ID2ITEM.wiki};
+              save();WIKI.mode='view';WIKI.src=false;
+              return {spaces,pages,live,blankEmpty,tree,liveBlocks,hasRef,created,hist,nav:!!ID2ITEM.wiki,
+                      rib,editable,ph,roundOk};
             }catch(e){return 'ERR:'+e.message;}}""")
             assert isinstance(r, dict), 'wiki failed: ' + str(r)
             assert r.get('spaces', 0) >= 1 and r.get('pages', 0) >= 2, 'wiki seed missing: ' + str(r)
             assert r.get('live') and r.get('blankEmpty'), 'live seed / blank project: ' + str(r)
             assert r.get('tree', 0) >= 1 and r.get('liveBlocks', 0) >= 1, 'wiki UI tree/live: ' + str(r)
             assert r.get('hasRef') and r.get('created') and r.get('hist') and r.get('nav'), 'wiki links/create/history/nav: ' + str(r)
+            assert r.get('rib', 0) >= 3 and r.get('editable') and r.get('roundOk'), 'wysiwyg ribbon/editor/roundtrip: ' + str(r)
+            assert r.get('ph', 0) >= 1, 'live placeholders missing in WYSIWYG: ' + str(r)
         case('wiki: spaces, tree, live blocks, versions, backlog links', t_wiki)
 
         # ---- 30. Team health & performance package (v1.43) ----
