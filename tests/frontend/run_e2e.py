@@ -1186,7 +1186,7 @@ def main():
               const editable=!!(ed&&ed.isContentEditable);
               const ph=ed?ed.querySelectorAll('.wiki-live-ph').length:0;
               // toolbar on a clean page (seed WP-01 already contains live/table HTML)
-              wikiCreatePage({title:'E2E wysiwyg',body:'# E2E\\n\\nedit me\\n'});
+              wikiCreatePage({title:'E2E wysiwyg',body:'# E2E\\n\\nedit me\\n'},{silent:true});
               const ed2=document.querySelector('#v_wiki .wiki-ed');
               ed2.focus();wikiEnsureCaret();
               const before2=ed2.innerHTML;
@@ -1208,10 +1208,25 @@ def main():
               wikiSavePage({title:'E2E wysiwyg v2',body:'# v2'});
               const hist=pg&&(pg.history||[]).length>=1;
               const created=!!pg;
+              // CRUD: create space (+home), create child page, delete page, delete space
+              const nSp0=(ST.wikiSpaces||[]).length,nPg0=(ST.wikiPages||[]).length;
+              const spNew=wikiCreateSpace({name:'E2E Space',silent:true});
+              const homeOk=!!(spNew&&spNew.homePageId)&&(ST.wikiPages||[]).some(p=>p.id===spNew.homePageId&&p.spaceId===spNew.id);
+              const child=wikiCreatePage({title:'E2E child',body:'# c\\n'},{silent:true,parentId:spNew.homePageId});
+              const delPage=wikiDeletePage(child&&child.id,{silent:true});
+              const gonePage=!(ST.wikiPages||[]).some(p=>p.id===(child&&child.id));
+              const delSpace=wikiDeleteSpace(spNew&&spNew.id,{silent:true});
+              const goneSpace=!(ST.wikiSpaces||[]).some(s=>s.id===(spNew&&spNew.id))
+                &&!(ST.wikiPages||[]).some(p=>p.spaceId===(spNew&&spNew.id));
+              const crud=homeOk&&delPage&&gonePage&&delSpace&&goneSpace
+                &&(ST.wikiSpaces||[]).length===nSp0&&(ST.wikiPages||[]).length===nPg0;
+              views();activate('wiki');
+              const uiCreate=/＋ Пространство|＋ Страница/.test((document.getElementById('v_wiki')||{}).innerText||'');
+              const uiDel2=document.querySelectorAll('#v_wiki .wiki-del').length>=1;
               ST.wikiPages=(ST.wikiPages||[]).filter(p=>p.id!==(pg&&pg.id));
               save();WIKI.mode='view';WIKI.src=false;
               return {spaces,pages,live,blankEmpty,tree,liveBlocks,hasRef,created,hist,nav:!!ID2ITEM.wiki,
-                      rib,editable,ph,roundOk,mutated,tableOk,tableRound};
+                      rib,editable,ph,roundOk,mutated,tableOk,tableRound,crud,uiCreate,uiDel:uiDel2};
             }catch(e){return 'ERR:'+e.message;}}""")
             assert isinstance(r, dict), 'wiki failed: ' + str(r)
             assert r.get('spaces', 0) >= 1 and r.get('pages', 0) >= 2, 'wiki seed missing: ' + str(r)
@@ -1221,6 +1236,7 @@ def main():
             assert r.get('rib', 0) >= 8 and r.get('editable') and r.get('roundOk'), 'wysiwyg ribbon/editor/roundtrip: ' + str(r)
             assert r.get('ph', 0) >= 1, 'live placeholders missing in WYSIWYG: ' + str(r)
             assert r.get('mutated') and r.get('tableOk') and r.get('tableRound'), 'toolbar insert/table failed: ' + str(r)
+            assert r.get('crud') and r.get('uiCreate') and r.get('uiDel'), 'wiki create/delete CRUD failed: ' + str(r)
         case('wiki: spaces, tree, live blocks, versions, backlog links', t_wiki)
 
         # ---- 30. Team health & performance package (v1.43) ----
