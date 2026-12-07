@@ -1181,7 +1181,7 @@ def main():
               const hasRef=/data-wiki-ref="task:T-01"/.test(html)&&/wiki-live/.test(html);
               // WYSIWYG: open edit, ribbon + contentEditable, round-trip MD
               WIKI.mode='edit';WIKI.src=false;views();activate('wiki');
-              const rib=document.querySelectorAll('#v_wiki .wiki-ribbon .wiki-rib-g').length;
+              const rib=document.querySelectorAll('#v_wiki .wiki-ribbon .wiki-tb-btn').length;
               const ed=document.querySelector('#v_wiki .wiki-ed');
               const editable=!!(ed&&ed.isContentEditable);
               const ph=ed?ed.querySelectorAll('.wiki-live-ph').length:0;
@@ -1218,7 +1218,7 @@ def main():
             assert r.get('live') and r.get('blankEmpty'), 'live seed / blank project: ' + str(r)
             assert r.get('tree', 0) >= 1 and r.get('liveBlocks', 0) >= 1, 'wiki UI tree/live: ' + str(r)
             assert r.get('hasRef') and r.get('created') and r.get('hist') and r.get('nav'), 'wiki links/create/history/nav: ' + str(r)
-            assert r.get('rib', 0) >= 3 and r.get('editable') and r.get('roundOk'), 'wysiwyg ribbon/editor/roundtrip: ' + str(r)
+            assert r.get('rib', 0) >= 8 and r.get('editable') and r.get('roundOk'), 'wysiwyg ribbon/editor/roundtrip: ' + str(r)
             assert r.get('ph', 0) >= 1, 'live placeholders missing in WYSIWYG: ' + str(r)
             assert r.get('mutated') and r.get('tableOk') and r.get('tableRound'), 'toolbar insert/table failed: ' + str(r)
         case('wiki: spaces, tree, live blocks, versions, backlog links', t_wiki)
