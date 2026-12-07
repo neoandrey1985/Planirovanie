@@ -1161,6 +1161,45 @@ def main():
             assert r.get('seedCount', 0) >= 6, 'seed portfolio should include demo + Claude history'
         case('portfolio: Claude export history (PO-04..06) seeded/merged', t_portfolio_claude)
 
+        # ---- 29c. Wiki knowledge base (v1.59) ----
+        def t_wiki():
+            r = page.evaluate("""()=>{try{
+              const seeded=migrate(JSON.parse(JSON.stringify(SEED)));
+              const spaces=(seeded.wikiSpaces||[]).length, pages=(seeded.wikiPages||[]).length;
+              const home=(seeded.wikiPages||[]).find(p=>p.id==='WP-01');
+              const live=/wiki-live\\s+sprint-kpis/.test((home&&home.body)||'');
+              // blank project keeps empty wiki
+              const blank=migrate(blankState(ST));
+              const blankEmpty=Array.isArray(blank.wikiSpaces)&&blank.wikiSpaces.length===0
+                &&Array.isArray(blank.wikiPages)&&blank.wikiPages.length===0;
+              // UI render
+              setPerm('editor');applyPerms();
+              WIKI.spaceId='WS-01';WIKI.pageId='WP-01';WIKI.mode='view';
+              views();activate('wiki');
+              const v=document.getElementById('v_wiki');
+              const tree=v.querySelectorAll('[data-wpage]').length;
+              const liveBlocks=v.querySelectorAll('.wiki-live').length;
+              const html=wikiRenderMd('Hello [[task:T-01]]\\n\\n```wiki-live portfolio-rag\\n```');
+              const hasRef=/data-wiki-ref="task:T-01"/.test(html)&&/wiki-live/.test(html);
+              // create page + version history
+              const n0=(ST.wikiPages||[]).length;
+              wikiCreatePage({k:'blank',name:'t',title:'E2E page',body:'# E2E\\n'});
+              const created=(ST.wikiPages||[]).length===n0+1;
+              const pg=(ST.wikiPages||[]).find(p=>p.title==='E2E page');
+              wikiSavePage({title:'E2E page v2',body:'# v2'});
+              const hist=pg&&(pg.history||[]).length>=1;
+              // cleanup created page
+              ST.wikiPages=(ST.wikiPages||[]).filter(p=>p.id!==(pg&&pg.id));
+              save();
+              return {spaces,pages,live,blankEmpty,tree,liveBlocks,hasRef,created,hist,nav:!!ID2ITEM.wiki};
+            }catch(e){return 'ERR:'+e.message;}}""")
+            assert isinstance(r, dict), 'wiki failed: ' + str(r)
+            assert r.get('spaces', 0) >= 1 and r.get('pages', 0) >= 2, 'wiki seed missing: ' + str(r)
+            assert r.get('live') and r.get('blankEmpty'), 'live seed / blank project: ' + str(r)
+            assert r.get('tree', 0) >= 1 and r.get('liveBlocks', 0) >= 1, 'wiki UI tree/live: ' + str(r)
+            assert r.get('hasRef') and r.get('created') and r.get('hist') and r.get('nav'), 'wiki links/create/history/nav: ' + str(r)
+        case('wiki: spaces, tree, live blocks, versions, backlog links', t_wiki)
+
         # ---- 30. Team health & performance package (v1.43) ----
         def t_health_perf():
             r = page.evaluate("""()=>{try{

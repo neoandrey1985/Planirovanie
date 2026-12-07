@@ -38,6 +38,8 @@ class StateRoundTripTest {
           "storyMap":[{"id":"SM-01","activity":"Оформление заказа","release":"R-1","story":"Выбор доставки","task":"T-01"}],
           "poker":[{"id":"PK-01","task":"T-01","title":"X","votes":"Иванов:5, Петров:8","result":"5","status":"Завершён"}],
           "portfolio":[{"id":"PO-01","name":"Маркетплейс","status":"Жёлтый","health":0.62,"velocity":34,"budget":8000000,"spent":3200000,"progress":0.45,"owner":"PMO","note":"n"}],
+          "wikiSpaces":[{"id":"WS-01","name":"Проект","kind":"project","homePageId":"WP-01","owner":"PMO","visibility":"team"}],
+          "wikiPages":[{"id":"WP-01","spaceId":"WS-01","parentId":"","title":"Обзор проекта","slug":"overview","body":"# Обзор","status":"published","labels":["обзор"],"links":[{"type":"task","id":"T-01"}],"history":[],"author":"PMO","updatedBy":"PMO","updatedAt":"2026-09-10"}],
           "teamHealth":[{"id":"HC-01","date":"2026-09-10","sprint":3,"dimension":"Поставка ценности","rating":"Зелёный","trend":"Растёт","note":"n"}],
           "deployments":[{"id":"DP-01","date":"2026-09-10","release":"R-1","env":"Prod","status":"Успех","leadDays":2.5,"note":"n"}],
           "incidents":[{"id":"IN-01","date":"2026-09-11","title":"Сбой оплаты","severity":"High","downHours":3.5,"cause":"таймаут шлюза","status":"Восстановлен","postmortem":"добавить ретраи"}],
@@ -114,6 +116,12 @@ class StateRoundTripTest {
            .andExpect(jsonPath("$.state.storyMap[0].release").value("R-1"))
            .andExpect(jsonPath("$.state.poker[0].result").value("5"))
            .andExpect(jsonPath("$.state.portfolio[0].health").value(0.62))
+           .andExpect(jsonPath("$.state.wikiSpaces[0].id").value("WS-01"))
+           .andExpect(jsonPath("$.state.wikiSpaces[0].homePageId").value("WP-01"))
+           .andExpect(jsonPath("$.state.wikiPages[0].id").value("WP-01"))
+           .andExpect(jsonPath("$.state.wikiPages[0].title").value("Обзор проекта"))
+           .andExpect(jsonPath("$.state.wikiPages[0].labels[0]").value("обзор"))
+           .andExpect(jsonPath("$.state.wikiPages[0].links[0].id").value("T-01"))
            .andExpect(jsonPath("$.state.teamHealth[0].dimension").value("Поставка ценности"))
            .andExpect(jsonPath("$.state.teamHealth[0].rating").value("Зелёный"))
            .andExpect(jsonPath("$.state.deployments[0].env").value("Prod"))

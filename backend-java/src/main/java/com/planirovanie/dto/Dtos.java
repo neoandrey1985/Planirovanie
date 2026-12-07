@@ -70,6 +70,8 @@ public final class Dtos {
         public List<StoryMapItem> storyMap;
         public List<PokerRound> poker;
         public List<PortfolioProject> portfolio;
+        public List<WikiSpace> wikiSpaces;
+        public List<WikiPage> wikiPages;
         public List<TeamHealth> teamHealth;
         public List<Deployment> deployments;
         public List<Incident> incidents;
