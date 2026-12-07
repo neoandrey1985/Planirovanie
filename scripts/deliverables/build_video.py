@@ -59,12 +59,20 @@ FIT_BOARD = """()=>{const w=document.querySelector('#v_board .brd-wrap');if(!w)r
  const mm=document.getElementById('brd-mini');if(mm)mm.style.display='none';
  brdFit();const t=document.getElementById('toast');if(t)t.classList.remove('show');}"""
 
-FONT_DIR = pathlib.Path(r"C:/Windows/Fonts")
+FONT_DIRS = [
+    pathlib.Path(r"C:/Windows/Fonts"),
+    pathlib.Path("/usr/share/fonts/truetype/dejavu"),
+    pathlib.Path("/usr/share/fonts/truetype/liberation"),
+]
 def font(name, size):
-    for cand in (name, "segoeui.ttf", "arial.ttf"):
-        p = FONT_DIR / cand
-        if p.exists():
-            return ImageFont.truetype(str(p), size)
+    cands = [name, "segoeuib.ttf", "segoeui.ttf", "arial.ttf",
+             "DejaVuSans-Bold.ttf", "DejaVuSans.ttf",
+             "LiberationSans-Bold.ttf", "LiberationSans-Regular.ttf"]
+    for d in FONT_DIRS:
+        for cand in cands:
+            p = d / cand
+            if p.exists():
+                return ImageFont.truetype(str(p), size)
     return ImageFont.load_default()
 F_TITLE, F_BODY, F_BADGE = font("segoeuib.ttf", 46), font("segoeui.ttf", 30), font("segoeuib.ttf", 24)
 

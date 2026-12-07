@@ -30,7 +30,9 @@ python -m playwright install chromium
 свежими из `build/shots`: картинка опознаётся по SHA-1 (`shot_hashes.json` — «хэш → имя снимка»), поэтому
 после смены интерфейса достаточно переснять кадры и запустить его. Релиз v1.50 — `release_v150_ux.py`
 (тексты документов) и `release_v150_slides.py` (слайды), оба идемпотентны; «Мой профиль» v1.51 — `release_v151_profile.py`
-и `release_v151_slides.py`; «Гант по иерархии» v1.52 — `release_v152_hgantt.py` (документы и слайд); метки этапов v1.53 — `release_v153_stages.py`; стрелки зависимостей v1.54 — `release_v154_links.py`; масштаб, фильтры, планирование и экспорт v1.55 — `release_v155_hgplus.py`; лёгкий вид (режимы, фокус, плотность) и PPTX по эпикам v1.56 — `release_v156_hglight.py` (кадры `s_hglight`, `s_hgfocus`, `s_hgmenu`).
+и `release_v151_slides.py`; «Гант по иерархии» v1.52 — `release_v152_hgantt.py` (документы и слайд); метки этапов v1.53 — `release_v153_stages.py`; стрелки зависимостей v1.54 — `release_v154_links.py`; масштаб, фильтры, планирование и экспорт v1.55 — `release_v155_hgplus.py`; лёгкий вид (режимы, фокус, плотность) и PPTX по эпикам v1.56 — `release_v156_hglight.py` (кадры `s_hglight`, `s_hgfocus`, `s_hgmenu`);
+Kanban-колонки v1.57 — `release_v157_kanban_cols.py`; портфель Claude v1.58 — `release_v158_portfolio_history.py`;
+база знаний (wiki) v1.59 — `release_v159_wiki.py` (кадр `wiki.jpg`).
 
 **Доска** (отдельный блок из 6 слайдов): `capture_board_shots.py` снимает демо-сцены
 (`board`, `board_ergo`, `board_tpl`, `board_sess`, `board2`), затем `release_board_slides.py`
