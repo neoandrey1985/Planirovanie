@@ -433,6 +433,8 @@ body.noadmin #rst,body.noadmin #imp{display:none}
 .wiki-read ul{margin:0 0 10px;padding-left:20px}
 .wiki-read code{background:var(--panel2);padding:1px 5px;border-radius:6px;font-size:12.5px}
 .wiki-read pre{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow:auto;font-size:12.5px}
+.wiki-read table{border-collapse:collapse;width:100%;margin:10px 0}
+.wiki-read th,.wiki-read td{border:1px solid var(--line);padding:6px 8px;white-space:normal}
 .wiki-live{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0;background:var(--panel2)}
 .wiki-live .wl-h{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em}
 .wiki-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px;margin:2px 4px 2px 0;background:var(--panel)}
@@ -450,6 +452,13 @@ body.noadmin #rst,body.noadmin #imp{display:none}
 .wiki-rib-btn.wide{width:auto;padding:0 7px;font-size:12px}
 .wiki-rib-sel{height:26px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;font:inherit;font-size:12px;padding:0 4px;max-width:120px}
 .wiki-rib-color{width:28px;height:26px;border:1px solid var(--line);border-radius:6px;padding:0;cursor:pointer;background:var(--panel)}
+.wiki-tbl-pop{position:absolute;z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:10px;min-width:200px}
+.wiki-tbl-pop .wiki-tbl-grid{display:grid;grid-template-columns:repeat(8,18px);gap:3px;margin:8px 0}
+.wiki-tbl-pop .wiki-tbl-cell{width:18px;height:18px;border:1px solid var(--line);border-radius:3px;background:var(--panel2);cursor:pointer}
+.wiki-tbl-pop .wiki-tbl-cell.on{background:var(--accent-soft);border-color:var(--accent)}
+.wiki-tbl-pop .wiki-tbl-meta{font-size:12px;color:var(--muted);margin-bottom:6px}
+.wiki-tbl-pop .wiki-tbl-row{display:flex;gap:6px;align-items:center;margin-top:6px}
+.wiki-tbl-pop input{width:52px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:var(--panel2);color:var(--ink);font:inherit}
 .wiki-ed{min-height:320px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:14px 16px;font-family:inherit;font-size:14px;line-height:1.65;outline:none}
 .wiki-ed:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .wiki-ed h1,.wiki-ed h2,.wiki-ed h3{margin:12px 0 8px}
@@ -5166,6 +5175,7 @@ function raciView(){const w=document.createElement('div');
 /* ---- E0: база знаний (wiki) — пространства, дерево, версии, связи, WYSIWYG + live-блоки ---- */
 var WIKI={spaceId:'',pageId:'',mode:'view',q:'',src:false};
 var WIKI_ED=null;
+var WIKI_SEL=null;
 var WIKI_TEMPLATES=[
  {k:'blank',name:'Пустая страница',title:'Новая страница',body:'# Новая страница\n\n'},
  {k:'meeting',name:'Протокол встречи',title:'Протокол встречи',body:'# Протокол встречи\n\n**Дата:** \n**Участники:** \n\n## Повестка\n- \n\n## Решения\n- \n\n## Action items\n- [ ] \n'},
@@ -5257,11 +5267,12 @@ function wikiAddLink(){
  pg.links.push({type:type,id:id});
  const goto=type==='task'?'backlog':type==='decision'?'decisions':type==='release'?'releases':'roadmap';
  const html=' <a href="#" data-wiki-ref="'+esc(type)+':'+esc(id)+'" data-goto="'+goto+'">'+esc(type)+':'+esc(id)+'</a> ';
- if(WIKI.mode==='edit'&&WIKI_ED&&!WIKI.src){wikiFocusEd();document.execCommand('insertHTML',false,html);}
- else{
-  const token='[['+type+':'+id+']]';
-  if((pg.body||'').indexOf(token)<0)pg.body=(pg.body||'')+'\n\nСвязь: '+token+'\n';
+ if(WIKI.mode==='edit'&&WIKI_ED&&!WIKI.src){
+  wikiInsertHtml(html);
+  pg.updatedBy=wikiWho();pg.updatedAt=todayISO();save();toast('Связь добавлена');return;
  }
+ const token='[['+type+':'+id+']]';
+ if((pg.body||'').indexOf(token)<0)pg.body=(pg.body||'')+'\n\nСвязь: '+token+'\n';
  pg.updatedBy=wikiWho();pg.updatedAt=todayISO();
  save();views();activate('wiki');toast('Связь добавлена');
 }
@@ -5272,8 +5283,7 @@ function wikiInsertLive(kind){
  if(kind==='release-scope')args='release: R-1';
  if(kind==='task-table')args='sprint: current';
  if(WIKI.mode==='edit'&&WIKI_ED&&!WIKI.src){
-  wikiFocusEd();
-  document.execCommand('insertHTML',false,wikiLivePlaceholderHtml(kind,args)+'<p><br></p>');
+  wikiInsertHtml(wikiLivePlaceholderHtml(kind,args)+'<p><br></p>');
   toast('Live-блок вставлен');return;
  }
  let block='\n\n```wiki-live '+kind+'\n```\n';
@@ -5347,6 +5357,24 @@ function wikiMaterializeLive(md){
   return '<!-- snapshot:'+kind+' '+todayISO()+' -->\n\n'+text+'\n';
  });
 }
+function wikiIsMdTableSep(line){
+ return /^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?$/.test(String(line||'').trim());
+}
+function wikiMdTablesToHtml(s){
+ const tbls=[];
+ const out=String(s||'').replace(/(?:^|\n)((?:\|[^\n]*\|(?:\n|$))+)/g,function(_,block){
+  const lines=String(block).trim().split(/\n/).filter(Boolean);
+  if(lines.length<2||!wikiIsMdTableSep(lines[1]))return '\n'+block;
+  const parseRow=ln=>ln.replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+  const head=parseRow(lines[0]);
+  const body=lines.slice(2).map(parseRow);
+  let h='<table><tr>'+head.map(c=>'<th>'+c+'</th>').join('')+'</tr>';
+  body.forEach(r=>{h+='<tr>'+head.map((_,i)=>'<td>'+(r[i]||'')+'</td>').join('')+'</tr>';});
+  h+='</table>';
+  const i=tbls.length;tbls.push(h);return '\n%%TBL'+i+'%%\n';
+ });
+ return {html:out,tbls:tbls};
+}
 function wikiRenderMd(md){
  let s=String(md||'');
  const lives=[];
@@ -5364,9 +5392,11 @@ function wikiRenderMd(md){
   const goto=ty==='task'?'backlog':ty==='decision'?'decisions':ty==='release'?'releases':'roadmap';
   return '<a href="#" data-wiki-ref="'+esc(ty)+':'+esc(id)+'" data-goto="'+goto+'">'+esc(ty)+':'+esc(id)+'</a>';
  });
+ const packed=wikiMdTablesToHtml(s);s=packed.html;
  s=s.replace(/(^|\n)- (.*)/g,'$1<ul><li>$2</li></ul>').replace(/<\/ul>\n<ul>/g,'');
  s=s.replace(/\n{2,}/g,'</p><p>').replace(/^/,'<p>').replace(/$/,'</p>');
  s=s.replace(/<p><h/g,'<h').replace(/<\/h(\d)><\/p>/g,'</h$1>');
+ s=s.replace(/%%TBL(\d+)%%/g,function(_,i){return packed.tbls[+i]||'';});
  s=s.replace(/%%LIVE(\d+)%%/g,function(_,i){return lives[+i]||'';});
  return s;
 }
@@ -5387,9 +5417,11 @@ function wikiMdToEditableHtml(md){
   const goto=ty==='task'?'backlog':ty==='decision'?'decisions':ty==='release'?'releases':'roadmap';
   return '<a href="#" data-wiki-ref="'+esc(ty)+':'+esc(id)+'" data-goto="'+goto+'">'+esc(ty)+':'+esc(id)+'</a>';
  });
+ const packed=wikiMdTablesToHtml(s);s=packed.html;
  s=s.replace(/(^|\n)- (.*)/g,'$1<ul><li>$2</li></ul>').replace(/<\/ul>\n<ul>/g,'');
  s=s.replace(/\n{2,}/g,'</p><p>').replace(/^/,'<p>').replace(/$/,'</p>');
  s=s.replace(/<p><h/g,'<h').replace(/<\/h(\d)><\/p>/g,'</h$1>');
+ s=s.replace(/%%TBL(\d+)%%/g,function(_,i){return packed.tbls[+i]||'';});
  s=s.replace(/%%LIVE(\d+)%%/g,function(_,i){return lives[+i]||'';});
  return s;
 }
@@ -5446,24 +5478,146 @@ function wikiHtmlToMd(root){
  md=md.replace(/\n{3,}/g,'\n\n').trim();
  return md?md+'\n':'';
 }
-function wikiFocusEd(){if(WIKI_ED){WIKI_ED.focus();}}
+function wikiSaveSel(){
+ if(!WIKI_ED)return;
+ const sel=window.getSelection();if(!sel||!sel.rangeCount)return;
+ const r=sel.getRangeAt(0);
+ if(WIKI_ED===r.commonAncestorContainer||WIKI_ED.contains(r.commonAncestorContainer))WIKI_SEL=r.cloneRange();
+}
+function wikiEnsureCaret(){
+ if(!WIKI_ED)return;
+ if(!String(WIKI_ED.innerHTML||'').replace(/<br\s*\/?>/gi,'').trim())WIKI_ED.innerHTML='<p><br></p>';
+ const sel=window.getSelection();const range=document.createRange();
+ range.selectNodeContents(WIKI_ED);range.collapse(false);
+ sel.removeAllRanges();sel.addRange(range);WIKI_SEL=range.cloneRange();
+}
+function wikiRestoreSel(){
+ if(!WIKI_ED)return false;
+ WIKI_ED.focus();
+ const sel=window.getSelection();
+ if(WIKI_SEL){
+  try{sel.removeAllRanges();sel.addRange(WIKI_SEL);return true;}catch(e){}
+ }
+ wikiEnsureCaret();return true;
+}
+function wikiSelInEditor(){
+ const sel=window.getSelection();if(!sel||!sel.rangeCount||!WIKI_ED)return false;
+ return WIKI_ED.contains(sel.anchorNode)||sel.anchorNode===WIKI_ED;
+}
+function wikiIsBlockHtml(html){
+ return /^\s*<(table|ul|ol|hr|h[1-6]|p|div|blockquote)\b/i.test(String(html||''));
+}
+function wikiLiftToBlockRange(){
+ if(!WIKI_ED)return null;
+ const sel=window.getSelection();if(!sel||!sel.rangeCount)return null;
+ let node=sel.anchorNode;
+ if(node&&node.nodeType===3)node=node.parentNode;
+ const inline=/^(A|B|I|U|S|STRONG|EM|SPAN|FONT|CODE|SUB|SUP|STRIKE|DEL)$/;
+ while(node&&node!==WIKI_ED&&node.parentNode!==WIKI_ED&&inline.test(node.tagName||''))node=node.parentNode;
+ // Prefer placing block content after the nearest block host inside the editor
+ while(node&&node!==WIKI_ED&&node.parentNode&&node.parentNode!==WIKI_ED)node=node.parentNode;
+ if(!node||node===WIKI_ED)return null;
+ const r=document.createRange();
+ r.setStartAfter(node);r.collapse(true);
+ sel.removeAllRanges();sel.addRange(r);WIKI_SEL=r.cloneRange();
+ return r;
+}
+function wikiDomInsertHtml(html){
+ const sel=window.getSelection();
+ const tmp=document.createElement('div');tmp.innerHTML=html;
+ const frag=document.createDocumentFragment();let last=null;
+ while(tmp.firstChild){last=frag.appendChild(tmp.firstChild);}
+ if(sel&&sel.rangeCount){
+  const r=sel.getRangeAt(0);r.deleteContents();r.insertNode(frag);
+  if(last){const n=document.createRange();n.setStartAfter(last);n.collapse(true);sel.removeAllRanges();sel.addRange(n);WIKI_SEL=n.cloneRange();}
+  return true;
+ }
+ WIKI_ED.appendChild(frag);return !!last;
+}
+function wikiInsertHtml(html){
+ if(!WIKI_ED||WIKI.src)return;
+ if(!wikiSelInEditor())wikiRestoreSel();
+ if(wikiIsBlockHtml(html))wikiLiftToBlockRange();
+ let ok=false;
+ // Prefer DOM insert for tables/lists — execCommand often drops <table> inside inline tags
+ if(wikiIsBlockHtml(html)){
+  ok=wikiDomInsertHtml(html);
+ }else{
+  try{ok=document.execCommand('insertHTML',false,html);}catch(e){ok=false;}
+  if(!ok)ok=wikiDomInsertHtml(html);
+ }
+ if(!ok)WIKI_ED.insertAdjacentHTML('beforeend',html);
+ wikiSaveSel();
+}
 function wikiCmd(cmd,val){
  if(!WIKI_ED||WIKI.src)return;
- wikiFocusEd();
- try{document.execCommand(cmd,false,val==null?null:val);}catch(e){}
+ if(!wikiSelInEditor())wikiRestoreSel();
+ let v=val;
+ if(cmd==='formatBlock'){
+  if(!v)v='p';
+  if(v.charAt(0)!=='<')v='<'+v.toLowerCase()+'>';
+ }
+ let ok=false;
+ try{ok=document.execCommand(cmd,false,v==null?false:v);}catch(e){ok=false;}
+ if(!ok&&cmd==='insertUnorderedList'){
+  wikiInsertHtml('<ul><li><br></li></ul>');
+ }else if(!ok&&cmd==='insertOrderedList'){
+  wikiInsertHtml('<ol><li><br></li></ol>');
+ }
+ wikiSaveSel();
+}
+function wikiBuildTableHtml(rows,cols){
+ rows=Math.max(1,Math.min(20,+rows||2));cols=Math.max(1,Math.min(12,+cols||2));
+ let h='<table>';
+ for(let r=0;r<rows;r++){
+  h+='<tr>';
+  for(let c=0;c<cols;c++)h+=(r===0?'<th>':'<td>')+(r===0?String.fromCharCode(65+c):'')+(r===0?'</th>':'</td>');
+  h+='</tr>';
+ }
+ return h+'</table><p><br></p>';
 }
 function wikiInsertShape(kind){
  if(!WIKI_ED||WIKI.src)return;
- wikiFocusEd();
- if(kind==='hr'){document.execCommand('insertHTML',false,'<hr class="wiki-hr">');return;}
- if(kind==='table'){
-  document.execCommand('insertHTML',false,'<table><tr><th>A</th><th>B</th></tr><tr><td></td><td></td></tr></table><p><br></p>');
-  return;
- }
+ if(kind==='hr'){wikiInsertHtml('<hr class="wiki-hr">');return;}
+ if(kind==='table'){wikiInsertHtml(wikiBuildTableHtml(2,2));return;}
  const label=kind==='rect'?'Блок':kind==='round'?'Рамка':'Фигура';
- document.execCommand('insertHTML',false,'<span class="wiki-shape" contenteditable="true">'+label+'</span>&nbsp;');
+ wikiInsertHtml('<span class="wiki-shape" contenteditable="true">'+label+'</span>&nbsp;');
 }
-function wikiRibbon(ed){
+function wikiCloseTablePop(){const p=document.getElementById('wiki_tbl_pop');if(p)p.remove();}
+function wikiOpenTablePicker(anchor){
+ wikiCloseTablePop();
+ if(!WIKI_ED||WIKI.src)return;
+ const pop=document.createElement('div');pop.className='wiki-tbl-pop';pop.id='wiki_tbl_pop';
+ const rect=anchor.getBoundingClientRect();
+ pop.style.left=Math.min(window.innerWidth-240,Math.max(8,rect.left))+'px';
+ pop.style.top=(rect.bottom+6+window.scrollY)+'px';
+ pop.style.position='absolute';
+ let hoverR=3,hoverC=3;
+ const meta=document.createElement('div');meta.className='wiki-tbl-meta';meta.textContent='3 × 3';
+ const grid=document.createElement('div');grid.className='wiki-tbl-grid';
+ const cells=[];
+ for(let r=1;r<=8;r++)for(let c=1;c<=8;c++){
+  const cell=document.createElement('div');cell.className='wiki-tbl-cell';cell.dataset.r=r;cell.dataset.c=c;
+  cell.onmouseenter=()=>{hoverR=r;hoverC=c;meta.textContent=r+' × '+c;cells.forEach(x=>{const rr=+x.dataset.r,cc=+x.dataset.c;x.classList.toggle('on',rr<=r&&cc<=c);});};
+  cell.onmousedown=e=>{e.preventDefault();e.stopPropagation();wikiInsertHtml(wikiBuildTableHtml(r,c));wikiCloseTablePop();};
+  grid.appendChild(cell);cells.push(cell);
+ }
+ cells.forEach(x=>{const rr=+x.dataset.r,cc=+x.dataset.c;x.classList.toggle('on',rr<=3&&cc<=3);});
+ const manual=document.createElement('div');manual.className='wiki-tbl-row';
+ manual.innerHTML='<span>Строк</span>';
+ const ri=document.createElement('input');ri.type='number';ri.min='1';ri.max='20';ri.value='3';ri.setAttribute('data-free','1');
+ const ci=document.createElement('input');ci.type='number';ci.min='1';ci.max='12';ci.value='3';ci.setAttribute('data-free','1');
+ const ok=document.createElement('button');ok.type='button';ok.className='btn primary';ok.textContent='Вставить';
+ ok.onmousedown=e=>{e.preventDefault();e.stopPropagation();wikiInsertHtml(wikiBuildTableHtml(ri.value,ci.value));wikiCloseTablePop();};
+ manual.appendChild(ri);manual.appendChild(document.createTextNode('×'));manual.appendChild(ci);manual.appendChild(ok);
+ pop.appendChild(meta);pop.appendChild(grid);pop.appendChild(manual);
+ document.body.appendChild(pop);
+ setTimeout(()=>{
+  const closer=e=>{if(!pop.contains(e.target)&&e.target!==anchor){wikiCloseTablePop();document.removeEventListener('mousedown',closer);}};
+  document.addEventListener('mousedown',closer);
+ },0);
+}
+function wikiRibbon(){
  const rib=document.createElement('div');rib.className='wiki-ribbon';
  function group(lab,build){
   const g=document.createElement('div');g.className='wiki-rib-g';
@@ -5475,18 +5629,21 @@ function wikiRibbon(ed){
  }
  function btn(parent,label,title,fn,cls){
   const b=document.createElement('button');b.type='button';b.className='wiki-rib-btn'+(cls?' '+cls:'');
-  b.innerHTML=label;b.title=title;b.onmousedown=e=>e.preventDefault();b.onclick=fn;parent.appendChild(b);return b;
+  b.innerHTML=label;b.title=title;
+  // mousedown: keep selection in editor + run command (onclick alone loses caret)
+  b.onmousedown=e=>{e.preventDefault();fn(b);};
+  parent.appendChild(b);return b;
  }
  group('Шрифт',function(rows){
   const r1=document.createElement('div');r1.className='wiki-rib-row';
-  const font=document.createElement('select');font.className='wiki-rib-sel';font.title='Шрифт';
+  const font=document.createElement('select');font.className='wiki-rib-sel';font.title='Шрифт';font.setAttribute('data-free','1');
   ['Segoe UI','Arial','Calibri','Georgia','Times New Roman','Courier New'].forEach(f=>{const o=document.createElement('option');o.value=f;o.textContent=f;font.appendChild(o);});
-  font.onmousedown=e=>e.preventDefault();font.onchange=()=>wikiCmd('fontName',font.value);r1.appendChild(font);
-  const size=document.createElement('select');size.className='wiki-rib-sel';size.style.maxWidth='56px';size.title='Размер';
+  font.onmousedown=e=>e.stopPropagation();font.onchange=()=>wikiCmd('fontName',font.value);r1.appendChild(font);
+  const size=document.createElement('select');size.className='wiki-rib-sel';size.style.maxWidth='56px';size.title='Размер';size.setAttribute('data-free','1');
   ['2','3','4','5','6','7'].forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=({'2':'10','3':'12','4':'14','5':'18','6':'24','7':'36'})[s];if(s==='3')o.selected=true;size.appendChild(o);});
-  size.onmousedown=e=>e.preventDefault();size.onchange=()=>wikiCmd('fontSize',size.value);r1.appendChild(size);
-  btn(r1,'A↑','Крупнее',()=>wikiCmd('fontSize','4'));
-  btn(r1,'A↓','Мельче',()=>wikiCmd('fontSize','2'));
+  size.onmousedown=e=>e.stopPropagation();size.onchange=()=>wikiCmd('fontSize',size.value);r1.appendChild(size);
+  btn(r1,'A↑','Крупнее',()=>{const cur=size.value||'3';size.value=String(Math.min(7,(+cur)+1));wikiCmd('fontSize',size.value);});
+  btn(r1,'A↓','Мельче',()=>{const cur=size.value||'3';size.value=String(Math.max(2,(+cur)-1));wikiCmd('fontSize',size.value);});
   btn(r1,'⌫A','Очистить формат',()=>wikiCmd('removeFormat'));
   rows.appendChild(r1);
   const r2=document.createElement('div');r2.className='wiki-rib-row';
@@ -5496,10 +5653,10 @@ function wikiRibbon(ed){
   btn(r2,'<s>S</s>','Зачёркнутый',()=>wikiCmd('strikeThrough'));
   btn(r2,'x₂','Подстрочный',()=>wikiCmd('subscript'));
   btn(r2,'x²','Надстрочный',()=>wikiCmd('superscript'));
-  const hi=document.createElement('input');hi.type='color';hi.value='#fff59d';hi.className='wiki-rib-color';hi.title='Выделение';
-  hi.onmousedown=e=>e.preventDefault();hi.oninput=()=>wikiCmd('hiliteColor',hi.value);r2.appendChild(hi);
-  const fc=document.createElement('input');fc.type='color';fc.value='#d24545';fc.className='wiki-rib-color';fc.title='Цвет текста';
-  fc.onmousedown=e=>e.preventDefault();fc.oninput=()=>wikiCmd('foreColor',fc.value);r2.appendChild(fc);
+  const hi=document.createElement('input');hi.type='color';hi.value='#fff59d';hi.className='wiki-rib-color';hi.title='Выделение';hi.setAttribute('data-free','1');
+  hi.onmousedown=e=>e.stopPropagation();hi.oninput=()=>wikiCmd('hiliteColor',hi.value);r2.appendChild(hi);
+  const fc=document.createElement('input');fc.type='color';fc.value='#d24545';fc.className='wiki-rib-color';fc.title='Цвет текста';fc.setAttribute('data-free','1');
+  fc.onmousedown=e=>e.stopPropagation();fc.oninput=()=>wikiCmd('foreColor',fc.value);r2.appendChild(fc);
   rows.appendChild(r2);
  });
  group('Абзац',function(rows){
@@ -5514,9 +5671,10 @@ function wikiRibbon(ed){
   btn(r2,'⬌','По центру',()=>wikiCmd('justifyCenter'));
   btn(r2,'➡','По правому краю',()=>wikiCmd('justifyRight'));
   btn(r2,'☰','По ширине',()=>wikiCmd('justifyFull'));
-  const h=document.createElement('select');h.className='wiki-rib-sel';h.title='Заголовок';h.innerHTML='<option value="">Абзац</option><option value="H1">H1</option><option value="H2">H2</option><option value="H3">H3</option>';
-  h.onmousedown=e=>e.preventDefault();
-  h.onchange=()=>{if(!h.value)wikiCmd('formatBlock','P');else wikiCmd('formatBlock',h.value);h.value='';};
+  const h=document.createElement('select');h.className='wiki-rib-sel';h.title='Заголовок';h.setAttribute('data-free','1');
+  h.innerHTML='<option value="">Абзац</option><option value="h1">H1</option><option value="h2">H2</option><option value="h3">H3</option>';
+  h.onmousedown=e=>e.stopPropagation();
+  h.onchange=()=>{wikiCmd('formatBlock',h.value||'p');h.value='';};
   r2.appendChild(h);rows.appendChild(r2);
  });
  group('Рисование',function(rows){
@@ -5526,22 +5684,20 @@ function wikiRibbon(ed){
   btn(r1,'―','Разделитель',()=>wikiInsertShape('hr'),'wide');
   rows.appendChild(r1);
   const r2=document.createElement('div');r2.className='wiki-rib-row';
-  btn(r2,'▦','Таблица 2×2',()=>wikiInsertShape('table'),'wide');
+  btn(r2,'▦','Таблица: выбрать размер',b=>wikiOpenTablePicker(b),'wide');
   btn(r2,'🖼','Схема на Доске',()=>{activate('board');toast('Нарисуйте схему на Доске и приложите ссылку/скрин к странице');},'wide');
   rows.appendChild(r2);
  });
  group('Вставка',function(rows){
   const r1=document.createElement('div');r1.className='wiki-rib-row';
   btn(r1,'🔗','Связь с бэклогом',()=>wikiAddLink(),'wide');
-  const live=document.createElement('select');live.className='wiki-rib-sel';live.style.maxWidth='140px';
+  const live=document.createElement('select');live.className='wiki-rib-sel';live.style.maxWidth='140px';live.setAttribute('data-free','1');
   live.innerHTML='<option value="">Live-блок…</option><option value="sprint-kpis">sprint-kpis</option><option value="risks-open">risks-open</option><option value="portfolio-rag">portfolio-rag</option><option value="release-scope">release-scope</option><option value="task-table">task-table</option>';
-  live.onmousedown=e=>e.preventDefault();
+  live.onmousedown=e=>e.stopPropagation();
   live.onchange=()=>{if(!live.value)return;wikiInsertLive(live.value);live.value='';};
   r1.appendChild(live);rows.appendChild(r1);
   const r2=document.createElement('div');r2.className='wiki-rib-row';
-  btn(r2,'</>','Исходник Markdown',()=>{
-   WIKI.src=!WIKI.src;views();activate('wiki');
-  },'wide'+(WIKI.src?' on':''));
+  btn(r2,'</>','Исходник Markdown',()=>{WIKI.src=!WIKI.src;views();activate('wiki');},'wide'+(WIKI.src?' on':''));
   rows.appendChild(r2);
  });
  return rib;
@@ -5649,16 +5805,21 @@ function wikiView(){
     ed.appendChild(src);ed.appendChild(toggle);ed.appendChild(saveBtn);
    }else{
     const rib=wikiRibbon();ed.appendChild(rib);
-    const editor=document.createElement('div');editor.className='wiki-ed';editor.contentEditable='true';editor.setAttribute('data-free','1');
-    editor.innerHTML=wikiMdToEditableHtml(pg.body||'');
-    WIKI_ED=editor;
+    const editor=document.createElement('div');editor.className='wiki-ed';editor.contentEditable='true';editor.spellcheck=true;editor.setAttribute('data-free','1');
+    editor.innerHTML=wikiMdToEditableHtml(pg.body||'')||'<p><br></p>';
+    WIKI_ED=editor;WIKI_SEL=null;
+    const track=()=>wikiSaveSel();
+    editor.addEventListener('keyup',track);editor.addEventListener('mouseup',track);editor.addEventListener('focus',track);
+    editor.addEventListener('blur',()=>wikiSaveSel());
     const saveBtn=document.createElement('button');saveBtn.className='btn primary';saveBtn.style.marginTop='10px';saveBtn.textContent='Сохранить';
     saveBtn.onclick=()=>{
+     wikiCloseTablePop();
      const body=wikiHtmlToMd(editor);
      wikiSavePage({title:title.value.trim()||pg.title,body:body,slug:wikiSlug(title.value)});
      WIKI.mode='view';WIKI.src=false;views();activate('wiki');
     };
     ed.appendChild(editor);ed.appendChild(saveBtn);
+    setTimeout(()=>{try{editor.focus();wikiEnsureCaret();}catch(e){}},30);
    }
   }else{
    const h=document.createElement('h2');h.style.margin='0 0 8px';h.textContent=pg.title||pg.id;ed.appendChild(h);
@@ -6650,9 +6811,11 @@ const NAV=[
  {g:'Система',items:[['params','Параметры','⚙️'],['integrations','Интеграции','🔌'],['calendar','Календарь','📅'],['budget','Бюджет','💰'],['checks','Проверки данных','🧪'],['eda','EDA отчёт','🔬'],['audit','Журнал событий','🧾']]},
  {g:'Справка',items:[['faq','FAQ','❓'],['support','Support','🛟']]},
 ];
-const APP_VERSION='1.60.0';const APP_DATE='2026-12-07';
+const APP_VERSION='1.60.1';const APP_DATE='2026-12-07';
 const APP_ABOUT='Кросс-функциональная команда — это группа специалистов из разных областей (разработчиков, дизайнеров, маркетологов, аналитиков, менеджеров и других), которые объединяются для работы над одним конкретным проектом или задачей. Ключевая идея в том, чтобы собрать внутри команды всех необходимых экспертов, чтобы она могла самостоятельно пройти путь от идеи до результата, не передавая задачу последовательно из одного отдела в другой.';
 const CHANGELOG=[
+{v:'1.60.1',date:'2026-12-07',items:[
+   'База знаний WYSIWYG: починены кнопки ленты (сохранение выделения при клике, DOM-fallback для insertHTML); вставка таблицы с выбором строк/столбцов (сетка 8×8 и ручной ввод).']},
 {v:'1.60.0',date:'2026-12-07',items:[
    'База знаний: WYSIWYG-редактор с лентой Шрифт / Абзац / Рисование / Вставка; хранение Markdown с live-блоками и связями, переключение в исходник.',
    'Live-блоки в режиме правки — виджеты с превью метрик; Snapshot и история версий без изменений.']},

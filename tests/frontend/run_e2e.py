@@ -1185,18 +1185,33 @@ def main():
               const ed=document.querySelector('#v_wiki .wiki-ed');
               const editable=!!(ed&&ed.isContentEditable);
               const ph=ed?ed.querySelectorAll('.wiki-live-ph').length:0;
+              // toolbar on a clean page (seed WP-01 already contains live/table HTML)
+              wikiCreatePage({title:'E2E wysiwyg',body:'# E2E\\n\\nedit me\\n'});
+              const ed2=document.querySelector('#v_wiki .wiki-ed');
+              ed2.focus();wikiEnsureCaret();
+              const before2=ed2.innerHTML;
+              wikiCmd('bold');wikiInsertHtml('<b>WYSIWYG_OK</b>');
+              const mutated=ed2.innerHTML!==before2&&ed2.innerHTML.indexOf('WYSIWYG_OK')>=0;
+              const tablesBefore=ed2.querySelectorAll('table').length;
+              wikiInsertHtml(wikiBuildTableHtml(3,4));
+              const tables=ed2.querySelectorAll('table');
+              const last=tables[tables.length-1];
+              const tableOk=tables.length===tablesBefore+1&&!!last
+                &&last.querySelectorAll('tr').length===3
+                &&last.querySelectorAll('tr:first-child th, tr:first-child td').length===4;
+              const mdTbl=wikiHtmlToMd(wikiBuildTableHtml(2,3));
+              const back=wikiMdToEditableHtml(mdTbl);
+              const tableRound=/<table/i.test(back)&&/<th/i.test(back);
               const round=wikiHtmlToMd(wikiMdToEditableHtml('# Hello\\n\\n**x** и [[task:T-01]]\\n\\n```wiki-live sprint-kpis\\n```\\n'));
               const roundOk=/^# Hello/m.test(round)&&/\\*\\*x\\*\\*/.test(round)&&/\\[\\[task:T-01\\]\\]/.test(round)&&/wiki-live\\s+sprint-kpis/.test(round);
-              const n0=(ST.wikiPages||[]).length;
-              wikiCreatePage({k:'blank',name:'t',title:'E2E page',body:'# E2E\\n'});
-              const created=(ST.wikiPages||[]).length===n0+1;
-              const pg=(ST.wikiPages||[]).find(p=>p.title==='E2E page');
-              wikiSavePage({title:'E2E page v2',body:'# v2'});
+              const pg=(ST.wikiPages||[]).find(p=>p.title==='E2E wysiwyg');
+              wikiSavePage({title:'E2E wysiwyg v2',body:'# v2'});
               const hist=pg&&(pg.history||[]).length>=1;
+              const created=!!pg;
               ST.wikiPages=(ST.wikiPages||[]).filter(p=>p.id!==(pg&&pg.id));
               save();WIKI.mode='view';WIKI.src=false;
               return {spaces,pages,live,blankEmpty,tree,liveBlocks,hasRef,created,hist,nav:!!ID2ITEM.wiki,
-                      rib,editable,ph,roundOk};
+                      rib,editable,ph,roundOk,mutated,tableOk,tableRound};
             }catch(e){return 'ERR:'+e.message;}}""")
             assert isinstance(r, dict), 'wiki failed: ' + str(r)
             assert r.get('spaces', 0) >= 1 and r.get('pages', 0) >= 2, 'wiki seed missing: ' + str(r)
@@ -1205,6 +1220,7 @@ def main():
             assert r.get('hasRef') and r.get('created') and r.get('hist') and r.get('nav'), 'wiki links/create/history/nav: ' + str(r)
             assert r.get('rib', 0) >= 3 and r.get('editable') and r.get('roundOk'), 'wysiwyg ribbon/editor/roundtrip: ' + str(r)
             assert r.get('ph', 0) >= 1, 'live placeholders missing in WYSIWYG: ' + str(r)
+            assert r.get('mutated') and r.get('tableOk') and r.get('tableRound'), 'toolbar insert/table failed: ' + str(r)
         case('wiki: spaces, tree, live blocks, versions, backlog links', t_wiki)
 
         # ---- 30. Team health & performance package (v1.43) ----
