@@ -86,34 +86,9 @@ def set_shape_text(slide, idx, text):
 
 
 def ensure_slide(prs):
-    if any(TITLE in (shp.text_frame.text if shp.has_text_frame else "")
-           for s in prs.slides for shp in s.shapes):
-        print("pptx: slide already present")
-        return
-    src = prs.slides[min(2, len(prs.slides) - 1)]
-    blank = prs.slide_layouts[6] if len(prs.slide_layouts) > 6 else prs.slide_layouts[0]
-    slide = prs.slides.add_slide(blank)
-    for shp in src.shapes:
-        el = copy.deepcopy(shp.element)
-        slide.shapes._spTree.insert_element_before(el, "p:extLst")
-    shapes = [s for s in slide.shapes if s.has_text_frame]
-    if shapes:
-        set_shape_text(slide, 0, TITLE)
-    if len(shapes) > 1:
-        set_shape_text(slide, 1, SUB + "\n" + "\n".join("•  " + b for b in BULLETS))
-    else:
-        box = slide.shapes.add_textbox(Inches(0.6), Inches(1.8), Inches(12), Inches(4.5))
-        tf = box.text_frame
-        tf.clear()
-        p = tf.paragraphs[0]
-        p.text = SUB
-        p.font.size = Pt(18)
-        p.font.color.rgb = RGBColor(45, 91, 227)
-        for b in BULLETS:
-            p = tf.add_paragraph()
-            p.text = "•  " + b
-            p.font.size = Pt(16)
-    print("pptx: added", TITLE)
+    # Слайды комнаты собирает release_v166_room_slides.py (макет со снимком).
+    # Клон карточек «Спринты и метрики» давал слайд без кадра и с чужим текстом.
+    print("pptx: room slides are owned by release_v166_room_slides.py")
 
 
 def bump_pptx_text(prs):
