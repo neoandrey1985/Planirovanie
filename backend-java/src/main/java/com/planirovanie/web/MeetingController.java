@@ -33,17 +33,22 @@ public class MeetingController {
     }
 
     @GetMapping("/token")
-    public Map<String, Object> token(@RequestParam String ritual, HttpServletRequest req) {
+    public Map<String, Object> token(@RequestParam(required = false) String ritual,
+                                     @RequestParam(required = false) String room,
+                                     @RequestParam(defaultValue = "1") String publish,
+                                     HttpServletRequest req) {
         UserSession session = session(req);
         String role = session == null ? "VIEWER" : session.role;
-        boolean publish = "EDITOR".equals(role) || "ADMIN".equals(role);
+        boolean canPublish = !"0".equals(publish) && ("EDITOR".equals(role) || "ADMIN".equals(role));
         boolean admin = "ADMIN".equals(role);
         String identity = session == null ? "guest" : session.username;
+        String liveRoom;
         String token;
         try {
-            token = meetings.token(ritual, identity, identity, publish, admin);
+            liveRoom = MeetingService.roomKey(ritual, room);
+            token = meetings.token(liveRoom, identity, identity, canPublish, admin);
         } catch (IllegalArgumentException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "unknown ritual");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "unknown room");
         }
         String proto = header(req, "X-Forwarded-Proto");
         boolean secure = req.isSecure() || "https".equalsIgnoreCase(proto);
@@ -53,8 +58,8 @@ public class MeetingController {
         return Map.of(
                 "url", url,
                 "token", token,
-                "room", MeetingService.roomName(ritual),
-                "canPublish", publish,
+                "room", liveRoom,
+                "canPublish", canPublish,
                 "canAdmin", admin,
                 "identity", identity);
     }
@@ -64,9 +69,9 @@ public class MeetingController {
                                       @RequestParam(defaultValue = "0") int sprint,
                                       @RequestParam("file") MultipartFile file) throws Exception {
         try {
-            MeetingService.roomName(ritual);
+            MeetingService.checkRoomId(ritual);
         } catch (IllegalArgumentException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "unknown ritual");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "unknown room");
         }
         if (file == null || file.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "empty file");

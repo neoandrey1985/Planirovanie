@@ -102,5 +102,27 @@ class MeetingTest {
         mvc.perform(get("/api/meetings/recordings/not-a-recording.txt")
                         .header("Authorization", "Bearer " + editor))
                 .andExpect(status().isBadRequest());
+
+        JsonNode custom = om.readTree(mvc.perform(get("/api/meetings/token").param("room", "cmeet01")
+                        .header("Authorization", "Bearer " + editor))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertTrue(payload(custom.get("token").asText()).contains("\"room\":\"custom-cmeet01\""));
+        assertTrue(custom.get("canPublish").asBoolean());
+
+        JsonNode held = om.readTree(mvc.perform(get("/api/meetings/token").param("room", "cmeet01").param("publish", "0")
+                        .header("Authorization", "Bearer " + editor))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertFalse(held.get("canPublish").asBoolean());
+        assertTrue(payload(held.get("token").asText()).contains("\"canPublish\":false"));
+
+        mvc.perform(get("/api/meetings/token").param("room", "../etc")
+                        .header("Authorization", "Bearer " + editor))
+                .andExpect(status().isBadRequest());
+
+        JsonNode customFile = om.readTree(mvc.perform(multipart("/api/meetings/recordings")
+                        .file(file).param("ritual", "cmeet01").param("sprint", "2")
+                        .header("Authorization", "Bearer " + editor))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertTrue(customFile.get("name").asText().startsWith("cmeet01-s2-"), customFile.get("name").asText());
     }
 }
