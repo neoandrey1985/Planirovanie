@@ -192,21 +192,22 @@ details.faq-item[open]>summary{border-bottom:1px solid var(--line)}
 .ml-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .ml-head h3{margin:0;font-size:16px}
 .ml-rec{background:var(--crit);color:#fff;font-weight:700;font-size:12px;border-radius:999px;padding:2px 8px}
-.ml-grid{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;padding:10px;background:#0f1419;overflow:auto}
+.ml-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;padding:10px;background:#0f1419;overflow:auto}
 .ml-tile{position:relative;background:#1c2430;border-radius:10px;min-height:160px;overflow:hidden}
 .ml-tile.speak{box-shadow:inset 0 0 0 2px #3dd68c}
 .ml-tile video{width:100%;height:100%;object-fit:cover;background:#000}
 .ml-ph{display:flex;align-items:center;justify-content:center;min-height:160px;height:100%;color:#d5dde8;font-weight:700;font-size:28px}
 .ml-name{position:absolute;left:8px;bottom:8px;color:#fff;font-size:12px;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:6px}
 .ml-micbadge{position:absolute;right:8px;top:8px;color:#fff;font-size:12px;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:6px}
-.ml-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.ml-bar{flex:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
 #ml_mic.on,#ml_cam.on{outline:2px solid var(--good)}
 #ml_mic.off,#ml_cam.off,#ml_mic.denied,#ml_cam.denied{outline:2px solid var(--crit)}
 #ml_record.rec{background:var(--crit);color:#fff}
-.ml-lobby{padding:14px;display:flex;flex-direction:column;gap:10px}
-.ml-lobby video{width:100%;max-height:280px;background:#111;border-radius:10px}
+.ml-lobby{flex:1;min-height:0;display:flex;flex-direction:column}
+.ml-lobby[hidden]{display:none !important}
+.ml-lobby-body{flex:1;min-height:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.ml-lobby video{width:100%;height:min(200px,28vh);object-fit:cover;background:#111;border-radius:10px;flex:none}
 .ml-lobby video.mirror{transform:scaleX(-1)}
-.ml-lobby label{font-size:13px;display:flex;gap:8px;align-items:center}
 .ml-wait{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}
 .conf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .conf-card h3{margin:0 0 6px;font-size:15px}
@@ -394,6 +395,10 @@ tfoot td{font-weight:700;background:var(--panel2);color:var(--ink);border-top:2p
 .modal label{display:block;font-size:12.5px;color:var(--muted);margin:12px 0 4px}
 .modal input,.modal select{width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;padding:9px 10px;font-family:inherit;font-size:14px}
 .modal .mrow{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.modal .ml-lobby label{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;color:var(--ink)}
+.modal .ml-lobby input[type=checkbox]{width:auto;flex:none;margin:0}
+.modal .ml-lobby select{width:auto;flex:1;min-width:0}
+.modal .ml-lobby .mrow{flex:none;margin:0;padding:10px 14px;border-top:1px solid var(--line);background:var(--panel)}
 body.ro #main .btn.primary:not([data-free]),body.ro #main .rowdel{display:none}
 body.noadmin #rst,body.noadmin #imp{display:none}
 .usr-add{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
@@ -841,12 +846,14 @@ body.ro .depc button,body.ro .depm select{display:none}
 <div class="modal" id="meetlive"><div class="ml-box" role="dialog" aria-modal="true" aria-labelledby="ml_title">
  <div class="ml-head"><h3 id="ml_title">Комната</h3><span class="ml-rec" id="ml_rec" hidden>● Идёт запись</span><span class="mnote" id="ml_status" style="margin:0"></span></div>
  <div class="ml-lobby" id="ml_lobby" hidden>
-  <video id="ml_prev" autoplay muted playsinline></video>
-  <label><input type="checkbox" id="ml_pref_mic" data-free> Микрофон при входе</label>
-  <label><input type="checkbox" id="ml_pref_cam" data-free> Камера при входе</label>
-  <label><input type="checkbox" id="ml_pref_mirror" data-free> Зеркальный предпросмотр</label>
-  <label>Камера <select id="ml_pref_camid" data-free></select></label>
-  <label>Микрофон <select id="ml_pref_micid" data-free></select></label>
+  <div class="ml-lobby-body">
+   <video id="ml_prev" autoplay muted playsinline></video>
+   <label><input type="checkbox" id="ml_pref_mic" data-free> Микрофон при входе</label>
+   <label><input type="checkbox" id="ml_pref_cam" data-free> Камера при входе</label>
+   <label><input type="checkbox" id="ml_pref_mirror" data-free> Зеркальный предпросмотр</label>
+   <label>Камера <select id="ml_pref_camid" data-free></select></label>
+   <label>Микрофон <select id="ml_pref_micid" data-free></select></label>
+  </div>
   <div class="mrow"><button type="button" class="btn primary" id="ml_enter">Войти</button><button type="button" class="btn" id="ml_lobby_cancel">Отмена</button></div>
  </div>
  <div class="ml-wait" id="ml_wait" hidden></div>
@@ -7398,9 +7405,11 @@ const NAV=[
  {g:'Система',items:[['params','Параметры','⚙️'],['integrations','Интеграции','🔌'],['calendar','Календарь','📅'],['budget','Бюджет','💰'],['checks','Проверки данных','🧪'],['eda','EDA отчёт','🔬'],['audit','Журнал событий','🧾']]},
  {g:'Справка',items:[['faq','FAQ','❓'],['support','Support','🛟']]},
 ];
-const APP_VERSION='1.67.0';const APP_DATE='2026-12-08';
+const APP_VERSION='1.67.1';const APP_DATE='2026-12-08';
 const APP_ABOUT='Кросс-функциональная команда — это группа специалистов из разных областей (разработчиков, дизайнеров, маркетологов, аналитиков, менеджеров и других), которые объединяются для работы над одним конкретным проектом или задачей. Ключевая идея в том, чтобы собрать внутри команды всех необходимых экспертов, чтобы она могла самостоятельно пройти путь от идеи до результата, не передавая задачу последовательно из одного отдела в другой.';
 const CHANGELOG=[
+{v:'1.67.1',date:'2026-12-08',items:[
+ 'В комнате снова видны «Войти» и кнопки микрофона, камеры и записи. Предпросмотр больше не закрывает панель управления.']},
 {v:'1.67.0',date:'2026-12-08',items:[
  'Раздел «Конференции»: ритуалы закреплены, свои комнаты можно сохранить или открыть на несколько часов. В церемониях карточка комнаты на месте.',
  'Перед входом — предпросмотр камеры и микрофона. В комнате видно, включены ли они, кто говорит и идёт ли запись. Ведущий решает, можно ли записывать и ждать ли допуска.']},
