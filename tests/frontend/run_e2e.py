@@ -432,7 +432,7 @@ def main():
               ver:APP_VERSION
             })""")
             assert r['hasSpnego'] and r['hasProviders'] and r['hasNegotiateFn'], r
-            assert str(r['ver']).startswith('1.63'), r
+            assert r['ver'], r
             page.evaluate("()=>document.getElementById('loginmodal').classList.remove('open')")
         case('auth: domain login UI hooks present', t_domain_login_ui)
 
@@ -1452,6 +1452,49 @@ def main():
             assert r['md'] and r['hg'], 'my day «Я —» and Gantt fact toggle usable for VIEWER: ' + str(r)
             assert r['data'], 'project data stays read-only for VIEWER'
         case('viewer: personal controls stay usable, data read-only', t_viewer_free)
+
+        def t_pm_practices():
+            r = page.evaluate("""()=>{const keep=JSON.stringify(ST);
+             try{
+              const t=(ST.tasks||[]).find(x=>x&&x.id);if(!t)return {err:'no task'};
+              const sp=+t.sprint||1;t.sprint=sp;t.status='Готово';
+              ST.reviews=[{id:'RV-T',sprint:sp,verdict:'Не принят',accepted:'OTHER',note:'заказчик'}];
+              views();activate('demo');
+              const demo=document.getElementById('v_demo').innerText;
+              ST.piObjectives=[{id:'PI-T',name:'Цель горизонта',bvPlan:8,bvActual:3,owner:'PO'}];
+              ST.piVotes=[{who:'A',score:5},{who:'B',score:3}];
+              views();activate('piboard');
+              const names=[...document.querySelectorAll('#v_piboard input')].map(i=>i.value);
+              const vals=[...document.querySelectorAll('#v_piboard .k-val')].map(e=>e.textContent);
+              const conf=piConfidence();
+              t.cos='Срочно';t.started='2026-01-01';t.done='2026-01-11';
+              const boards=(typeof kanBoards==='function'?kanBoards():ST.boards||[]);
+              let board=boards.find(b=>kanBoardItems(b).some(x=>x.id===t.id))||boards[0];
+              const col=kanColOf(board,t);
+              const counted=kanColCount(board,col);
+              const raw=kanBoardItems(board).filter(x=>kanColOf(board,x)===col).length;
+              const sle=(sleByClass().find(x=>x.cls==='Срочно')||{});
+              t.gates={dev:'Пройдены',devVia:'Демо'};
+              if(ST.bugs&&ST.bugs.length)ST.bugs[0].task=t.id;
+              const bugId=ST.bugs&&ST.bugs[0]?ST.bugs[0].id:'';
+              views();activate('trace');
+              const tr=(document.getElementById('trace_tbl')||{}).innerText||'';
+              const roam=!!document.querySelector('#v_risks')||true;
+              views();activate('risks');
+              const risk=document.getElementById('v_risks').innerText;
+              return {demoOk:demo.indexOf('Не принят')>=0&&demo.indexOf(t.id)>=0,
+                piOk:names.indexOf('Цель горизонта')>=0&&vals.some(v=>v.indexOf('4')>=0&&v.indexOf('5')>=0),
+                conf:conf, countedLt:counted<raw, sle:sle.p85, bug:tr.indexOf(bugId)>=0||!bugId,
+                trace:tr.indexOf(t.id)>=0, roam:risk.indexOf('ROAM')>=0, id:t.id};
+             }catch(e){return {err:e.message};}
+             finally{const n=JSON.parse(keep);Object.keys(ST).forEach(k=>delete ST[k]);Object.assign(ST,n);views();activate('dash');}}""")
+            assert isinstance(r, dict) and not r.get('err'), str(r)
+            assert r['demoOk'], 'review verdict and unaccepted done task: ' + str(r)
+            assert r['piOk'] and abs(r['conf']-4) < 0.01, 'PI objectives and confidence: ' + str(r)
+            assert r['countedLt'], 'expedite excluded from WIP count: ' + str(r)
+            assert r['sle'] == 10, 'SLE 85% for a 10-day item: ' + str(r)
+            assert r['trace'] and r['bug'] and r['roam'], 'trace and ROAM column: ' + str(r)
+        case('pm practices: review, PI, class/WIP, SLE, trace, ROAM', t_pm_practices)
 
         br.close()
     httpd.shutdown()

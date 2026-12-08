@@ -82,6 +82,7 @@ body.ro .kan-col .kc-grip{display:none}
 .kan-col .kc-wip{margin-left:auto;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--good-bg);color:var(--good);letter-spacing:.02em}
 .kan-col .kc-wip.over{background:var(--crit-bg);color:var(--crit)}
 .kan-col .kc-wip+.kc-count{margin-left:8px}
+.kc-pol{font-size:11px;color:var(--muted);padding:0 10px 6px;line-height:1.35}
 table.pi-board td.pi-cell{vertical-align:top;min-width:120px;padding:6px}
 table.pi-board .pi-chip{display:inline-block;margin:2px;padding:2px 7px;border-radius:7px;font-size:11px;font-weight:600;white-space:nowrap}
 table.pi-board .pi-chip.p-good{background:var(--good-bg);color:var(--good)}
@@ -737,6 +738,7 @@ body.ro .depc button,body.ro .depm select{display:none}
 .hg-mleg{margin-top:12px}.hg-mgrid{display:grid;grid-template-columns:minmax(120px,.6fr) 1fr 1fr;gap:6px 18px;margin:6px 0 8px;font-size:12.5px;align-items:center}.hg-mgrid b{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.hg-ms{font-weight:600}
 .hg-mi{display:flex;align-items:center;gap:6px}
 .hgs-grid{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,1fr) minmax(0,1fr);gap:6px 10px;align-items:start;margin:10px 0}
+.hgs-gates{display:grid;gap:6px;margin:8px 0 12px}.hgs-gate{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;font-size:13px}.hgs-gate select{font:inherit;padding:4px 6px}
 .hgs-n{display:flex;align-items:center;gap:6px;font-size:13px;min-height:40px}.hgs-h{display:flex;justify-content:space-between;gap:6px;white-space:nowrap;font-size:11.5px;color:var(--muted)}.hgs-h>span{overflow:hidden;text-overflow:ellipsis}.hgs-n svg{flex:none}.hgs-c{display:flex;flex-direction:column;gap:2px}
 .hgs-td{border:none;background:none;color:var(--accent);font:inherit;font-size:11.5px;cursor:pointer;padding:0}
 .hgr-grid{display:flex;flex-direction:column;gap:8px}.hgr-row{display:grid;grid-template-columns:190px 1fr;gap:10px;align-items:start}
@@ -782,7 +784,7 @@ body.ro .depc button,body.ro .depm select{display:none}
  </div>
 </div></header>
 <div class="shell"><aside class="side" id="side"><nav id="nav"></nav><div class="side-foot" id="sidefoot"></div></aside><div class="scrim" id="scrim"></div>
-<main id="main"><section class="view" id="v_myday"></section><section class="view" id="v_profile"></section><section class="view" id="v_dash"></section><section class="view" id="v_board"></section><section class="view" id="v_kanban"></section><section class="view" id="v_backlog"></section><section class="view" id="v_team"></section><section class="view" id="v_starmap"></section><section class="view" id="v_roadmap"></section><section class="view" id="v_quarters"></section><section class="view" id="v_rice"></section><section class="view" id="v_wsjf"></section><section class="view" id="v_moscow"></section><section class="view" id="v_sprintGoals"></section><section class="view" id="v_gantt"></section><section class="view" id="v_hgantt"></section><section class="view" id="v_deps"></section><section class="view" id="v_piboard"></section><section class="view" id="v_releases"></section><section class="view" id="v_milestones"></section><section class="view" id="v_debt"></section><section class="view" id="v_okr"></section><section class="view" id="v_budget"></section><section class="view" id="v_analytics"></section><section class="view" id="v_risks"></section><section class="view" id="v_bugs"></section><section class="view" id="v_daily"></section><section class="view" id="v_grooming"></section><section class="view" id="v_demo"></section><section class="view" id="v_vacation"></section><section class="view" id="v_birthdays"></section><section class="view" id="v_retro"></section><section class="view" id="v_agile"></section><section class="view" id="v_calendar"></section><section class="view" id="v_scope"></section><section class="view" id="v_checks"></section><section class="view" id="v_eda"></section><section class="view" id="v_integrations"></section><section class="view" id="v_params"></section><section class="view" id="v_faq"></section><section class="view" id="v_support"></section><section class="view" id="v_audit"></section><section class="view" id="v_evm"></section><section class="view" id="v_changes"></section><section class="view" id="v_issues"></section><section class="view" id="v_stakeholders"></section><section class="view" id="v_statusreport"></section><section class="view" id="v_decisions"></section><section class="view" id="v_wbs"></section><section class="view" id="v_storymap"></section><section class="view" id="v_impediments"></section><section class="view" id="v_poker"></section><section class="view" id="v_lessons"></section><section class="view" id="v_raci"></section><section class="view" id="v_wiki"></section><section class="view" id="v_portfolio"></section><section class="view" id="v_busfactor"></section><section class="view" id="v_healthcheck"></section><section class="view" id="v_dora"></section><section class="view" id="v_incidents"></section></main></div>
+<main id="main"><section class="view" id="v_myday"></section><section class="view" id="v_profile"></section><section class="view" id="v_dash"></section><section class="view" id="v_board"></section><section class="view" id="v_kanban"></section><section class="view" id="v_backlog"></section><section class="view" id="v_team"></section><section class="view" id="v_starmap"></section><section class="view" id="v_roadmap"></section><section class="view" id="v_quarters"></section><section class="view" id="v_rice"></section><section class="view" id="v_wsjf"></section><section class="view" id="v_moscow"></section><section class="view" id="v_sprintGoals"></section><section class="view" id="v_gantt"></section><section class="view" id="v_hgantt"></section><section class="view" id="v_deps"></section><section class="view" id="v_piboard"></section><section class="view" id="v_releases"></section><section class="view" id="v_milestones"></section><section class="view" id="v_debt"></section><section class="view" id="v_okr"></section><section class="view" id="v_budget"></section><section class="view" id="v_analytics"></section><section class="view" id="v_trace"></section><section class="view" id="v_risks"></section><section class="view" id="v_bugs"></section><section class="view" id="v_daily"></section><section class="view" id="v_grooming"></section><section class="view" id="v_demo"></section><section class="view" id="v_vacation"></section><section class="view" id="v_birthdays"></section><section class="view" id="v_retro"></section><section class="view" id="v_agile"></section><section class="view" id="v_calendar"></section><section class="view" id="v_scope"></section><section class="view" id="v_checks"></section><section class="view" id="v_eda"></section><section class="view" id="v_integrations"></section><section class="view" id="v_params"></section><section class="view" id="v_faq"></section><section class="view" id="v_support"></section><section class="view" id="v_audit"></section><section class="view" id="v_evm"></section><section class="view" id="v_changes"></section><section class="view" id="v_issues"></section><section class="view" id="v_stakeholders"></section><section class="view" id="v_statusreport"></section><section class="view" id="v_decisions"></section><section class="view" id="v_wbs"></section><section class="view" id="v_storymap"></section><section class="view" id="v_impediments"></section><section class="view" id="v_poker"></section><section class="view" id="v_lessons"></section><section class="view" id="v_raci"></section><section class="view" id="v_wiki"></section><section class="view" id="v_portfolio"></section><section class="view" id="v_busfactor"></section><section class="view" id="v_healthcheck"></section><section class="view" id="v_dora"></section><section class="view" id="v_incidents"></section></main></div>
 <div class="palette" id="palette"><div class="pbox"><input class="pin" id="pin" placeholder="Поиск раздела или действия…" autocomplete="off"><div class="plist" id="plist"></div></div></div>
 <div class="role-pop" id="rolepop"></div>
 <div class="modal" id="accmodal"><div class="mbox">
@@ -2278,7 +2280,9 @@ function titleSim(a,b){a=normTitle(a);b=normTitle(b);if(!a||!b)return 0;if(a===b
  return inter/(sa.size+sb.size-inter);}
 function normTitle(s){return String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
 // число задач в колонке доски (по текущему статусу/маппингу Kanban)
-function kanColCount(def,colName){try{return kanBoardItems(def).filter(t=>kanColOf(def,t)===colName).length;}catch(e){return 0;}}
+const COS_OPTS=['Стандарт','Фикс. дата','Срочно','Нематериальное'];
+function taskCos(t){const c=t&&t.cos;return COS_OPTS.indexOf(c)>=0?c:'Стандарт';}
+function kanColCount(def,colName){try{return kanBoardItems(def).filter(t=>kanColOf(def,t)===colName&&taskCos(t)!=='Срочно').length;}catch(e){return 0;}}
 /* ---- v1.20: приоритет→в задачу, DoR-синхронизация, циклы зависимостей, груминг-команда, CSV/Jira ---- */
 function priorityOf(id){const m=(ST.moscow||[]).find(x=>x.task===id);if(m&&m.category)return m.category;const r=riceScoreOf(id);if(r>0)return 'RICE '+Math.round(r);return '';}
 function applyPriorities(){let n=0;(ST.tasks||[]).forEach(t=>{const p=priorityOf(t.id);if(p&&t.priority!==p){t.priority=p;n++;}});return n;}
@@ -2734,7 +2738,7 @@ function backlogView(){const w=document.createElement('div');const C=compute();
  w.appendChild(editable('tasks',[
     {k:'id',label:'ID'},{k:'title',label:'Задача',wide:true},{k:'assignee',label:'Исполнитель'},
     {k:'role',label:'Роль',type:'select',opts:ROLES},{k:'type',label:'Тип',type:'select',opts:['Эпик','Фича','История','Задача','Тех.долг']},
-    {k:'est',label:'Оценка',type:'num'},{k:'priority',label:'Приоритет'},{k:'dor',label:'DoR',type:'select',opts:['','Готова']},
+    {k:'est',label:'Оценка',type:'num'},{k:'priority',label:'Приоритет'},{k:'cos',label:'Класс',type:'select',opts:['','Стандарт','Фикс. дата','Срочно','Нематериальное']},{k:'dor',label:'DoR',type:'select',opts:['','Готова']},
     {k:'status',label:'Статус',type:'select',opts:STAT_TASK},
     {k:'sprint',label:'Спринт',type:'num'},{k:'release',label:'Релиз',type:'select',opts:[''].concat((ST.releases||[]).map(r=>r.id))},
     {k:'parent',label:'Родитель (WBS)',type:'dep'},{k:'dep',label:'Зависит от',type:'dep'},{k:'okr',label:'OKR (Key Result)',type:'select',opts:[''].concat(krList())},
@@ -3682,6 +3686,19 @@ document.addEventListener('keydown',e=>{if(typeof CURV==='undefined'||CURV!=='bo
  else if(code==='KeyL'){e.preventDefault();brdToggleLock();}
  else if(code==='KeyF'){const f=document.getElementById('brd-find');if(f){e.preventDefault();f.focus();f.select();}}});
 document.addEventListener('keyup',e=>{if(e.key===' ')BW.space=false;});
+function traceEpic(t,by){let c=t,g=0,seen={};while(c&&c.parent&&by[c.parent]&&!seen[c.id]&&g++<16){seen[c.id]=1;c=by[c.parent];}return c||t;}
+function traceView(){const w=document.createElement('div');
+ const by={};(ST.tasks||[]).forEach(t=>{if(t.id)by[t.id]=t;});
+ const rows=(ST.tasks||[]).filter(t=>t.id).map(t=>{
+  const ep=traceEpic(t,by);
+  const bugs=(ST.bugs||[]).filter(b=>b.task===t.id);
+  const dec=(ST.decisions||[]).filter(d=>{const s=[d.id,d.title,d.context,d.decision,d.rationale,d.options].filter(Boolean).join(' ');return s.indexOf(t.id)>=0;});
+  return {t,ep,bugs,dec};});
+ let h='<div class="twrap"><table id="trace_tbl"><tr><th>Эпик</th><th>Работа</th><th>Релиз</th><th>Дефекты</th><th>Решения</th></tr>';
+ rows.forEach(r=>{const ep=r.ep&&r.ep.id!==r.t.id?r.ep.id+(r.ep.title?' · '+r.ep.title:''):(r.t.type==='Эпик'?r.t.id:'—');
+  h+='<tr><td>'+esc(ep)+'</td><td>'+esc(r.t.id+(r.t.title?' · '+r.t.title:''))+'</td><td>'+esc(r.t.release||'—')+'</td><td>'+esc(r.bugs.map(b=>b.id).join(', ')||'—')+'</td><td>'+esc(r.dec.map(d=>d.id||d.title).join(', ')||'—')+'</td></tr>';});
+ h+='</table></div><p class="mnote">Строка появляется для каждой задачи. Дефект попадает в строку по полю «Задача». Решение — если его текст содержит ID задачи.</p>';
+ const c=document.createElement('div');c.className='card';c.innerHTML=h;w.appendChild(c);return w;}
 function views(){
  const C=compute();
  // Dashboard
@@ -3698,7 +3715,7 @@ function views(){
  // Roadmap (Дорожная карта): computed roadmap + editable эпики per sprint + chart
  renderRoadmap(C);
  // Kanban board (Планирование) — drag tasks to change status; syncs to Бэклог/Дорожная карта/Гант/аналитика
- setView('kanban','Kanban-доска','Доски по направлениям (Backend, Frontend, Тестировщики, Аналитики), релизная доска и «Состав релизов» — переключаются вкладками выше. Перетаскивайте карточки между колонками (статус синхронно меняется в «Бэклоге», Ганте и аналитике); на доске «Состав релизов» перетаскивание задачи в колонку релиза явно включает её в релиз. Администратор может создавать доски, добавлять колонки-статусы и менять порядок колонок перетаскиванием за ⠿.',kanbanView());
+ setView('kanban','Kanban-доска','Доски по направлениям, релизная доска и «Состав релизов». Класс обслуживания на карточке; «Срочно» не входит в WIP. Администратор задаёт лимиты и политику входа/выхода колонки.',kanbanView());
  // Quarters (Кварталы) + quarterly roadmap
  renderQuarters(C);
  setView('rice','RICE','Приоритизация фич по методологии RICE = (Reach × Impact × Confidence) / Effort.',riceView());
@@ -3708,13 +3725,14 @@ function views(){
  // Gantt
  renderGantt(C);
  setView('deps','Зависимости от других стримов','Межстримовые зависимости задач, историй и фич. Маркеры ◆ отражены на диаграмме Ганта.',depsView());
- setView('piboard','Программная доска (PI Planning)','Матрица «стрим × спринт» межкомандных зависимостей и вех на горизонте программного инкремента (SAFe).',piView());
+ setView('piboard','Программная доска (PI Planning)','Цели PI с плановой и фактической бизнес-ценностью, confidence vote и матрица «стрим × спринт». Риски горизонта — колонка ROAM в «Рисках».',piView());
  // OKR
  renderOKR(C);
  // Budget
  renderBudget(C);
  // Analytics (сводные графики: сгорание, CFD, cycle time, распределение, загрузка, прогноз, качество)
  renderAnalytics(C);
+ setView('trace','Матрица прослеживаемости','Только чтение: эпик → задача → релиз → дефект → решение. Собирается из уже существующих связей, отдельный реестр не ведётся.',traceView());
  // Releases
  setView('releases','Релизы','Версии по диапазону спринтов. Содержимое считается из «Бэклога» и «Багов».',releasesView(C));
  // Milestones
@@ -3733,7 +3751,7 @@ function views(){
  // Retrospectives (Ретроспективы)
  setView('daily','Дэйли (Daily Standup)','Ежедневная синхронизация команды: что сделано вчера, план на сегодня и блокеры — по дням и участникам.',dailyView());
  setView('grooming','Груминг бэклога','Backlog Refinement: подготовка элементов бэклога к спринту — оценка, декомпозиция, уточнение и приоритизация (Definition of Ready).',groomingView());
- setView('demo','Демо спринта','Sprint Review: демонстрация инкремента заказчикам, сбор обратной связи и решение о приёмке.',demoView());
+ setView('demo','Демо спринта','Итог спринт-ревью: одно решение по инкременту и список принятых задач, плюс построчная обратная связь по пунктам демо.',demoView());
  setView('vacation','График отпусков','Отпуска, больничные, отгулы и командировки команды — для учёта доступности при планировании.',vacationView());
  setView('birthdays','Дни рождения','Дни рождения участников команды и ближайшие даты.',birthdaysView());
  setView('retro','Ретроспективы','Итоги спринтов и action items. Ниже — доля закрытых action items.',retroView());
@@ -3931,7 +3949,7 @@ function debtView(C){const w=document.createElement('div');
    const svg=document.querySelector('#dbt svg');if(svg){const W=640,H=290,ml=42,mr=10,mb=42,mt=10;let mx=Math.max.apply(null,tr.map(x=>x.open))||1;const top=niceMax(mx);const n=tr.length,gw=(W-ml-mr)/n,X=i=>ml+gw*i+gw/2,Y=v=>H-mb-(H-mt-mb)*(v/top);let dp='';tr.forEach((x,i)=>dp+=(i?' L':'M')+X(i)+' '+Y(x.open));svg.appendChild(el('path',{d:dp,fill:'none',stroke:col('--accent'),'stroke-width':3}));tr.forEach((x,i)=>svg.appendChild(el('circle',{cx:X(i),cy:Y(x.open),r:3.4,fill:col('--accent')})));}},0);
  return w;}
 function risksView(){const w=document.createElement('div');
- w.appendChild(editable('risks',[{k:'name',label:'Риск',wide:true},{k:'p',label:'Вероятн.',type:'num'},{k:'i',label:'Влияние',type:'num'},{k:'mit',label:'Митигация',wide:true},{k:'owner',label:'Владелец'},{k:'status',label:'Статус',type:'select',opts:['Открыт','Наблюдение','Закрыт']}]));
+ w.appendChild(editable('risks',[{k:'name',label:'Риск',wide:true},{k:'p',label:'Вероятн.',type:'num'},{k:'i',label:'Влияние',type:'num'},{k:'mit',label:'Митигация',wide:true},{k:'owner',label:'Владелец'},{k:'status',label:'Статус',type:'select',opts:['Открыт','Наблюдение','Закрыт']},{k:'roam',label:'ROAM (PI)',type:'select',opts:['','Resolved','Owned','Accepted','Mitigated']}]));
  const ranked=(ST.risks||[]).map(r=>({...r,score:num(r.p)*num(r.i)})).sort((a,b)=>b.score-a.score).map((r,i)=>({...r,rank:i+1}));
  const pos={};ranked.forEach(r=>{const k=num(r.p)+'-'+num(r.i);(pos[k]=pos[k]||[]).push(r.rank);});
  const card=document.createElement('div');card.className='card';card.style.marginTop='14px';
@@ -4117,10 +4135,11 @@ function kanTaskCard(t){
  const roleV=taskRole(t);const role=roleV?'<span class="kn-chip">'+esc(roleV)+'</span>':'';
  const sp=(t.sprint!=null&&t.sprint!=='')?'<span class="kn-chip">С'+esc(String(t.sprint))+'</span>':'';
  const rel=(t.release&&(ST.releases||[]).some(r=>r.id===t.release))?'<span class="kn-chip" title="Явно привязана к релизу">📌 '+esc(t.release)+'</span>':'';
+ const cos=taskCos(t),cosChip=cos==='Стандарт'?'':'<span class="kn-chip" title="Класс обслуживания">'+esc(cos)+'</span>';
  return '<div class="kan-card" draggable="'+(PERM.canEdit?'true':'false')+'" data-id="'+esc(t.id||'')+'">'
   +'<div class="kn-id">'+esc(t.id||'')+'</div>'
   +'<div class="kn-title">'+esc(t.title||'(без названия)')+'</div>'
-  +'<div class="kn-meta"><span>'+asg+'</span>'+role+sp+rel+'<span class="kn-chip">'+fmt(num(t.est),0)+' SP</span></div>'
+  +'<div class="kn-meta"><span>'+asg+'</span>'+role+sp+rel+cosChip+'<span class="kn-chip">'+fmt(num(t.est),0)+' SP</span></div>'
   +'<div class="kn-move"><button data-move="prev" title="На шаг назад">◀</button><button data-move="next" title="На шаг вперёд">▶</button></div></div>';}
 function kanReleaseCard(r){
  const c=releaseComp(r);
@@ -4154,7 +4173,9 @@ function kanApplyMove(board,id,newStatus){
   toast('«'+(t2.id||'')+'» → '+(nv?kanRelName(nv):'без релиза'));return;}
  const t=(ST.tasks||[]).find(x=>x.id===id);if(!t||t.status===newStatus)return;
  const lim=num((board.wip||{})[newStatus]);
- if(lim){const inCol=kanColCount(board,newStatus);if(inCol>=lim)toast('⚠ WIP-лимит колонки «'+newStatus+'» ('+lim+') достигнут — ограничьте работу в процессе');}
+ if(lim){const exped=taskCos(t)==='Срочно';const inCol=kanColCount(board,newStatus);
+  if(exped)toast('Срочно: карточка не учитывается в WIP колонки «'+newStatus+'»');
+  else if(inCol>=lim)toast('⚠ WIP-лимит колонки «'+newStatus+'» ('+lim+') достигнут — ограничьте работу в процессе');}
  // ворота DoR/DoD (мягкое предупреждение)
  if(newStatus==='В работе'&&(ST.dorItems||[]).length&&(t.dor||'')!=='Готова'&&!isTaskReady(t.id))toast('⚠ DoR не выполнен: задача '+(t.id||'')+' не готова к работе (проверьте Definition of Ready)');
  if(newStatus==='Готово'){const dd=ST.dod||[];const met=dd.length?dd.every(d=>d.done):true;if(!met)toast('⚠ DoD не выполнен: закройте пункты Definition of Done перед завершением');}
@@ -4235,6 +4256,14 @@ function kanEditWip(board){if(!PERM.canAdmin){toast('Только для адм�
  board.wip=nw;save();views();activate('kanban');
  if(typeof auditClient==='function')auditClient('kanban_wip',(board.name||'')+': '+JSON.stringify(nw));
  toast('WIP-лимиты обновлены');}
+function kanEditPolicy(board){if(!PERM.canAdmin){toast('Только для администратора');return;}
+ const cols=kanEffectiveCols(board);
+ board.policy=board.policy||{};
+ const cur=cols.map(c=>c+' = '+(board.policy[c]||'')).join('\n');
+ const inp=prompt('Политика колонки: вход → выход, по строке «Колонка = текст»:\n\n'+cur, cur);
+ if(inp==null)return;const nw={};
+ inp.split('\n').forEach(line=>{const i=line.indexOf('=');if(i<0)return;const name=line.slice(0,i).trim(),txt=line.slice(i+1).trim();if(cols.indexOf(name)>=0&&txt)nw[name]=txt;});
+ board.policy=nw;save();views();activate('kanban');toast('Политики колонок сохранены');}
 function kanDelColumn(board,st){if(!PERM.canAdmin){toast('Только для администратора');return;}
  if(kanBoardItems(board).some(it=>kanColOf(board,it)===st)){toast('Сначала перенесите карточки из «'+st+'»');return;}
  const i=(board.cols||[]).indexOf(st);if(i<0)return;board.cols.splice(i,1);
@@ -4279,6 +4308,7 @@ function kanbanView(){const w=document.createElement('div');const bs=kanBoards()
  }
  if(PERM.canAdmin&&!kanIsRelease(def)&&!kanIsCompose(def)){
    const wb=document.createElement('button');wb.className='btn';wb.textContent='⚖ WIP-лимиты';wb.title='Задать лимиты «в работе» по колонкам';wb.onclick=()=>kanEditWip(def);tools.appendChild(wb);
+   const pol=document.createElement('button');pol.className='btn';pol.textContent='📋 Политики';pol.title='Явные правила входа и выхода колонки';pol.onclick=()=>kanEditPolicy(def);tools.appendChild(pol);
  }
  if(PERM.canAdmin){
    const rn=document.createElement('button');rn.className='btn';rn.textContent='✎ Переименовать';rn.onclick=()=>kanRenameBoard(def);tools.appendChild(rn);
@@ -4297,13 +4327,16 @@ function kanbanView(){const w=document.createElement('div');const bs=kanBoards()
    const kc=kanIsCompose(def)?(st==='__none__'?'#7A8AA0':'#2D5BE3'):kanColColor(st);
    const col=document.createElement('div');col.className='kan-col';col.style.setProperty('--kc',kc);col.dataset.status=st;
    const sum=kanIsRelease(def)?null:list.reduce((a,t)=>a+num(t.est),0);
+   const exped=list.filter(it=>!kanIsRelease(def)&&taskCos(it)==='Срочно').length;
+   const wipN=list.length-exped;
    const lim=(!kanIsRelease(def)&&!kanIsCompose(def))?num((def.wip||{})[st]):0;
-   const over=lim&&list.length>lim;
-   const cnt=list.length+(lim?' / '+lim:'')+(sum!=null?' · '+fmt(sum,0)+' SP':'');
-   const wipBadge=lim?'<span class="kc-wip'+(over?' over':'')+'" title="WIP-лимит колонки">WIP '+list.length+'/'+lim+'</span>':'';
+   const over=lim&&wipN>lim;
+   const cnt=list.length+(lim?' / '+lim:'')+(exped?' · срочно '+exped:'')+(sum!=null?' · '+fmt(sum,0)+' SP':'');
+   const wipBadge=lim?'<span class="kc-wip'+(over?' over':'')+'" title="WIP без класса «Срочно»">WIP '+wipN+'/'+lim+'</span>':'';
+   const polTxt=(def.policy&&def.policy[st])?'<div class="kc-pol" title="Политика колонки">'+esc(def.policy[st])+'</div>':'';
    const delBtn=(PERM.canAdmin&&(def.cols||[]).indexOf(st)>=0)?'<button class="kc-del" data-del="'+esc(st)+'" title="Удалить колонку">✕</button>':'';
    const grip=canColDrag?'<span class="kc-grip" draggable="true" data-col-drag="1" title="Перетащить колонку">⠿</span>':'';
-   let h='<div class="kc-head">'+grip+'<span class="kc-dot"></span><span class="kc-title">'+esc(kanColLabel(def,st))+'</span>'+wipBadge+'<span class="kc-count">'+cnt+'</span>'+delBtn+'</div><div class="kc-body">';
+   let h='<div class="kc-head">'+grip+'<span class="kc-dot"></span><span class="kc-title">'+esc(kanColLabel(def,st))+'</span>'+wipBadge+'<span class="kc-count">'+cnt+'</span>'+delBtn+'</div>'+polTxt+'<div class="kc-body">';
    h+=list.length?list.map(cardFn).join(''):'<div class="kan-empty">Нет карточек</div>';
    h+='</div>';col.innerHTML=h;b.appendChild(col);});
  b.addEventListener('click',e=>{const d=e.target.closest('button[data-del]');if(d){e.stopPropagation();kanDelColumn(def,d.dataset.del);}});
@@ -4422,10 +4455,24 @@ function sprintGoalsView(){const w=document.createElement('div');
   +'Столбец <b>% факт</b> считается автоматически как доля задач спринта в статусе «Готово» — быстрый индикатор достижения цели.</p>';
  w.appendChild(lg);return w;}
 /* 4.4 PI Planning / Program Board (SAFe): матрица стримов × спринтов с межкомандными зависимостями */
+function piConfidence(){const vs=(ST.piVotes||[]).map(v=>num(v.score)).filter(n=>n>=1&&n<=5);
+ if(!vs.length)return null;return vs.reduce((a,b)=>a+b,0)/vs.length;}
 function piView(){const w=document.createElement('div');
+ const conf=piConfidence();
+ const ob=ST.piObjectives||[];
+ const kp0=document.createElement('div');kp0.className='grid kpis';
+ kp0.innerHTML=kpiCard('Целей PI',ob.length,'бизнес-ценность','neut')
+  +kpiCard('План BV',fmt(ob.reduce((a,o)=>a+num(o.bvPlan),0),0),'сумма','neut')
+  +kpiCard('Факт BV',fmt(ob.reduce((a,o)=>a+num(o.bvActual),0),0),'после PI','neut')
+  +kpiCard('Уверенность',conf==null?'—':fmt(conf,1)+' / 5','среднее fist-of-five',conf==null?'neut':conf>=4?'good':conf>=3?'warn':'crit');
+ w.appendChild(kp0);
+ const ot=document.createElement('p');ot.className='ctitle';ot.style.marginTop='8px';ot.textContent='Цели программного инкремента';w.appendChild(ot);
+ w.appendChild(editable('piObjectives',[{k:'id',label:'ID'},{k:'name',label:'Цель PI',wide:true},{k:'bvPlan',label:'BV план',type:'num'},{k:'bvActual',label:'BV факт',type:'num'},{k:'owner',label:'Владелец'}],{newId:'id',prefix:'PI-'}));
+ const vt=document.createElement('p');vt.className='ctitle';vt.style.marginTop='14px';vt.textContent='Confidence vote (1–5)';w.appendChild(vt);
+ w.appendChild(editable('piVotes',[{k:'who',label:'Участник'},{k:'score',label:'Оценка 1–5',type:'num'}],{newId:'id',prefix:'PV-'}));
  const N=ST.params.sprints||11;const deps=ST.deps||[];
  const streams=Array.from(new Set(deps.map(d=>d.stream).filter(Boolean)));
- if(!streams.length){const e=document.createElement('div');e.className='card';e.innerHTML='<p style="margin:0;color:var(--muted)">Нет межстримовых зависимостей. Добавьте их в разделе «Зависимости» — и здесь появится программная доска.</p>';w.appendChild(e);return w;}
+ if(!streams.length){const e=document.createElement('div');e.className='card';e.style.marginTop='14px';e.innerHTML='<p style="margin:0;color:var(--muted)">Нет межстримовых зависимостей. Добавьте их в разделе «Зависимости» — матрица стримов появится здесь. Цели PI и голосование выше уже можно заполнять. Риски PI помечайте ROAM в реестре рисков.</p>';w.appendChild(e);return w;}
  const sprints=[];for(let s=1;s<=N;s++)sprints.push(s);
  const depColorKey=st=>(st==='Заблокировано'||st==='Просрочено')?'crit':(st==='Получено'||st==='Подтверждено')?'good':'warn';
  const dirMark=d=>d.dir==='Зависят от нас'?'➡':'⬅';
@@ -4455,7 +4502,7 @@ function piView(){const w=document.createElement('div');
   +'Матрица <b>стрим × спринт</b> визуализирует межкомандные зависимости на горизонте программного инкремента. '
   +'<b>⬅</b> — мы зависим от стрима, <b>➡</b> — стрим зависит от нас, <b>◆</b> — веха. '
   +'Цвет: <span style="color:var(--good)">получено/подтверждено</span>, <span style="color:var(--warn)">ожидается</span>, <span style="color:var(--crit)">заблокировано</span>. '
-  +'Красные ячейки — кандидаты на эскалацию (кнопка «Эскалировать» в разделе «Зависимости»).</p>';
+  +'Красные ячейки — кандидаты на эскалацию (кнопка «Эскалировать» в разделе «Зависимости»). Риски горизонта PI — колонка ROAM в «Рисках».</p>';
  w.appendChild(lg);return w;}
 /* 4.9 Контроль scope (scope creep): лог изменений состава + базовый срез для сравнения */
 function scopeView(){const w=document.createElement('div');
@@ -4955,8 +5002,11 @@ function hgStagesOpen(id){const node=hgFind(id),t=(ST.tasks||[]).find(x=>x.id===
  const dl=depList(t),cand=(ST.tasks||[]).filter(x=>x.id!==t.id&&!dl.includes(x.id));
  const depH=`<div class="md-st">Зависит от (окончание → начало)</div><div class="hgs-deps" data-hgdeps>${dl.map(id=>{const x=(ST.tasks||[]).find(y=>y.id===id)||{};return `<span class="depc" data-dv="${esc(id)}">${esc(id)} <small>${esc((x.title||'').slice(0,28))}</small>${ro?'':`<button data-hgsdel="${esc(id)}" title="Убрать">×</button>`}</span>`;}).join('')||'<span class="md-note">нет</span>'}</div>`
   +(ro?'':`<select data-hgsadd><option value="">＋ Добавить предшественника…</option>${cand.map(x=>`<option value="${esc(x.id)}">${esc(x.id+(x.title?' · '+x.title:''))}</option>`).join('')}</select>`);
+ const gates=(t.gates&&typeof t.gates==='object')?t.gates:{};
+ const gateRow=S=>`<div class="hgs-gate"><span>${esc(S[1])}</span><select data-hgg="${S[0]}"${ro?' disabled':''}>${['Открыты','Условно','Пройдены'].map(o=>`<option${(gates[S[0]]||'Открыты')===o?' selected':''}>${o}</option>`).join('')}</select><select data-hggvia="${S[0]}"${ro?' disabled':''}>${['','DoD','Демо','Релиз'].map(o=>`<option value="${o}"${(gates[S[0]+'Via']||'')===o?' selected':''}>${o||'критерий…'}</option>`).join('')}</select></div>`;
  m.innerHTML=`<div class="mbox wiz-box"><h3>🏷 ${esc(t.id)} — зависимости и этапы</h3>${depH}<div class="md-st">Метки этапов</div><p class="mnote">${esc(t.title||'')}. Пустое поле — дата ставится автоматически; заполненное — метка вручную (важнее автоматической).</p>`
   +`<div class="hgs-grid"><span></span><b>Начало</b><b>Завершение</b>${HG_ST.map(S=>`<span class="hgs-n">${hgMarkSvg(S[0]+'_e')} ${esc(S[1])}</span>${cell(S[0]+'_s')}${cell(S[0]+'_e')}`).join('')}</div>`
+  +`<div class="md-st">Ворота этапа</div><div class="hgs-gates">${HG_ST.map(gateRow).join('')}</div>`
   +`<div class="qc-act">${ro?'':'<button class="btn" data-hgsx="auto">Сбросить всё на авто</button>'}<button class="btn" data-hgsx="cancel">${ro?'Закрыть':'Отмена'}</button>${ro?'':'<button class="btn primary" data-hgsx="ok">Сохранить</button>'}</div></div>`;
  m.classList.add('open');m.querySelector('[data-hgsx=cancel]').onclick=()=>m.classList.remove('open');
  m.querySelectorAll('[data-hgtd]').forEach(b=>b.onclick=()=>{m.querySelector('[data-hgk="'+b.dataset.hgtd+'"]').value=todayISO();});
@@ -4964,7 +5014,8 @@ function hgStagesOpen(id){const node=hgFind(id),t=(ST.tasks||[]).find(x=>x.id===
  if(!ro){const ad=m.querySelector('[data-hgsadd]');ad.onchange=()=>{const v=ad.value;ad.value='';if(!v)return;const tmp=Object.assign({},t,{dep:deps.join(', ')}),err=depCheck(tmp,v);
    if(err){toast(err);return;}deps.push(v);drawDeps();};
   m.querySelector('[data-hgdeps]').addEventListener('click',ev=>{const b=ev.target.closest('[data-hgsdel]');if(!b)return;deps.splice(deps.indexOf(b.dataset.hgsdel),1);drawDeps();});}
- const sv=clear=>{const o={};if(!clear)m.querySelectorAll('[data-hgk]').forEach(i=>{if(i.value)o[i.dataset.hgk]=i.value;});t.stages=o;t.dep=deps.join(', ');save();m.classList.remove('open');hgRefresh();
+ const sv=clear=>{const o={};if(!clear)m.querySelectorAll('[data-hgk]').forEach(i=>{if(i.value)o[i.dataset.hgk]=i.value;});t.stages=o;t.dep=deps.join(', ');
+  const g={};if(!clear)HG_ST.forEach(S=>{const st=m.querySelector('[data-hgg="'+S[0]+'"]'),via=m.querySelector('[data-hggvia="'+S[0]+'"]');if(st&&st.value&&st.value!=='Открыты')g[S[0]]=st.value;if(via&&via.value)g[S[0]+'Via']=via.value;});t.gates=g;save();m.classList.remove('open');hgRefresh();
   toast(clear?'Этапы '+t.id+': всё автоматически':t.id+': зависимости и этапы сохранены');if(typeof auditClient==='function')auditClient('stages',t.id+':'+Object.keys(o).join(','));};
  if(!ro){m.querySelector('[data-hgsx=ok]').onclick=()=>sv(false);m.querySelector('[data-hgsx=auto]').onclick=()=>sv(true);}}
 document.addEventListener('click',e=>{const b=e.target.closest('#hg_root [data-hgs]');if(b)hgStagesOpen(b.dataset.hgs);});
@@ -6256,7 +6307,21 @@ function groomingView(){const w=document.createElement('div');
   +'Регулярная встреча команды для подготовки бэклога: элементы <b>уточняются</b>, <b>декомпозируются</b>, <b>оцениваются</b> и <b>приоритизируются</b>, чтобы к планированию спринта они соответствовали Definition of Ready.<br>'
   +'Задачи берутся напрямую из «Бэклога»: выберите задачу в списке выше и нажмите «+ В груминг» — карточка создастся автоматически (название, оценка и исполнитель подтянутся из задачи, колонка «Задача» свяжет запись с бэклогом). Уже разобранные задачи из списка исключаются.</p>';
  w.appendChild(lg);return w;}
+function reviewIds(s){return String(s||'').split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean);}
 function demoView(){const w=document.createElement('div');
+ const rv=document.createElement('div');rv.className='card';rv.style.marginBottom='14px';
+ const rows=ST.reviews||[];
+ const cur=rows.slice().sort((a,b)=>num(b.sprint)-num(a.sprint))[0];
+ const doneCur=(ST.tasks||[]).filter(t=>cur&&+t.sprint===+cur.sprint&&t.status==='Готово');
+ const acceptedIds=cur?reviewIds(cur.accepted):[];
+ const missed=doneCur.filter(t=>acceptedIds.indexOf(t.id)<0);
+ rv.innerHTML='<p class="ctitle">Итог спринт-ревью</p><p class="mnote" style="margin-top:0">Одно решение по инкременту спринта и список принятых задач. «Готово» в бэклоге само по себе приёмку не означает.</p>'
+  +(cur?'<p style="margin:.4em 0">Спринт <b>'+esc(String(cur.sprint))+'</b>: <b>'+esc(cur.verdict||'—')+'</b>'
+    +(missed.length?' · не приняты, хотя «Готово»: '+missed.map(t=>esc(t.id)).join(', '):' · все готовые задачи спринта в списке приёмки')+'</p>':'');
+ w.appendChild(rv);
+ w.appendChild(editable('reviews',[{k:'id',label:'ID'},{k:'sprint',label:'Спринт',type:'num'},
+   {k:'verdict',label:'Решение',type:'select',opts:['Принят','Принят с доработками','Не принят']},
+   {k:'accepted',label:'Принятые задачи (ID через запятую)',wide:true},{k:'note',label:'Комментарий заказчика',wide:true}],{newId:'id',prefix:'RV-'}));
  (function(){const bar=document.createElement('div');bar.className='grm-pick';
   const b=document.createElement('button');b.className='btn primary';b.textContent='🔧 «На доработку» → в «Бэклог»';b.onclick=demoReworkToTasks;
   const c=document.createElement('span');c.style.cssText='font-size:12.5px;color:var(--muted);align-self:center;margin-left:auto';
@@ -6612,6 +6677,14 @@ function renderAnalytics(C){const v=document.getElementById('v_analytics');const
  sh+='</table></div><p style="font-size:12px;color:var(--muted);margin:8px 0 0">Flow efficiency (оценка) = активная работа (SP как чел-дни) / календарный цикл задачи. SLA — целевой потолок открытых дефектов по серьёзности.</p>';
  slaCard.innerHTML=sh;
  g3.appendChild(mcCard);g3.appendChild(slaCard);v.appendChild(g3);
+ const sle=sleByClass();
+ const sleCard=document.createElement('div');sleCard.className='card';sleCard.style.marginTop='14px';
+ let slh='<p class="ctitle">SLE — уровень сервиса по классу (85%)</p>';
+ if(!sle.length)slh+='<p style="color:var(--muted);font-size:13px;margin:0">Нет задач с датами «в работу» и «готово».</p>';
+ else slh+='<div class="twrap" style="border:none"><table id="an_sle"><tr><th>Класс</th><th class="num">Задач</th><th class="num">85% за, дней</th></tr>'
+  +sle.map(r=>'<tr><td>'+esc(r.cls)+'</td><td class="num">'+r.n+'</td><td class="num">'+r.p85+'</td></tr>').join('')
+  +'</table></div><p style="font-size:12px;color:var(--muted);margin:8px 0 0">85% завершённых задач класса укладываются в указанное число календарных дней. Класс «Срочно» на доске не входит в WIP.</p>';
+ sleCard.innerHTML=slh;v.appendChild(sleCard);
  if(mc)bars(document.getElementById('an_mc'),mc.hist.map(x=>x.k+' спр'),[{color:col('--accent'),data:mc.hist.map(x=>x.n)}]);
  else document.getElementById('an_mc').innerHTML='<p style="color:var(--muted);font-size:13px">Нет закрытых спринтов с velocity.</p>';
  // A3 Aging WIP + C1 Say-Do (надёжность обязательств)
@@ -6654,6 +6727,9 @@ function flowEfficiency(){const done=(ST.tasks||[]).filter(t=>t.started&&t.done&
 function bugSLA(){const targets={Critical:0,Major:2,Minor:5};const rows=[];let ok=0;
  Object.keys(targets).forEach(sev=>{const open=(ST.bugs||[]).filter(b=>b.sev===sev&&b.status!=='Закрыт').length;const good=open<=targets[sev];if(good)ok++;rows.push({sev:sev,open:open,target:targets[sev],ok:good});});
  return {rows:rows,ok:ok,total:rows.length};}
+function sleByClass(){const by={};
+ (ST.tasks||[]).filter(t=>t.started&&t.done).forEach(t=>{const d=Math.max(0,Math.round((pd(t.done)-pd(t.started))/MS));const k=taskCos(t);(by[k]=by[k]||[]).push(d);});
+ return Object.keys(by).map(k=>{const a=by[k].slice().sort((x,y)=>x-y);const i=Math.max(0,Math.ceil(0.85*a.length)-1);return {cls:k,n:a.length,p85:a[i]};});}
 /* ---------- Excel export (pure JS zip + OOXML) ---------- */
 const _crc=(()=>{let t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
 function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=_crc[(c^u8[i])&0xFF]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
@@ -6947,15 +7023,22 @@ const NAV=[
  {g:'Расписание и зависимости',items:[['gantt','Гант','📊'],['hgantt','Гант по иерархии','🪜'],['deps','Зависимости','🔗'],['piboard','Программная доска','🧭'],['milestones','Вехи','🏁']]},
  {g:'Команда',items:[['team','Команда','👥'],['raci','RACI','👔'],['starmap','Star Map','⭐'],['busfactor','Bus factor','🚌'],['stakeholders','Стейкхолдеры','🤝'],['vacation','График отпусков','🏖️'],['birthdays','Дни рождения','🎂']]},
  {g:'Выпуск',items:[['releases','Релизы','🚀'],['changes','Запросы на изменение','🔀'],['scope','Контроль scope','📐'],['debt','Техдолг','🧱']]},
- {g:'Аналитика и качество',items:[['analytics','Аналитика','📈'],['evm','EVM','💹'],['dora','DORA','🚀'],['risks','Риски','⚠️'],['issues','Проблемы','🚧'],['incidents','Инциденты','🔥'],['bugs','Баги','🐞']]},
+ {g:'Аналитика и качество',items:[['analytics','Аналитика','📈'],['trace','Прослеживаемость','🔗'],['evm','EVM','💹'],['dora','DORA','🚀'],['risks','Риски','⚠️'],['issues','Проблемы','🚧'],['incidents','Инциденты','🔥'],['bugs','Баги','🐞']]},
  {g:'Церемонии',items:[['daily','Дэйли','☀️'],['grooming','Груминг','🧹'],['poker','Planning Poker','🃏'],['demo','Демо спринта','🎬'],['retro','Ретроспективы','🔄']]},
  {g:'Здоровье и улучшения',items:[['healthcheck','Team Health Check','🩺'],['impediments','Импедименты','⛔'],['lessons','Уроки','📚'],['decisions','Журнал решений','🧠'],['agile','Agile-зрелость','🪜']]},
  {g:'Система',items:[['params','Параметры','⚙️'],['integrations','Интеграции','🔌'],['calendar','Календарь','📅'],['budget','Бюджет','💰'],['checks','Проверки данных','🧪'],['eda','EDA отчёт','🔬'],['audit','Журнал событий','🧾']]},
  {g:'Справка',items:[['faq','FAQ','❓'],['support','Support','🛟']]},
 ];
-const APP_VERSION='1.63.1';const APP_DATE='2026-12-08';
+const APP_VERSION='1.64.0';const APP_DATE='2026-12-08';
 const APP_ABOUT='Кросс-функциональная команда — это группа специалистов из разных областей (разработчиков, дизайнеров, маркетологов, аналитиков, менеджеров и других), которые объединяются для работы над одним конкретным проектом или задачей. Ключевая идея в том, чтобы собрать внутри команды всех необходимых экспертов, чтобы она могла самостоятельно пройти путь от идеи до результата, не передавая задачу последовательно из одного отдела в другой.';
 const CHANGELOG=[
+{v:'1.64.0',date:'2026-12-08',items:[
+ 'Итог спринт-ревью: решение по инкременту (принят / с доработками / не принят) и список принятых задач — «Готово» в бэклоге больше не считается приёмкой.',
+ 'Цели PI: план и факт бизнес-ценности, confidence vote 1–5; риски PI помечаются ROAM в существующем реестре.',
+ 'Класс обслуживания задачи (стандарт, фикс. дата, срочно, нематериальное). «Срочно» не входит в WIP; у колонки — политика входа и выхода.',
+ 'SLE в аналитике: 85% задач класса завершаются за N дней — по уже собранному времени цикла.',
+ 'Ворота этапа на Ганте по иерархии: открыты / условно / пройдены, критерий выхода — DoD, демо или релиз.',
+ 'Матрица прослеживаемости (только чтение): эпик → работа → релиз → дефект → решение.']},
 {v:'1.63.1',date:'2026-12-08',items:[
    'Документация домена: слайд презентации «Доменная аутентификация», раздел в архитектуре, быстрый старт/шпаргалка/kit с LDAP·Kerberos·гибридом; Support sync.']},
 {v:'1.63.0',date:'2026-12-08',items:[
@@ -7602,7 +7685,7 @@ const NAV2=[['myday','Мой день','🏠',['myday','profile']],['h_over','О
   ['h_prio','Приоритизация','⚖️',['rice','wsjf','moscow']],['h_boards','Доски','🗃️',['kanban','board']],['h_plan','Планирование','🗺️',['roadmap','sprintGoals','quarters','okr']],
   ['h_sched','Расписание','📅',['gantt','hgantt','milestones','deps','piboard']],['h_cer','Церемонии','☀️',['daily','grooming','poker','demo','retro']],
   ['h_rel','Выпуск','🚀',['releases','changes','scope','debt']],['h_raid','Риски и журналы','⚠️',['risks','issues','impediments','decisions','lessons']],
-  ['h_qual','Качество','📈',['analytics','bugs','dora','incidents','evm']],['h_people','Люди','👥',['team','raci','starmap','stakeholders','vacation','birthdays']],
+  ['h_qual','Качество','📈',['analytics','trace','bugs','dora','incidents','evm']],['h_people','Люди','👥',['team','raci','starmap','stakeholders','vacation','birthdays']],
   ['h_health','Здоровье','🩺',['healthcheck','busfactor','agile']],['h_set','Настройки','⚙️',['params','calendar','budget','integrations','checks','eda','audit']]];
 (function(){const known=new Set();NAV2.forEach(e=>e[3].forEach(id=>known.add(id)));
  const extra=NAV.flatMap(g=>g.items.map(i=>i[0])).filter(id=>!known.has(id));if(extra.length)NAV2.push(['h_more','Ещё','➕',extra]);
@@ -7837,7 +7920,7 @@ startAnalytics();setInterval(startAnalytics,30000);
     Пересобирается на каждой загрузке из NAV + DOM (h1/.lede каждого раздела) + TOUR + CHANGELOG,
     поэтому «обучение» помощника происходит само после каждого обновления приложения:
     новый или переименованный раздел, изменённое описание и новая версия подхватываются без правок. */
- const AKA={hgantt:'режим вида обзор план контроль этапы настроить слои легенда фокус цепочка компактно плотность презентация pptx по эпикам масштаб недели месяцы кварталы к сегодня вехи релизы на шкале фильтр гант поиск только мои колонки перетащить полосу перенести в спринт базовый план сдвиг сроков прогноз завершения загрузка спринтов экспорт png pdf excel резерв стрелки зависимостей связи между задачами предшественник преемник зависит от критический путь конфликт сроков метки этапов бизнес-анализ системный анализ разработка ифт пси выход в прод этапы гант по иерархии иерархический гант диаграмма ганта эпики фичи истории сводная полоса роллап прогресс эпика сроки фичи план факт просрочено',profile:'мой профиль профиль пользователя кто я учётная запись аккаунт пароль сменить пароль мои задачи мои компетенции упоминания настройки тема плотность выйти',myday:'мой день мои задачи стартовая страница блокеры события сегодня',dash:'обзор kpi сводка панель главная',statusreport:'статус отчёт доклад сводка',wiki:'вики confluence база знаний статьи страницы пространство live блок макрос markdown adr протокол',portfolio:'портфель проектов программа',
+ const AKA={trace:'прослеживаемость матрица rtm эпик релиз дефект решение трассировка требований',hgantt:'режим вида обзор план контроль этапы настроить слои легенда фокус цепочка компактно плотность презентация pptx по эпикам масштаб недели месяцы кварталы к сегодня вехи релизы на шкале фильтр гант поиск только мои колонки перетащить полосу перенести в спринт базовый план сдвиг сроков прогноз завершения загрузка спринтов экспорт png pdf excel резерв стрелки зависимостей связи между задачами предшественник преемник зависит от критический путь конфликт сроков метки этапов бизнес-анализ системный анализ разработка ифт пси выход в прод этапы гант по иерархии иерархический гант диаграмма ганта эпики фичи истории сводная полоса роллап прогресс эпика сроки фичи план факт просрочено',profile:'мой профиль профиль пользователя кто я учётная запись аккаунт пароль сменить пароль мои задачи мои компетенции упоминания настройки тема плотность выйти',myday:'мой день мои задачи стартовая страница блокеры события сегодня',dash:'обзор kpi сводка панель главная',statusreport:'статус отчёт доклад сводка',wiki:'вики confluence база знаний статьи страницы пространство live блок макрос markdown adr протокол',portfolio:'портфель проектов программа',
   roadmap:'дорожная карта план спринтов график спринтов',quarters:'кварталы квартальный план',sprintGoals:'цель спринта обязательство ценность',
   kanban:'канбан доска статусы колонки карточки',board:'холст схемы стикеры мозговой штурм whiteboard рисование шаблоны ретро swot lean canvas карточки задач виджеты метрики отмена группировка мини-карта голосование презентация показ комментарии упоминания блок-схема майнд-карта mind map таблица дорожки swimlane',okr:'цели ключевые результаты objectives key results',
   backlog:'бэклог задачи список работ',wbs:'иерархия работ декомпозиция эпик фича история роллап',storymap:'карта историй активности',
@@ -8078,18 +8161,20 @@ const TOUR=[
  {v:'sprintGoals',h:'Цели спринтов',p:'Sprint Goal по каждому спринту со статусом и авто-расчётом «% факт» по готовности задач спринта.',d:8000},
  {v:'board',shot:'board',h:'Доска — шаблоны и живые данные',p:'Бесконечный холст для ретро и мозговых штурмов: шаблоны ритуалов одной кнопкой, живые карточки задач из бэклога и виджеты-метрики, а стикеры превращаются в задачи, риски и решения. Есть отмена и повтор, группы, выравнивание, мини-карта и поиск.',d:11000},
  {v:'board',shot:'board2',h:'Доска — сессии и схемы',p:'Голосование точками со скрытым режимом и медалями лидеров, анонимный ввод, показ по фреймам с режимом «следовать за ведущим», комментарии с @упоминаниями. Блок-схемы с подписями стрелок, майнд-карты, таблицы и дорожки ответственности.',d:11000},
- {v:'backlog',h:'Бэклог',p:'Редактируемые задачи — источник данных для всех метрик. Есть поиск, сортировка по колонкам, строка итогов и отмена удаления.',d:9000},
+ {v:'backlog',h:'Бэклог',p:'Редактируемые задачи — источник данных для всех метрик. Класс обслуживания: стандарт, фиксированная дата, срочно или нематериальное. «Срочно» на Kanban не входит в WIP. Есть поиск, сортировка и отмена удаления.',d:9000},
  {v:'gantt',h:'Диаграмма Ганта',p:'Задачи на шкале дат по спринтам. Красная рамка — критический путь, ромб ◆ — внешняя зависимость от другого стрима.',d:9000},
- {v:'hgantt',h:'Гант по иерархии',p:'Эпик → Фича → История → Задача по полю «Родитель»: сводные полосы с прогрессом по объёму, план по спринтам и факт по датам «начато / готово»; уровни раскрываются, просрочка подсвечена красным. Метки этапов — от бизнес-анализа до выхода в Прод: контур — начало, заливка — завершение; ставятся автоматически по ролям задач или вручную. Стрелки показывают зависимости: красные — конфликт сроков, при свёрнутых уровнях связи переходят на эпики и фичи. Масштаб, фильтры, вехи и релизы на шкале, перетаскивание полос, базовый план, прогноз, загрузка и экспорт в PNG, PDF и Excel.',d:10000},
+ {v:'hgantt',h:'Гант по иерархии',p:'Эпик → Фича → История → Задача по полю «Родитель»: сводные полосы с прогрессом по объёму, план по спринтам и факт по датам «начато / готово»; уровни раскрываются, просрочка подсвечена красным. Метки этапов — от бизнес-анализа до выхода в Прод; у каждого этапа ворота: открыты, условно или пройдены, критерий выхода — DoD, демо или релиз. Стрелки показывают зависимости. Масштаб, фильтры, вехи, базовый план и экспорт.',d:10000},
  {v:'deps',h:'Зависимости',p:'Межстримовые зависимости задач, историй и фич: направление, статус с RAG-подсветкой, риск и отдельный список для эскалации.',d:9000},
- {v:'piboard',h:'Программная доска (PI Planning)',p:'Матрица «стрим × спринт» межкомандных зависимостей и вех на горизонте программного инкремента (SAFe).',d:8000},
+ {v:'piboard',h:'Программная доска (PI Planning)',p:'Цели PI с планом и фактом бизнес-ценности, confidence vote 1–5 и матрица «стрим × спринт». Риски горизонта помечаются ROAM в реестре рисков.',d:9000},
  {v:'team',h:'Команда',p:'Состав команды и доступность — из этого считается ёмкость каждого спринта.',d:6500},
  {v:'releases',h:'Релизы',p:'Содержимое релизов считается автоматически. Строку можно раскрыть в список стори, задач и дефектов со ссылками на них.',d:9000},
  {v:'milestones',h:'Вехи',p:'Контрольные точки, привязанные к спринтам и релизам.',d:6000},
  {v:'debt',h:'Технический долг',p:'Реестр техдолга и тренд «создано / погашено / открыто» по спринтам.',d:7000},
- {v:'analytics',h:'Аналитика',p:'Сводные графики: сгорание, burn-up, CFD, cycle time, распределение, прогноз Монте-Карло и качество — единый расчётный движок.',d:10000},
- {v:'risks',h:'Риски',p:'Балл = Вероятность × Влияние, матрица рисков и диаграмма Исикавы причин срыва сроков спринта.',d:9000},
+ {v:'analytics',h:'Аналитика',p:'Сводные графики: сгорание, burn-up, CFD, cycle time, SLE (85% задач класса за N дней), распределение, прогноз Монте-Карло и качество.',d:10000},
+ {v:'trace',h:'Матрица прослеживаемости',p:'Только чтение: эпик, работа, релиз, дефект и решение собираются из уже существующих связей. Отдельный реестр не ведётся.',d:7000},
+ {v:'risks',h:'Риски',p:'Балл = Вероятность × Влияние, матрица рисков, диаграмма Исикавы и метка ROAM для рисков программного инкремента.',d:9000},
  {v:'bugs',h:'Баги',p:'Дефекты с серьёзностью, статусом и причиной; питают метрики DRE и качества.',d:7000},
+ {v:'demo',h:'Демо спринта',p:'Итог спринт-ревью: одно решение по инкременту — принят, принят с доработками или не принят — и список задач, которые заказчик реально принял. «Готово» в бэклоге само по себе приёмку не означает.',d:9000},
  {v:'retro',h:'Ретроспективы',p:'Итоги спринтов и action items с процентом закрытия.',d:6500},
  {v:'okr',h:'OKR',p:'Цели квартала и прогресс Key Results.',d:6000},
  {v:'budget',h:'Бюджет',p:'Стоимость по ёмкости спринтов и накопленный расход относительно бюджета проекта.',d:6500},
