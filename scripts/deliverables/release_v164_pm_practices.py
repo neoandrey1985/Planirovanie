@@ -1,0 +1,147 @@
+# -*- coding: utf-8 -*-
+"""v1.64.0: штамп версии и абзац о практиках планирования в narrative-документах и презентации."""
+import copy
+import pathlib
+
+from docx import Document
+from pptx import Presentation
+from pptx.util import Inches, Pt
+from pptx.dml.color import RGBColor
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+DECK = ROOT / "Презентация_приложения.pptx"
+NEWV, OLDV = "1.64.0", "1.63.1"
+NOTE = (
+    "v1.64.0: итог спринт-ревью (решение по инкременту и принятые задачи), цели PI и confidence vote, "
+    "ROAM у рисков, класс обслуживания и политика колонки Kanban, SLE в аналитике, ворота этапа на Ганте "
+    "и матрица прослеживаемости — поверх уже существующих разделов."
+)
+DOCS = [
+    "Руководство_пользователя_Планирование_спринта_PRO.docx",
+    "Иллюстрированное_описание_Планирование_спринта_PRO.docx",
+    "Описание_Планирование_спринта_PRO.docx",
+    "Инструкция_по_развёртыванию_Планирование_спринта_PRO.docx",
+    "Руководство_администратора_Планирование_спринта_PRO.docx",
+]
+TITLE = "Практики планирования"
+SUB = "Ревью · PI · Kanban · SLE · ворота · прослеживаемость"
+BULLETS = [
+    "Спринт-ревью: одно решение по инкременту и список реально принятых задач.",
+    "Цели PI: план и факт бизнес-ценности, confidence vote; риски — ROAM.",
+    "Класс обслуживания; «Срочно» вне WIP; политика входа и выхода колонки.",
+    "SLE в аналитике: 85% задач класса за N дней.",
+    "Ворота этапа на Ганте и матрица прослеживаемости только для чтения.",
+]
+
+
+def bump_text(s: str) -> str:
+    if not s:
+        return s
+    return s.replace(OLDV, NEWV).replace("v" + OLDV, "v" + NEWV)
+
+
+def patch(path: pathlib.Path):
+    if not path.exists():
+        print("skip missing", path.name)
+        return
+    doc = Document(str(path))
+    changed = 0
+    for p in doc.paragraphs:
+        for r in p.runs:
+            nt = bump_text(r.text)
+            if nt != r.text:
+                r.text = nt
+                changed += 1
+    for table in doc.tables:
+        for row in table.rows:
+            for cell in row.cells:
+                for p in cell.paragraphs:
+                    for r in p.runs:
+                        nt = bump_text(r.text)
+                        if nt != r.text:
+                            r.text = nt
+                            changed += 1
+    body = "\n".join(x.text for x in doc.paragraphs[:14])
+    if NOTE not in body and doc.paragraphs:
+        p0 = doc.paragraphs[min(3, len(doc.paragraphs) - 1)]
+        new_p = p0.insert_paragraph_before(NOTE)
+        for r in new_p.runs:
+            r.bold = True
+        changed += 1
+    doc.save(str(path))
+    print("patched", path.name, "edits~", changed)
+
+
+def set_shape_text(slide, idx, text):
+    shapes = [s for s in slide.shapes if s.has_text_frame]
+    if idx < len(shapes):
+        tf = shapes[idx].text_frame
+        if tf.paragraphs and tf.paragraphs[0].runs:
+            tf.paragraphs[0].runs[0].text = text
+            for r in tf.paragraphs[0].runs[1:]:
+                r.text = ""
+        elif tf.paragraphs:
+            tf.paragraphs[0].text = text
+
+
+def ensure_slide(prs):
+    if any(TITLE in (shp.text_frame.text if shp.has_text_frame else "")
+           for s in prs.slides for shp in s.shapes):
+        print("pptx: slide already present")
+        return
+    src = prs.slides[min(2, len(prs.slides) - 1)]
+    blank = prs.slide_layouts[6] if len(prs.slide_layouts) > 6 else prs.slide_layouts[0]
+    slide = prs.slides.add_slide(blank)
+    for shp in src.shapes:
+        el = copy.deepcopy(shp.element)
+        slide.shapes._spTree.insert_element_before(el, "p:extLst")
+    shapes = [s for s in slide.shapes if s.has_text_frame]
+    if shapes:
+        set_shape_text(slide, 0, TITLE)
+    if len(shapes) > 1:
+        set_shape_text(slide, 1, SUB + "\n" + "\n".join("•  " + b for b in BULLETS))
+    else:
+        box = slide.shapes.add_textbox(Inches(0.6), Inches(1.8), Inches(12), Inches(4.5))
+        tf = box.text_frame
+        tf.clear()
+        p = tf.paragraphs[0]
+        p.text = SUB
+        p.font.size = Pt(18)
+        p.font.color.rgb = RGBColor(45, 91, 227)
+        for b in BULLETS:
+            p = tf.add_paragraph()
+            p.text = "•  " + b
+            p.font.size = Pt(16)
+    print("pptx: added", TITLE)
+
+
+def bump_pptx_text(prs):
+    n = 0
+    for slide in prs.slides:
+        for shp in slide.shapes:
+            if not shp.has_text_frame:
+                continue
+            for p in shp.text_frame.paragraphs:
+                for r in p.runs:
+                    nt = bump_text(r.text)
+                    if nt != r.text:
+                        r.text = nt
+                        n += 1
+    print("pptx version stamps", n)
+
+
+def main():
+    for name in DOCS:
+        patch(ROOT / name)
+    if DECK.exists():
+        prs = Presentation(str(DECK))
+        bump_pptx_text(prs)
+        ensure_slide(prs)
+        prs.save(str(DECK))
+        print("saved", DECK.name)
+    else:
+        print("skip missing deck")
+
+
+if __name__ == "__main__":
+    main()

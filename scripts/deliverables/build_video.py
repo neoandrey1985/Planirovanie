@@ -98,7 +98,7 @@ def wrap(draw, text, fnt, maxw):
 def main():
     shots, tour = {}, []
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        b = p.chromium.launch(args=["--no-sandbox"])
         ctx = b.new_context(viewport={"width": W, "height": H}, device_scale_factor=1)
         pg = ctx.new_page()
         pg.goto(APP)
