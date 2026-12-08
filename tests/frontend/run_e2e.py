@@ -432,7 +432,7 @@ def main():
               ver:APP_VERSION
             })""")
             assert r['hasSpnego'] and r['hasProviders'] and r['hasNegotiateFn'], r
-            assert r['ver'] == '1.63.0' or r['ver'].startswith('1.63'), r
+            assert str(r['ver']).startswith('1.63'), r
             page.evaluate("()=>document.getElementById('loginmodal').classList.remove('open')")
         case('auth: domain login UI hooks present', t_domain_login_ui)
 

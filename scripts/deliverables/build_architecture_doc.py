@@ -23,7 +23,7 @@ MIGR_DIR = ROOT / "backend-java" / "src" / "main" / "resources" / "db" / "migrat
 BUILD = ROOT / "build" / "arch"
 BUILD.mkdir(parents=True, exist_ok=True)
 OUT = ROOT / "Архитектура_приложения.docx"
-VER = "1.63.0"
+VER = "1.63.1"
 
 # domain + purpose per table (tables not listed fall back to «—»)
 PURPOSE = {
@@ -225,7 +225,18 @@ def main():
         rows.append([name, dom, str(len(cols)), key, purp])
     tbl(doc, ["Таблица", "Домен", "Колонок", "Ключевые поля", "Назначение"], rows)
 
-    doc.add_heading("4. Зависимости и потоки данных", level=1)
+    doc.add_heading("4. Аутентификация и авторизация", level=1)
+    doc.add_paragraph(
+        "Локальные пользователи хранятся в app_users (пароль PBKDF2) и сессии в app_sessions (opaque Bearer). "
+        "С v1.63 доступна доменная аутентификация: LDAP/AD bind и Kerberos/SPNEGO. "
+        "После успешного входа в каталог выполняется JIT-провижининг app_users "
+        "(auth_provider=LDAP|KERBEROS, external_dn), роль выводится из memberOf "
+        "(LDAP_GROUP_ADMIN/EDITOR/VIEWER) либо LDAP_DEFAULT_ROLE. "
+        "Гибрид: AUTH_LOCAL_USERS=all|admin-only сохраняет локального ADMIN для аварийного входа. "
+        "Публичные эндпоинты: GET /api/auth/providers, GET|POST /api/auth/negotiate. "
+        "Тот же Bearer используется SPA, analytics и WebSocket /ws/board."
+    )
+    doc.add_heading("5. Зависимости и потоки данных", level=1)
     for line in ["Браузер → nginx (:8080) → SPA и проксирование API/Analytics.",
                  "SPA ↔ API: GET/PUT /api/state (полный снимок, блокировка версии).",
                  "SPA ↔ API: WebSocket /ws/board — доска в реальном времени.",
