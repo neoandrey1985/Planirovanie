@@ -179,6 +179,15 @@ details.faq-item[open]>summary{border-bottom:1px solid var(--line)}
 .intg-act{display:flex;align-items:center;gap:8px}
 .intg-note{font-size:11.5px;color:var(--muted);font-style:italic}
 .grm-pick{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow)}
+.meet-room{margin-bottom:14px}
+.meet-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.meet-bar select,.meet-bar input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}
+.meet-bar input[data-meet-url]{flex:1;min-width:220px}
+.meet-clock{font-variant-numeric:tabular-nums;font-size:22px;font-weight:700;min-width:72px}
+.meet-agenda{margin:10px 0 0;padding-left:18px}
+.meet-agenda li{margin:2px 0}
+.meet-rec{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.meet-rec input{flex:1;min-width:220px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}
 .grm-pick select{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px;flex:1 1 300px;min-width:200px}
 body.ro .grm-pick .btn.primary{display:none}
 .radar-wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:6px}
@@ -1729,6 +1738,7 @@ function migrate(d){
    d.boards.push({id:'b-release-compose',name:'Состав релизов',filter:{type:'release-compose'},cols:[]});
  }
  if(!d.budget)d.budget={rate:8000,total:8000000};
+ if(!d.meetings||typeof d.meetings!=='object'||Array.isArray(d.meetings))d.meetings={};
  if(!Array.isArray(d.deps))d.deps=[
   {id:'D-01',item:'Интеграция платежей',type:'Задача',task:'T-03',stream:'Платёжный шлюз',dir:'Мы зависим',desc:'API оплаты v2 (токенизация карт)',sprint:3,status:'Заблокировано',owner:'Команда Payments',risk:'High'},
   {id:'D-02',item:'Оплата картой',type:'Фича',task:'',stream:'Платёжный шлюз',dir:'Мы зависим',desc:'Сертификация PCI DSS',sprint:4,status:'Ожидается',owner:'Security / Payments',risk:'High'},
@@ -3725,7 +3735,7 @@ function views(){
  // Gantt
  renderGantt(C);
  setView('deps','Зависимости от других стримов','Межстримовые зависимости задач, историй и фич. Маркеры ◆ отражены на диаграмме Ганта.',depsView());
- setView('piboard','Программная доска (PI Planning)','Цели PI с плановой и фактической бизнес-ценностью, confidence vote и матрица «стрим × спринт». Риски горизонта — колонка ROAM в «Рисках».',piView());
+ setView('piboard','Программная доска (PI Planning)','Комната PI: ссылка на конференцию, повестка из целей и заблокированных зависимостей, затем план и факт бизнес-ценности, confidence vote и матрица «стрим × спринт».',piView());
  // OKR
  renderOKR(C);
  // Budget
@@ -3749,12 +3759,12 @@ function views(){
     {k:'sprint',label:'Спринт',type:'num'},{k:'sev',label:'Серьёзность',type:'select',opts:['Critical','Major','Minor']},
     {k:'status',label:'Статус',type:'select',opts:['Открыт','Закрыт']},{k:'cause',label:'Причина',type:'select',opts:['Требования','Код','Тестирование','Интеграция','Данные','Инфраструктура']}],{newId:'id',prefix:'B-'}));
  // Retrospectives (Ретроспективы)
- setView('daily','Дэйли (Daily Standup)','Ежедневная синхронизация команды: что сделано вчера, план на сегодня и блокеры — по дням и участникам.',dailyView());
- setView('grooming','Груминг бэклога','Backlog Refinement: подготовка элементов бэклога к спринту — оценка, декомпозиция, уточнение и приоритизация (Definition of Ready).',groomingView());
- setView('demo','Демо спринта','Итог спринт-ревью: одно решение по инкременту и список принятых задач, плюс построчная обратная связь по пунктам демо.',demoView());
+ setView('daily','Дэйли (Daily Standup)','Ежедневная синхронизация: ссылка на конференцию, таймер 15 минут, повестка из блокеров и задач спринта, затем записи «вчера / сегодня / блокер».',dailyView());
+ setView('grooming','Груминг бэклога','Backlog Refinement: ссылка на конференцию и повестка из элементов, которые ещё не готовы к спринту. Дальше — оценка, декомпозиция и Definition of Ready.',groomingView());
+ setView('demo','Демо спринта','Комната спринт-ревью: ссылка на конференцию, повестка из пунктов демо и решения по инкременту, ссылка на запись. Ниже — приёмка задач и обратная связь.',demoView());
  setView('vacation','График отпусков','Отпуска, больничные, отгулы и командировки команды — для учёта доступности при планировании.',vacationView());
  setView('birthdays','Дни рождения','Дни рождения участников команды и ближайшие даты.',birthdaysView());
- setView('retro','Ретроспективы','Итоги спринтов и action items. Ниже — доля закрытых action items.',retroView());
+ setView('retro','Ретроспективы','Комната ретро: ссылка на конференцию и повестка из открытых action items. Ниже — итоги спринта, настроение и доля закрытых действий.',retroView());
  // Agile maturity (Церемонии) — уровень зрелости по Scrum / Kanban / SAFe
  setView('agile','Уровень Agile-зрелости','Самооценка зрелости процессов по трём фреймворкам — Scrum, Kanban и SAFe. Для каждого: профиль-радар по измерениям, шкала уровней, оценка по критериям и рекомендации к следующему уровню.',agileView());
  // Calendar (Календарь) — праздники/выходные, влияют на рабочие дни спринтов
@@ -4458,6 +4468,7 @@ function sprintGoalsView(){const w=document.createElement('div');
 function piConfidence(){const vs=(ST.piVotes||[]).map(v=>num(v.score)).filter(n=>n>=1&&n<=5);
  if(!vs.length)return null;return vs.reduce((a,b)=>a+b,0)/vs.length;}
 function piView(){const w=document.createElement('div');
+ w.appendChild(meetingRoom('pi'));
  const conf=piConfidence();
  const ob=ST.piObjectives||[];
  const kp0=document.createElement('div');kp0.className='grid kpis';
@@ -6214,7 +6225,74 @@ function agingWip(){const today=appTodayDate();const wip=(ST.tasks||[]).filter(t
 function sayDo(C){const closed=C.sp.filter(x=>x.status==='Закрыт'&&x.plan>0&&x.vel!=null);
  const rows=closed.map(x=>({s:x.s,plan:x.plan,done:x.vel,ratio:x.vel/x.plan}));
  const avg=rows.length?rows.reduce((a,r)=>a+r.ratio,0)/rows.length:null;return {rows,avg};}
+const MEET_META={daily:{title:'Дэйли',min:15},grooming:{title:'Груминг',min:60},demo:{title:'Демо',min:60},retro:{title:'Ретро',min:45},pi:{title:'PI Planning',min:90}};
+const MEET_PROV=['Телемост','Dion','Zoom','Своя ссылка'];
+var MEET_RUN={id:'',left:0,total:0,timer:0};
+function meetSprint(){try{const c=compute();return c&&c.cur?c.cur:1;}catch(e){return 1;}}
+function meetBag(id){if(!ST.meetings||typeof ST.meetings!=='object'||Array.isArray(ST.meetings))ST.meetings={};
+ const m=ST.meetings[id];if(!m||typeof m!=='object')ST.meetings[id]={provider:'Телемост',url:'',host:'',rec:[]};
+ const x=ST.meetings[id];if(MEET_PROV.indexOf(x.provider)<0)x.provider='Телемост';if(!Array.isArray(x.rec))x.rec=[];return x;}
+function meetSafeUrl(u){const s=String(u||'').trim();return /^https?:\/\//i.test(s)?s:'';}
+function meetFmt(sec){sec=Math.max(0,sec|0);return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
+function meetAgenda(id){const sp=meetSprint(),out=[];
+ if(id==='daily'){
+  (ST.daily||[]).filter(x=>(x.blocker||'').trim()&&(+x.sprint===sp||!x.sprint)).slice(0,4).forEach(x=>out.push('Блокер'+(x.participant?' · '+x.participant:'')+': '+x.blocker));
+  (ST.tasks||[]).filter(t=>+t.sprint===sp&&t.status!=='Готово').slice(0,5).forEach(t=>out.push((t.id||'')+' '+(t.title||'')+' · '+(t.status||'в спринте')));
+ }else if(id==='grooming'){
+  (ST.grooming||[]).filter(x=>x.ready!=='Готово к спринту').slice(0,5).forEach(x=>out.push((x.task||x.id||'')+' '+(x.item||'')+' · '+(x.action||'уточнить')));
+  if(out.length<4)(ST.tasks||[]).filter(t=>t.dor!=='Готова'&&t.status!=='Готово').slice(0,4).forEach(t=>out.push((t.id||'')+' '+(t.title||'')+' · DoR не закрыт'));
+ }else if(id==='demo'){
+  const rv=(ST.reviews||[]).filter(x=>+x.sprint===sp).slice(-1)[0];
+  if(rv)out.push('Решение по инкременту: '+(rv.verdict||'—'));
+  (ST.demo||[]).filter(x=>!x.sprint||+x.sprint===sp).slice(0,6).forEach(x=>out.push((x.item||x.id||'Пункт')+' · '+(x.status||'к показу')));
+ }else if(id==='retro'){
+  (ST.retro||[]).filter(x=>(x.action||'').trim()&&x.status!=='Сделано').slice(0,8).forEach(x=>out.push('Action'+(x.owner?' · '+x.owner:'')+': '+x.action+(x.sprint?' (С'+x.sprint+')':'')));
+ }else if(id==='pi'){
+  (ST.piObjectives||[]).slice(0,4).forEach(o=>out.push((o.name||o.id||'Цель')+' · план '+num(o.bvPlan)+' / факт '+num(o.bvActual)));
+  (ST.deps||[]).filter(d=>d.status==='Заблокировано'||d.status==='Просрочено').slice(0,4).forEach(d=>out.push('Зависимость '+(d.item||d.id||'')+' · '+(d.status||'')));
+ }
+ return out.slice(0,8);}
+function meetStop(){if(MEET_RUN.timer){clearInterval(MEET_RUN.timer);MEET_RUN.timer=0;}}
+function meetPaint(id){const el=document.querySelector('.meet-room[data-meet="'+id+'"] [data-meet-clock]');if(el)el.textContent=meetFmt(MEET_RUN.id===id?MEET_RUN.left:(MEET_META[id]||{}).min*60);}
+function meetingRoom(id){const meta=MEET_META[id]||{title:id,min:30};const m=meetBag(id);const sp=meetSprint();
+ const rec=m.rec.find(r=>+r.sprint===sp)||{sprint:sp,url:''};
+ const team=(ST.team||[]).map(t=>t.name).filter(Boolean);
+ const hostOpts=[''].concat(team.indexOf(m.host)<0&&m.host?[m.host]:[]).concat(team);
+ const agenda=meetAgenda(id);
+ const ro=!PERM.canEdit;
+ const root=document.createElement('div');root.className='card meet-room';root.dataset.meet=id;
+ const href=meetSafeUrl(m.url);
+ root.innerHTML='<p class="ctitle">Конференция · '+esc(meta.title)+'</p>'
+  +'<p class="mnote" style="margin-top:0">Видео остаётся у провайдера. Здесь постоянная ссылка на ритуал, повестка из данных приложения и ссылка на запись этого спринта.</p>'
+  +'<div class="meet-bar"><select data-meet-prov'+(ro?' disabled':'')+'>'+MEET_PROV.map(p=>'<option'+(m.provider===p?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select>'
+  +'<input data-meet-url type="url" placeholder="https://…" value="'+esc(m.url||'')+'"'+(ro?' readonly':'')+'>'
+  +'<select data-meet-host'+(ro?' disabled':'')+'>'+hostOpts.map(n=>'<option value="'+esc(n)+'"'+(m.host===n?' selected':'')+'>'+esc(n||'Ведущий…')+'</option>').join('')+'</select>'
+  +'<a class="btn primary" data-meet-join target="_blank" rel="noopener"'+(href?' href="'+esc(href)+'"':'')+'>Присоединиться</a></div>'
+  +'<div class="meet-bar" style="margin-top:10px"><span class="meet-clock" data-meet-clock>'+meetFmt(MEET_RUN.id===id?MEET_RUN.left:meta.min*60)+'</span>'
+  +'<button type="button" class="btn" data-meet-act="start">Старт</button><button type="button" class="btn" data-meet-act="pause">Пауза</button><button type="button" class="btn" data-meet-act="reset">Сброс</button>'
+  +'<span class="mnote">'+meta.min+' мин</span></div>'
+  +'<p class="ctitle" style="margin-top:12px">Повестка</p>'
+  +(agenda.length?'<ul class="meet-agenda">'+agenda.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'<p class="mnote">Пока не из чего собрать повестку — она появится из записей этого раздела.</p>')
+  +'<div class="meet-rec"><span>Запись спринта #'+sp+'</span><input data-meet-rec type="url" placeholder="https://… запись" value="'+esc(rec.url||'')+'"'+(ro?' readonly':'')+'></div>';
+ if(!ro){
+  root.querySelector('[data-meet-prov]').onchange=e=>{m.provider=e.target.value;save();};
+  root.querySelector('[data-meet-url]').onchange=e=>{m.url=String(e.target.value||'').trim();save();const a=root.querySelector('[data-meet-join]'),u=meetSafeUrl(m.url);if(u)a.setAttribute('href',u);else a.removeAttribute('href');};
+  root.querySelector('[data-meet-host]').onchange=e=>{m.host=e.target.value;save();};
+  root.querySelector('[data-meet-rec]').onchange=e=>{let r=m.rec.find(x=>+x.sprint===sp);if(!r){r={sprint:sp,url:''};m.rec.push(r);}r.url=String(e.target.value||'').trim();save();};
+ }
+ root.querySelector('[data-meet-join]').addEventListener('click',e=>{if(!meetSafeUrl(m.url)){e.preventDefault();toast('Укажите ссылку на конференцию (https://…)');}});
+ root.querySelectorAll('[data-meet-act]').forEach(b=>b.onclick=()=>{
+  const act=b.dataset.meetAct,total=meta.min*60;
+  if(act==='reset'){meetStop();MEET_RUN={id:id,left:total,total:total,timer:0};meetPaint(id);return;}
+  if(act==='pause'){meetStop();return;}
+  if(MEET_RUN.id!==id){meetStop();MEET_RUN={id:id,left:total,total:total,timer:0};}
+  if(MEET_RUN.left<=0)MEET_RUN.left=total;
+  if(MEET_RUN.timer)return;
+  MEET_RUN.timer=setInterval(()=>{MEET_RUN.left--;meetPaint(id);if(MEET_RUN.left<=0){meetStop();toast(meta.title+': время ритуала вышло');}},1000);
+ });
+ return root;}
 function dailyView(){const w=document.createElement('div');
+ w.appendChild(meetingRoom('daily'));
  (function(){const bar=document.createElement('div');bar.className='grm-pick';
   const b=document.createElement('button');b.className='btn primary';b.textContent='⛔ Блокеры → в «Зависимости»';b.onclick=dailyBlockersToDeps;
   const c=document.createElement('span');c.style.cssText='font-size:12.5px;color:var(--muted);align-self:center;margin-left:auto';
@@ -6283,6 +6361,7 @@ function backlogPickerBar(coll,addLabel,counterLabel,makeItem){
    save();views();activate(CURV);if(typeof auditClient==='function')auditClient(coll+'_from_backlog',t.id);toast('Добавлена задача '+t.id);};
  return bar;}
 function groomingView(){const w=document.createElement('div');
+ w.appendChild(meetingRoom('grooming'));
  const sbar=document.createElement('div');sbar.className='grm-pick';
  const sync=document.createElement('button');sync.className='btn';sync.textContent='✅ Синхронизировать готовность (DoR) в задачи';sync.onclick=syncReadinessAction;
  const gc=document.createElement('span');gc.style.cssText='font-size:12.5px;color:var(--muted);align-self:center;margin-left:auto';
@@ -6309,6 +6388,7 @@ function groomingView(){const w=document.createElement('div');
  w.appendChild(lg);return w;}
 function reviewIds(s){return String(s||'').split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean);}
 function demoView(){const w=document.createElement('div');
+ w.appendChild(meetingRoom('demo'));
  const rv=document.createElement('div');rv.className='card';rv.style.marginBottom='14px';
  const rows=ST.reviews||[];
  const cur=rows.slice().sort((a,b)=>num(b.sprint)-num(a.sprint))[0];
@@ -6362,6 +6442,7 @@ function radarSvg(items){items=(items||[]).filter(x=>x.axis);const n=items.lengt
  items.forEach((it,i)=>{const p=P(i,it.score);g+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.2" fill="'+col('--accent')+'"/>';});
  return '<svg viewBox="0 0 '+W+' '+H+'" style="max-width:500px;width:100%" overflow="visible">'+g+'</svg>';}
 function retroView(){const w=document.createElement('div');
+ w.appendChild(meetingRoom('retro'));
  (function(){const bar=document.createElement('div');bar.className='grm-pick';
   const b=document.createElement('button');b.className='btn primary';b.textContent='📋 Action items → в «Бэклог»';b.onclick=retroActionsToTasks;
   const c=document.createElement('span');c.style.cssText='font-size:12.5px;color:var(--muted);align-self:center;margin-left:auto';
@@ -7029,9 +7110,12 @@ const NAV=[
  {g:'Система',items:[['params','Параметры','⚙️'],['integrations','Интеграции','🔌'],['calendar','Календарь','📅'],['budget','Бюджет','💰'],['checks','Проверки данных','🧪'],['eda','EDA отчёт','🔬'],['audit','Журнал событий','🧾']]},
  {g:'Справка',items:[['faq','FAQ','❓'],['support','Support','🛟']]},
 ];
-const APP_VERSION='1.64.0';const APP_DATE='2026-12-08';
+const APP_VERSION='1.65.0';const APP_DATE='2026-12-08';
 const APP_ABOUT='Кросс-функциональная команда — это группа специалистов из разных областей (разработчиков, дизайнеров, маркетологов, аналитиков, менеджеров и других), которые объединяются для работы над одним конкретным проектом или задачей. Ключевая идея в том, чтобы собрать внутри команды всех необходимых экспертов, чтобы она могла самостоятельно пройти путь от идеи до результата, не передавая задачу последовательно из одного отдела в другой.';
 const CHANGELOG=[
+{v:'1.65.0',date:'2026-12-08',items:[
+ 'Конференция ритуала на дэйли, груминге, демо, ретро и PI: постоянная ссылка (Телемост, Dion, Zoom или своя), ведущий и кнопка «Присоединиться». Видео остаётся у провайдера.',
+ 'Комната ритуала: таймер (дэйли — 15 минут), повестка из данных раздела и ссылка на запись текущего спринта.']},
 {v:'1.64.0',date:'2026-12-08',items:[
  'Итог спринт-ревью: решение по инкременту (принят / с доработками / не принят) и список принятых задач — «Готово» в бэклоге больше не считается приёмкой.',
  'Цели PI: план и факт бизнес-ценности, confidence vote 1–5; риски PI помечаются ROAM в существующем реестре.',
@@ -7925,7 +8009,7 @@ startAnalytics();setInterval(startAnalytics,30000);
   kanban:'канбан доска статусы колонки карточки',board:'холст схемы стикеры мозговой штурм whiteboard рисование шаблоны ретро swot lean canvas карточки задач виджеты метрики отмена группировка мини-карта голосование презентация показ комментарии упоминания блок-схема майнд-карта mind map таблица дорожки swimlane',okr:'цели ключевые результаты objectives key results',
   backlog:'бэклог задачи список работ',wbs:'иерархия работ декомпозиция эпик фича история роллап',storymap:'карта историй активности',
   rice:'приоритизация reach impact confidence effort балл',wsjf:'safe cost of delay стоимость задержки',moscow:'must should could wont обязательно желательно',
-  gantt:'диаграмма ганта график сроки',deps:'зависимости блокеры стримы межкомандные',piboard:'pi planning программный инкремент safe матрица',
+  gantt:'диаграмма ганта график сроки',deps:'зависимости блокеры стримы межкомандные',piboard:'pi planning программный инкремент safe матрица конференция телемост созвон',
   milestones:'вехи контрольные точки дедлайны',team:'команда состав участники роли доступность',raci:'матрица ответственности responsible accountable',
   starmap:'компетенции навыки скиллы радар уровни',busfactor:'bus factor spof риск ключевых людей покрытие навыков',
   stakeholders:'стейкхолдеры заинтересованные стороны влияние интерес',vacation:'отпуска график доступность',
@@ -7934,8 +8018,8 @@ startAnalytics();setInterval(startAnalytics,30000);
   analytics:'аналитика графики velocity сгорание burndown cfd cycle time прогноз распределение',evm:'освоенный объём earned value cpi spi eac etc',
   dora:'частота деплоев deployment frequency lead time change failure rate mttr',risks:'риски реестр вероятность влияние исикава',
   issues:'журнал проблем issue log реестр',incidents:'инциденты постмортем простои',bugs:'баги дефекты качество dre',
-  daily:'дэйли стендап standup планёрка',grooming:'груминг уточнение бэклога refinement',poker:'планинг покер planning poker оценка',
-  demo:'демо обзор спринта sprint review показ',retro:'ретроспектива настроение радар улучшения',
+  daily:'дэйли стендап standup планёрка конференция телемост dion zoom созвон',grooming:'груминг уточнение бэклога refinement конференция телемост созвон',poker:'планинг покер planning poker оценка',
+  demo:'демо обзор спринта sprint review показ конференция телемост запись',retro:'ретроспектива настроение радар улучшения конференция созвон',
   healthcheck:'здоровье команды самочувствие spotify squad health check',impediments:'импедименты препятствия блокеры',
   lessons:'уроки извлечённые выводы',decisions:'журнал решений adr архитектурные',agile:'agile зрелость maturity safe оценка практик',
   params:'параметры настройки focus factor dod длительность спринта',integrations:'интеграции jira confluence atlassian slack trello opsgenie',
@@ -8165,7 +8249,7 @@ const TOUR=[
  {v:'gantt',h:'Диаграмма Ганта',p:'Задачи на шкале дат по спринтам. Красная рамка — критический путь, ромб ◆ — внешняя зависимость от другого стрима.',d:9000},
  {v:'hgantt',h:'Гант по иерархии',p:'Эпик → Фича → История → Задача по полю «Родитель»: сводные полосы с прогрессом по объёму, план по спринтам и факт по датам «начато / готово»; уровни раскрываются, просрочка подсвечена красным. Метки этапов — от бизнес-анализа до выхода в Прод; у каждого этапа ворота: открыты, условно или пройдены, критерий выхода — DoD, демо или релиз. Стрелки показывают зависимости. Масштаб, фильтры, вехи, базовый план и экспорт.',d:10000},
  {v:'deps',h:'Зависимости',p:'Межстримовые зависимости задач, историй и фич: направление, статус с RAG-подсветкой, риск и отдельный список для эскалации.',d:9000},
- {v:'piboard',h:'Программная доска (PI Planning)',p:'Цели PI с планом и фактом бизнес-ценности, confidence vote 1–5 и матрица «стрим × спринт». Риски горизонта помечаются ROAM в реестре рисков.',d:9000},
+ {v:'piboard',h:'Программная доска (PI Planning)',p:'Комната PI: ссылка на Телемост, Dion или Zoom, повестка из целей и заблокированных зависимостей, затем план и факт бизнес-ценности и матрица «стрим × спринт».',d:9000},
  {v:'team',h:'Команда',p:'Состав команды и доступность — из этого считается ёмкость каждого спринта.',d:6500},
  {v:'releases',h:'Релизы',p:'Содержимое релизов считается автоматически. Строку можно раскрыть в список стори, задач и дефектов со ссылками на них.',d:9000},
  {v:'milestones',h:'Вехи',p:'Контрольные точки, привязанные к спринтам и релизам.',d:6000},
@@ -8174,8 +8258,9 @@ const TOUR=[
  {v:'trace',h:'Матрица прослеживаемости',p:'Только чтение: эпик, работа, релиз, дефект и решение собираются из уже существующих связей. Отдельный реестр не ведётся.',d:7000},
  {v:'risks',h:'Риски',p:'Балл = Вероятность × Влияние, матрица рисков, диаграмма Исикавы и метка ROAM для рисков программного инкремента.',d:9000},
  {v:'bugs',h:'Баги',p:'Дефекты с серьёзностью, статусом и причиной; питают метрики DRE и качества.',d:7000},
- {v:'demo',h:'Демо спринта',p:'Итог спринт-ревью: одно решение по инкременту — принят, принят с доработками или не принят — и список задач, которые заказчик реально принял. «Готово» в бэклоге само по себе приёмку не означает.',d:9000},
- {v:'retro',h:'Ретроспективы',p:'Итоги спринтов и action items с процентом закрытия.',d:6500},
+ {v:'daily',h:'Дэйли',p:'Комната стендапа: постоянная ссылка на конференцию, таймер на 15 минут и повестка из блокеров и задач спринта. Ниже команда фиксирует, что сделано вчера, план на сегодня и что мешает.',d:8000},
+ {v:'demo',h:'Демо спринта',p:'Комната спринт-ревью: ссылка на конференцию, повестка из пунктов демо и решение по инкременту. «Готово» в бэклоге само по себе приёмку не означает. Ссылка на запись хранится у спринта.',d:9000},
+ {v:'retro',h:'Ретроспективы',p:'Комната ретро: ссылка на конференцию и повестка из открытых action items. Ниже — итоги спринта и процент закрытия.',d:7000},
  {v:'okr',h:'OKR',p:'Цели квартала и прогресс Key Results.',d:6000},
  {v:'budget',h:'Бюджет',p:'Стоимость по ёмкости спринтов и накопленный расход относительно бюджета проекта.',d:6500},
  {v:'scope',h:'Контроль scope',p:'Лог изменений состава спринтов/релизов (scope creep): добавления, переносы и удаления с базовым срезом для сравнения.',d:7000},

@@ -1496,6 +1496,37 @@ def main():
             assert r['trace'] and r['bug'] and r['roam'], 'trace and ROAM column: ' + str(r)
         case('pm practices: review, PI, class/WIP, SLE, trace, ROAM', t_pm_practices)
 
+        def t_meetings():
+            r = page.evaluate("""()=>{const keep=JSON.stringify(ST);
+             try{
+              const sp=compute().cur;
+              ST.meetings={daily:{provider:'Телемост',url:'https://telemost.yandex.ru/j/abc',host:'',rec:[{sprint:sp,url:'https://disk.example/rec'}]}};
+              ST.daily=(ST.daily||[]).concat([{id:'DL-M',sprint:sp,participant:'Орлова',yesterday:'',today:'',blocker:'Нет ответа API'}]);
+              views();activate('daily');
+              const room=document.querySelector('#v_daily .meet-room');
+              const join=room.querySelector('[data-meet-join]').getAttribute('href');
+              const agenda=room.querySelector('.meet-agenda').innerText;
+              const clock=room.querySelector('[data-meet-clock]').textContent;
+              const rec=room.querySelector('[data-meet-rec]').value;
+              room.querySelector('[data-meet-url]').value='https://dion.vc/room/1';
+              room.querySelector('[data-meet-url]').dispatchEvent(new Event('change'));
+              const saved=meetBag('daily').url;
+              const rooms={};
+              ['grooming','demo','retro'].forEach(id=>{activate(id);rooms[id]=!!document.querySelector('#v_'+id+' .meet-room');});
+              activate('piboard');rooms.pi=!!document.querySelector('#v_piboard .meet-room');
+              meetBag('daily').url='javascript:alert(1)';views();activate('daily');
+              const bad=document.querySelector('#v_daily [data-meet-join]').getAttribute('href');
+              return {join, agenda:agenda.indexOf('Нет ответа API')>=0, clock, rec, saved, rooms, bad};
+             }catch(e){return {err:e.message};}
+             finally{const n=JSON.parse(keep);Object.keys(ST).forEach(k=>delete ST[k]);Object.assign(ST,n);meetStop();views();activate('dash');}}""")
+            assert isinstance(r, dict) and not r.get('err'), str(r)
+            assert r['join']=='https://telemost.yandex.ru/j/abc', str(r)
+            assert r['agenda'] and r['clock']=='15:00' and r['rec']=='https://disk.example/rec', str(r)
+            assert r['saved']=='https://dion.vc/room/1', str(r)
+            assert r['rooms']=={'grooming':True,'demo':True,'retro':True,'pi':True}, str(r)
+            assert not r['bad'], 'unsafe url must not become a link: ' + str(r)
+        case('meetings: ritual room link, agenda, timer, recording', t_meetings)
+
         br.close()
     httpd.shutdown()
 
