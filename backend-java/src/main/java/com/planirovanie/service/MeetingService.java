@@ -44,8 +44,19 @@ public class MeetingService {
         return "ritual-" + ritual;
     }
 
-    public String token(String ritual, String identity, String displayName, boolean canPublish, boolean roomAdmin) {
-        String room = roomName(ritual);
+    /** Ritual id or a user-created room id (`c` + lowercase letters and digits). */
+    public static String roomKey(String ritual, String room) {
+        if (ritual != null && !ritual.isBlank()) return roomName(ritual);
+        if (room != null && room.matches("c[a-z0-9]{4,24}")) return "custom-" + room;
+        throw new IllegalArgumentException("unknown room");
+    }
+
+    public static void checkRoomId(String id) {
+        if (id != null && (RITUALS.contains(id) || id.matches("c[a-z0-9]{4,24}"))) return;
+        throw new IllegalArgumentException("unknown room");
+    }
+
+    public String token(String room, String identity, String displayName, boolean canPublish, boolean roomAdmin) {
         String who = (identity == null || identity.isBlank()) ? "user" : identity.trim();
         long now = System.currentTimeMillis() / 1000L;
         Map<String, Object> video = new LinkedHashMap<>();
@@ -70,7 +81,7 @@ public class MeetingService {
     }
 
     public static boolean recordingNameOk(String name) {
-        return name != null && name.matches("[a-z]+-s\\d+-\\d+\\.webm");
+        return name != null && name.matches("(?:daily|grooming|demo|retro|pi|c[a-z0-9]{4,24})-s\\d+-\\d+\\.webm");
     }
 
     String sign(Map<String, Object> claims) {

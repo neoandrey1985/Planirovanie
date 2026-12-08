@@ -1553,6 +1553,38 @@ def main():
             assert r['prov']=='В приложении', str(r)
         case('meetings: in-app room without a media server', t_inapp_video)
 
+        def t_conferences():
+            r = page.evaluate("""()=>{const keep=JSON.stringify(ST);
+             try{
+              setPerm('editor');applyPerms();
+              ST.rooms=[];ST.meetPrefs={micOn:false,camOn:true,mirror:true,camId:'',micId:''};
+              views();activate('conferences');
+              const v=document.getElementById('v_conferences');
+              const titles=[...v.querySelectorAll('.ctitle')].map(x=>x.textContent);
+              v.querySelector('[data-conf-title]').value='С заказчиком';
+              v.querySelector('[data-conf-mode]').value='saved';
+              v.querySelector('[data-conf-create]').click();
+              const saved=(ST.rooms||[]).filter(x=>x.mode==='saved');
+              v.querySelector('[data-conf-title]').value='Сейчас';
+              v.querySelector('[data-conf-mode]').value='instant';
+              v.querySelector('[data-conf-create]').click();
+              const instant=(ST.rooms||[]).filter(x=>x.mode==='instant'&&x.exp>Date.now());
+              const rituals=v.querySelectorAll('.conf-card').length;
+              const mic=[...v.querySelectorAll('label')].some(l=>l.textContent.indexOf('микрофоном')>=0);
+              const daily=document.querySelector('#v_daily .meet-room');
+              views();activate('daily');
+              const still=!!document.querySelector('#v_daily .meet-room');
+              const btns=['ml_mic','ml_cam','ml_record','ml_enter','ml_rec'].map(id=>!!document.getElementById(id));
+              return {titles, saved:saved.length===1&&saved[0].title==='С заказчиком'&&/^c[a-z0-9]{4,24}$/.test(saved[0].id),
+                instant:instant.length===1, rituals:rituals>=7, mic, still, btns, prefs:ST.meetPrefs.micOn===false};
+             }catch(e){return {err:e.message};}
+             finally{const n=JSON.parse(keep);Object.keys(ST).forEach(k=>delete ST[k]);Object.assign(ST,n);setPerm('editor');applyPerms();views();activate('dash');}}""")
+            assert isinstance(r, dict) and not r.get('err'), str(r)
+            assert r['titles'][0]=='Настройки входа' and 'Ритуалы' in r['titles'] and 'Сохранённые комнаты' in r['titles'] and 'Сейчас' in r['titles'], str(r)
+            assert r['saved'] and r['instant'] and r['rituals'] and r['mic'] and r['still'] and r['prefs'], str(r)
+            assert r['btns']==[True,True,True,True,True], str(r)
+        case('meetings: conferences section, own rooms, device prefs', t_conferences)
+
         br.close()
     httpd.shutdown()
 
