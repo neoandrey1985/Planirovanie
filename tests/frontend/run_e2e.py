@@ -1614,6 +1614,49 @@ def main():
             assert r['barIn'], 'room controls fall outside the dialog: ' + str(r)
         case('meetings: join and room buttons stay inside the dialog', t_lobby_buttons)
 
+        def t_gallery():
+            r = page.evaluate("""()=>{
+              const m=document.getElementById('meetlive');
+              m.classList.add('open');
+              mlLobby(false);
+              const grid=document.getElementById('ml_grid');
+              const film=document.getElementById('ml_film');
+              grid.innerHTML='';film.innerHTML='';
+              for(let i=0;i<30;i++){
+                const el=document.createElement('div');
+                el.className='ml-tile';el.dataset.id='p'+i;
+                el.innerHTML='<div class="ml-videos"></div><div class="ml-name">Участник '+i+'</div><div class="ml-micbadge">🎤</div>';
+                grid.appendChild(el);
+              }
+              mlSetView('gallery');
+              const label=document.getElementById('ml_page').textContent;
+              const off=grid.querySelectorAll('.ml-tile.offpage').length;
+              const pagesHidden=document.getElementById('ml_page_next').hidden;
+              document.getElementById('ml_view_speaker').click();
+              const stage=document.getElementById('ml_stage');
+              const speaker=stage.classList.contains('speaker');
+              const main=grid.querySelectorAll('.ml-tile').length;
+              const strip=film.querySelectorAll('.ml-tile').length;
+              document.getElementById('ml_people_btn').click();
+              const people=!document.getElementById('ml_people').hidden;
+              const rows=document.querySelectorAll('#ml_plist .ml-prow').length;
+              const btn=document.getElementById('ml_people_btn').textContent;
+              const link=!!document.getElementById('ml_link');
+              const daily=!!document.querySelector('#v_daily .meet-room [data-meet-clock]');
+              grid.innerHTML='';film.innerHTML='';
+              document.getElementById('ml_people').hidden=true;
+              mlLobby(true);m.classList.remove('open');
+              return {label, off, pagesHidden, speaker, main, strip, people, rows, btn, link, daily};
+            }""")
+            assert isinstance(r, dict), str(r)
+            assert r['off']>0 and '/' in r['label'] and not r['pagesHidden'], 'gallery pages: '+str(r)
+            assert r['speaker'] and r['main']==1 and r['strip']==29, 'speaker strip: '+str(r)
+            assert r['people'] and r['rows']==30 and '30' in r['btn'] and r['link'], 'roster: '+str(r)
+            views = page.evaluate("""()=>{views();activate('daily');
+              return {clock:!!document.querySelector('#v_daily [data-meet-clock]'), agenda:!!document.querySelector('#v_daily .meet-agenda')};}""")
+            assert views['clock'] and views['agenda'], 'ceremony timer stayed on the page: '+str(views)
+        case('meetings: gallery pages, speaker strip, participant list', t_gallery)
+
         br.close()
     httpd.shutdown()
 
