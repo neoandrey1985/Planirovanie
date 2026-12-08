@@ -1527,6 +1527,32 @@ def main():
             assert not r['bad'], 'unsafe url must not become a link: ' + str(r)
         case('meetings: ritual room link, agenda, timer, recording', t_meetings)
 
+        def t_inapp_video():
+            r = page.evaluate("""()=>{try{
+              ST.meetings={daily:{provider:'В приложении',url:'',host:'',rec:[{sprint:compute().cur,url:'api/meetings/recordings/daily-s1-1.webm'}]}};
+              views();activate('daily');
+              const room=document.querySelector('#v_daily .meet-room');
+              const join=room.querySelector('[data-meet-join]');
+              const note=room.querySelector('.mnote').innerText;
+              const url=room.querySelector('[data-meet-url]');
+              const dl=!!room.querySelector('[data-meet-dl]');
+              const hook=typeof openLiveMeet==='function';
+              const before=(document.getElementById('toast')||{}).textContent||'';
+              join.click();
+              const toast=(document.getElementById('toast')||{}).textContent||'';
+              const modal=document.getElementById('meetlive').classList.contains('open');
+              return {local:join.getAttribute('data-meet-local'), href:join.getAttribute('href'),
+                note:note.indexOf('этом сервере')>=0, hidden:url.style.display==='none', dl, hook,
+                toast:toast!==before && toast.indexOf('сервер')>=0, modal,
+                prov:meetBag('daily').provider};
+             }catch(e){return {err:e.message};}}""")
+            assert isinstance(r, dict) and not r.get('err'), str(r)
+            assert r['local']=='1' and not r['href'], str(r)
+            assert r['note'] and r['hidden'] and r['dl'] and r['hook'], str(r)
+            assert r['toast'] and not r['modal'], 'offline join toasts and stays closed: ' + str(r)
+            assert r['prov']=='В приложении', str(r)
+        case('meetings: in-app room without a media server', t_inapp_video)
+
         br.close()
     httpd.shutdown()
 

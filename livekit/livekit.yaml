@@ -1,0 +1,13 @@
+# Медиасервер комнат ритуалов. node_ip — адрес, который браузер использует для UDP.
+# На этой же машине оставьте 127.0.0.1. Для коллег в сети укажите LAN-IP хоста.
+port: 7880
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 50100
+  use_external_ip: false
+  node_ip: 127.0.0.1
+keys:
+  planirovanie: planirovanie-livekit-dev-secret-32b
+logging:
+  level: info

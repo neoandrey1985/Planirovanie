@@ -23,7 +23,7 @@ MIGR_DIR = ROOT / "backend-java" / "src" / "main" / "resources" / "db" / "migrat
 BUILD = ROOT / "build" / "arch"
 BUILD.mkdir(parents=True, exist_ok=True)
 OUT = ROOT / "Архитектура_приложения.docx"
-VER = "1.65.0"
+VER = "1.66.0"
 
 # domain + purpose per table (tables not listed fall back to «—»)
 PURPOSE = {
@@ -250,10 +250,20 @@ def main():
         "Медиапоток не проходит через приложение: кнопка «Присоединиться» открывает Телемост, Dion, Zoom или свой URL. "
         "Повестка и таймер собираются в браузере из уже существующих записей ритуала."
     )
+    doc.add_paragraph(
+        "С v1.66 провайдер «В приложении» открывает комнату на LiveKit. "
+        "Сигналинг идёт через nginx по пути /rtc, медиа — по TCP 7881 и UDP 50000–50100. "
+        "Приложение только выпускает JWT (GET /api/meetings/token) и хранит запись webm "
+        "(POST/GET /api/meetings/recordings). Редактор публикует камеру, микрофон и экран; "
+        "наблюдатель только смотрит и слушает. Запись собирает браузер ведущего и показывает баннер «Идёт запись». "
+        "Ключ и секрет в livekit/livekit.yaml и LIVEKIT_API_SECRET должны совпадать; "
+        "для коллег в сети в yaml указывается node_ip — LAN-адрес хоста."
+    )
     doc.add_heading("5. Зависимости и потоки данных", level=1)
     for line in ["Браузер → nginx (:8080) → SPA и проксирование API/Analytics.",
                  "SPA ↔ API: GET/PUT /api/state (полный снимок, блокировка версии).",
                  "SPA ↔ API: WebSocket /ws/board — доска в реальном времени.",
+                 "SPA ↔ LiveKit: /rtc (сигналинг) и UDP 50000–50100 (медиа комнат ритуалов).",
                  "SPA → Analytics: /analytics — метрики (тот же токен).",
                  "API → PostgreSQL (CRUD + Flyway); Analytics → PostgreSQL (чтение).",
                  "API → внешние (исходящие): Atlassian (Jira, Confluence, Opsgenie, Bitbucket, Trello, JSM, Bamboo, Statuspage), Slack."]:
