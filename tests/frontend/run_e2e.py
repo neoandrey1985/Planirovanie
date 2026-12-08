@@ -1657,6 +1657,39 @@ def main():
             assert views['clock'] and views['agenda'], 'ceremony timer stayed on the page: '+str(views)
         case('meetings: gallery pages, speaker strip, participant list', t_gallery)
 
+        def t_preview_look():
+            r = page.evaluate("""async()=>{
+              setPerm('editor');applyPerms();
+              views();activate('conferences');
+              const v=document.getElementById('v_conferences');
+              const zoom=v.querySelector('input[type=range]');
+              const bg=[...v.querySelectorAll('select')].find(s=>[...s.options].some(o=>o.value==='blur'));
+              zoom.value='130';zoom.dispatchEvent(new Event('input'));
+              bg.value='dark';bg.dispatchEvent(new Event('change'));
+              const saved=meetPrefs().zoom===130&&meetPrefs().bg==='dark';
+              const src=document.createElement('canvas');src.width=160;src.height=90;
+              const sx=src.getContext('2d');
+              sx.fillStyle='#d9d9d9';sx.fillRect(0,0,160,90);
+              sx.fillStyle='#c68642';sx.fillRect(60,20,40,50);
+              const stream=src.captureStream(5);
+              const vid=document.createElement('video');vid.srcObject=stream;vid.muted=true;await vid.play();
+              const out=document.createElement('canvas');
+              mlPaintLook(vid,out);
+              const corner=out.getContext('2d').getImageData(4,4,1,1).data;
+              const mid=out.getContext('2d').getImageData(480,270,1,1).data;
+              stream.getTracks().forEach(t=>t.stop());
+              meetPrefs().zoom=100;meetPrefs().bg='none';
+              const frame=document.getElementById('ml_frame');
+              const opts=[...document.getElementById('ml_pref_bg').options].map(o=>o.value);
+              return {saved, corner:[corner[0],corner[1],corner[2]], mid:[mid[0],mid[1],mid[2]],
+                frame:!!frame, opts};
+            }""")
+            assert isinstance(r, dict) and not r.get('err'), str(r)
+            assert r['saved'] and r['frame'], str(r)
+            assert r['opts']==['none','blur','dark','light','gradient','room'], str(r)
+            assert r['corner'][0]<80 and r['mid'][0]>120, 'wall should become the dark backdrop, the person stays: '+str(r)
+        case('meetings: preview scale and wall background', t_preview_look)
+
         br.close()
     httpd.shutdown()
 

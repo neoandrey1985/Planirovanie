@@ -231,8 +231,10 @@ details.faq-item[open]>summary{border-bottom:1px solid var(--line)}
 .ml-lobby{flex:1;min-height:0;display:flex;flex-direction:column}
 .ml-lobby[hidden]{display:none !important}
 .ml-lobby-body{flex:1;min-height:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
-.ml-lobby video{width:100%;height:min(200px,28vh);object-fit:cover;background:#111;border-radius:10px;flex:none}
-.ml-lobby video.mirror{transform:scaleX(-1)}
+.ml-frame{height:min(220px,32vh);aspect-ratio:16/9;width:auto;max-width:100%;margin:0 auto;background:#111;border-radius:10px;overflow:hidden;flex:none;position:relative}
+.ml-frame canvas{width:100%;height:100%;display:block}
+.ml-frame video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ml-frame.mirror canvas{transform:scaleX(-1)}
 .ml-wait{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}
 .conf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .conf-card h3{margin:0 0 6px;font-size:15px}
@@ -422,6 +424,7 @@ tfoot td{font-weight:700;background:var(--panel2);color:var(--ink);border-top:2p
 .modal .mrow{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 .modal .ml-lobby label{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;color:var(--ink)}
 .modal .ml-lobby input[type=checkbox]{width:auto;flex:none;margin:0}
+.modal .ml-lobby input[type=range]{width:auto;flex:1;min-width:120px}
 .modal .ml-lobby select{width:auto;flex:1;min-width:0}
 .modal .ml-lobby .mrow{flex:none;margin:0;padding:10px 14px;border-top:1px solid var(--line);background:var(--panel)}
 body.ro #main .btn.primary:not([data-free]),body.ro #main .rowdel{display:none}
@@ -877,10 +880,12 @@ body.ro .depc button,body.ro .depm select{display:none}
  </div>
  <div class="ml-lobby" id="ml_lobby" hidden>
   <div class="ml-lobby-body">
-   <video id="ml_prev" autoplay muted playsinline></video>
+   <div class="ml-frame" id="ml_frame"><video id="ml_prev" autoplay muted playsinline></video><canvas id="ml_prev_c" width="960" height="540"></canvas></div>
    <label><input type="checkbox" id="ml_pref_mic" data-free> Микрофон при входе</label>
    <label><input type="checkbox" id="ml_pref_cam" data-free> Камера при входе</label>
    <label><input type="checkbox" id="ml_pref_mirror" data-free> Зеркальный предпросмотр</label>
+   <label>Масштаб <input type="range" id="ml_pref_zoom" min="100" max="160" step="5" data-free> <span id="ml_zoom_lab">100%</span></label>
+   <label>Фон <select id="ml_pref_bg" data-free></select></label>
    <label>Камера <select id="ml_pref_camid" data-free></select></label>
    <label>Микрофон <select id="ml_pref_micid" data-free></select></label>
   </div>
@@ -6327,6 +6332,7 @@ function sayDo(C){const closed=C.sp.filter(x=>x.status==='Закрыт'&&x.plan>
  const rows=closed.map(x=>({s:x.s,plan:x.plan,done:x.vel,ratio:x.vel/x.plan}));
  const avg=rows.length?rows.reduce((a,r)=>a+r.ratio,0)/rows.length:null;return {rows,avg};}
 const MEET_META={daily:{title:'Дэйли',min:15},grooming:{title:'Груминг',min:60},demo:{title:'Демо',min:60},retro:{title:'Ретро',min:45},pi:{title:'PI Planning',min:90}};
+const ML_BG={none:'Без фона',blur:'Размытие стены',dark:'Тёмный',light:'Светлый',gradient:'Мягкий градиент',room:'Кабинет'};
 const MEET_PROV=['В приложении','Телемост','Dion','Zoom','Своя ссылка'];
 const MEET_LOCAL='В приложении';
 var LIVE={room:null,rec:null,chunks:[],on:false,raf:0,ritual:'',sprint:1,canPublish:false,preview:null,hold:false,reconnecting:false,allowRec:true,recShare:true,host:'',micDenied:false,camDenied:false,knocks:[],view:'gallery',page:0,speakerId:''};
@@ -6464,8 +6470,62 @@ function mlMix(room){const canvas=document.createElement('canvas');canvas.width=
  room.localParticipant.audioTrackPublications.forEach(pub=>{if(pub.track&&pub.track.mediaStreamTrack)add(pub.track.mediaStreamTrack);});
  room.remoteParticipants.forEach(p=>p.audioTrackPublications.forEach(pub=>{if(pub.track&&pub.track.mediaStreamTrack)add(pub.track.mediaStreamTrack);}));
  return stream;}
-function meetPrefs(){const p=ST.meetPrefs;if(!p||typeof p!=='object'||Array.isArray(p))ST.meetPrefs={micOn:true,camOn:true,mirror:true,camId:'',micId:''};const x=ST.meetPrefs;
- if(typeof x.micOn!=='boolean')x.micOn=true;if(typeof x.camOn!=='boolean')x.camOn=true;if(typeof x.mirror!=='boolean')x.mirror=true;return x;}
+function meetPrefs(){const p=ST.meetPrefs;if(!p||typeof p!=='object'||Array.isArray(p))ST.meetPrefs={micOn:true,camOn:true,mirror:true,camId:'',micId:'',zoom:100,bg:'none'};const x=ST.meetPrefs;
+ if(typeof x.micOn!=='boolean')x.micOn=true;if(typeof x.camOn!=='boolean')x.camOn=true;if(typeof x.mirror!=='boolean')x.mirror=true;
+ x.zoom=Math.min(160,Math.max(100,Math.round(+x.zoom||100)));if(!ML_BG[x.bg])x.bg='none';return x;}
+function mlTmpCanvas(){if(!LIVE.lookTmp)LIVE.lookTmp=document.createElement('canvas');return LIVE.lookTmp;}
+function mlScene(ctx,w,h,kind,video){
+ if(kind==='blur'&&video&&video.videoWidth){ctx.save();ctx.filter='blur(16px)';ctx.drawImage(video,-24,-24,w+48,h+48);ctx.restore();return;}
+ if(kind==='light'){ctx.fillStyle='#e7eef6';ctx.fillRect(0,0,w,h);return;}
+ if(kind==='gradient'){const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#d7e3f4');g.addColorStop(1,'#8ea4c8');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);return;}
+ if(kind==='room'){ctx.fillStyle='#d9cbb8';ctx.fillRect(0,0,w,h);ctx.fillStyle='#8fb4d9';ctx.fillRect(w*0.62,h*0.1,w*0.26,h*0.36);ctx.strokeStyle='#f4f7fb';ctx.strokeRect(w*0.62,h*0.1,w*0.26,h*0.36);ctx.fillStyle='#6b5344';ctx.fillRect(0,h*0.72,w,h*0.28);return;}
+ ctx.fillStyle='#1c2430';ctx.fillRect(0,0,w,h);
+}
+function mlWallKey(img,w,h){
+ const d=img.data,at=(x,y)=>{const i=(y*w+x)*4;return [d[i],d[i+1],d[i+2]];};
+ const cols=[[2,2],[w-3,2],[2,h-3],[w-3,h-3]].map(([x,y])=>at(x,y));
+ const avg=[0,1,2].map(c=>cols.reduce((s,p)=>s+p[c],0)/4);
+ const spread=cols.reduce((m,p)=>Math.max(m,Math.abs(p[0]-avg[0])+Math.abs(p[1]-avg[1])+Math.abs(p[2]-avg[2])),0);
+ if(spread>100)return false;
+ for(let i=0;i<d.length;i+=4){const dist=Math.abs(d[i]-avg[0])+Math.abs(d[i+1]-avg[1])+Math.abs(d[i+2]-avg[2]);
+  if(dist>110)continue;d[i+3]=dist<48?0:Math.min(d[i+3],Math.round(255*(dist-48)/62));}
+ return true;
+}
+function mlPaintLook(video,canvas){
+ const W=960,H=540;if(canvas.width!==W)canvas.width=W;if(canvas.height!==H)canvas.height=H;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ const pref=meetPrefs();const zoom=pref.zoom/100;const bg=pref.bg;
+ const vw=video.videoWidth||0,vh=video.videoHeight||0;
+ mlScene(ctx,W,H,bg==='none'?'dark':bg,bg==='blur'?video:null);
+ if(!vw||!vh)return;
+ const fit=Math.min(W/vw,H/vh)*zoom;const dw=vw*fit,dh=vh*fit,dx=(W-dw)/2,dy=(H-dh)/2;
+ if(bg==='none'){ctx.fillStyle='#111';ctx.fillRect(0,0,W,H);ctx.drawImage(video,dx,dy,dw,dh);return;}
+ const tmp=mlTmpCanvas();tmp.width=vw;tmp.height=vh;
+ const tctx=tmp.getContext('2d',{willReadFrequently:true});
+ tctx.drawImage(video,0,0,vw,vh);
+ let keyed=false;try{const img=tctx.getImageData(0,0,vw,vh);keyed=mlWallKey(img,vw,vh);if(keyed)tctx.putImageData(img,0,0);}catch(e){keyed=false;}
+ ctx.drawImage(keyed?tmp:video,dx,dy,dw,dh);
+}
+function mlLookProcessor(){
+ const canvas=document.createElement('canvas');canvas.width=960;canvas.height=540;
+ const track=canvas.captureStream(15).getVideoTracks()[0];
+ let video,raf=0,dead=false;
+ const loop=()=>{if(dead)return;if(video&&video.videoWidth)mlPaintLook(video,canvas);raf=requestAnimationFrame(loop);};
+ return {name:'look',processedTrack:track,
+  init(opts){video=opts.element;loop();},
+  restart(opts){if(opts&&opts.element)video=opts.element;},
+  destroy(){dead=true;if(raf)cancelAnimationFrame(raf);try{track.stop();}catch(e){}}};
+}
+async function mlApplyLookTrack(){
+ const p=LIVE.room&&LIVE.room.localParticipant;if(!p)return;
+ const pub=[...p.videoTrackPublications.values()].find(x=>x.source!=='screen_share'&&x.track);
+ if(!pub||!pub.track||!pub.track.setProcessor)return;
+ const pref=meetPrefs();
+ try{
+  if(pref.bg==='none'&&pref.zoom===100){if(pub.track.getProcessor&&pub.track.getProcessor())await pub.track.stopProcessor();return;}
+  await pub.track.setProcessor(mlLookProcessor(),true);
+ }catch(e){}
+}
 function confRooms(){if(!Array.isArray(ST.rooms))ST.rooms=[];const now=Date.now();
  ST.rooms=ST.rooms.filter(r=>r&&r.id&&(r.mode!=='instant'||!r.exp||r.exp>now));return ST.rooms;}
 function meetPolicy(id){if(MEET_META[id]){const m=meetBag(id);if(typeof m.allowRec!=='boolean')m.allowRec=true;if(typeof m.recShare!=='boolean')m.recShare=true;if(typeof m.wait!=='boolean')m.wait=false;
@@ -6518,7 +6578,15 @@ function mlRoster(){const tiles=mlOrdered();const n=tiles.length;const btn=docum
 function mlSetView(mode){LIVE.view=mode==='speaker'?'speaker':'gallery';LIVE.page=0;
  const g=document.getElementById('ml_view_gallery');const s=document.getElementById('ml_view_speaker');
  if(g)g.classList.toggle('on',LIVE.view==='gallery');if(s)s.classList.toggle('on',LIVE.view==='speaker');mlLayout();}
-function mlStopPreview(){const s=LIVE.preview;LIVE.preview=null;if(s)s.getTracks().forEach(t=>{try{t.stop();}catch(e){}});const v=document.getElementById('ml_prev');if(v)v.srcObject=null;}
+function mlStopPreview(){if(LIVE.prevRaf){cancelAnimationFrame(LIVE.prevRaf);LIVE.prevRaf=0;}const s=LIVE.preview;LIVE.preview=null;if(s)s.getTracks().forEach(t=>{try{t.stop();}catch(e){}});const v=document.getElementById('ml_prev');if(v)v.srcObject=null;}
+function mlPreviewLoop(){const v=document.getElementById('ml_prev');const c=document.getElementById('ml_prev_c');const frame=document.getElementById('ml_frame');
+ if(frame)frame.classList.toggle('mirror',!!meetPrefs().mirror);
+ if(v&&c)mlPaintLook(v,c);
+ const lobby=document.getElementById('ml_lobby');
+ if(lobby&&!lobby.hidden)LIVE.prevRaf=requestAnimationFrame(mlPreviewLoop);}
+function mlFillBgSelect(sel,cur){if(!sel)return;sel.innerHTML=Object.keys(ML_BG).map(k=>'<option value="'+k+'"'+(k===cur?' selected':'')+'>'+ML_BG[k]+'</option>').join('');}
+function mlSyncLookControls(){const pref=meetPrefs();const z=document.getElementById('ml_pref_zoom');const lab=document.getElementById('ml_zoom_lab');
+ if(z)z.value=String(pref.zoom);if(lab)lab.textContent=pref.zoom+'%';mlFillBgSelect(document.getElementById('ml_pref_bg'),pref.bg);}
 function mlTokenQuery(id,hold){const q=MEET_META[id]?'ritual='+encodeURIComponent(id):'room='+encodeURIComponent(id);return 'api/meetings/token?'+q+(hold?'&publish=0':'');}
 function mlKnockRender(){const box=document.getElementById('ml_wait');if(box){box.hidden=true;box.innerHTML='';}mlRoster();}
 async function mlToggleRec(){if(!LIVE.canPublish){toast('Запись доступна редактору');return;}
@@ -6544,10 +6612,10 @@ async function mlFillDevices(stream){if(!navigator.mediaDevices||!navigator.medi
  const list=await navigator.mediaDevices.enumerateDevices();
  const fill=(sel,kind,cur)=>{if(!sel)return;const items=list.filter(d=>d.kind===kind);sel.innerHTML=items.map(d=>'<option value="'+esc(d.deviceId)+'"'+(d.deviceId===cur?' selected':'')+'>'+esc(d.label||kind)+'</option>').join('')||'<option value="">Устройство по умолчанию</option>';};
  const pref=meetPrefs();fill(document.getElementById('ml_pref_camid'),'videoinput',pref.camId);fill(document.getElementById('ml_pref_micid'),'audioinput',pref.micId);if(stream){} }
-async function mlPreview(){mlStopPreview();const pref=meetPrefs();const v=document.getElementById('ml_prev');if(v)v.classList.toggle('mirror',!!pref.mirror);
+async function mlPreview(){mlStopPreview();const pref=meetPrefs();const v=document.getElementById('ml_prev');mlSyncLookControls();mlPreviewLoop();
  if(!pref.camOn&&!pref.micOn)return;
  try{const c={};if(pref.camOn)c.video=pref.camId?{deviceId:{exact:pref.camId}}:true;if(pref.micOn)c.audio=pref.micId?{deviceId:{exact:pref.micId}}:true;
-  LIVE.preview=await navigator.mediaDevices.getUserMedia(c);if(v&&pref.camOn)v.srcObject=LIVE.preview;await mlFillDevices(LIVE.preview);}
+  LIVE.preview=await navigator.mediaDevices.getUserMedia(c);if(v&&pref.camOn){v.srcObject=LIVE.preview;try{await v.play();}catch(e){}}await mlFillDevices(LIVE.preview);}
  catch(e){toast('Камера или микрофон недоступны — войти можно и без них',4000);}}
 async function mlConnect(){mlStopPreview();mlLobby(false);
  const id=LIVE.ritual;const modal=document.getElementById('meetlive');
@@ -6588,6 +6656,7 @@ async function mlConnect(){mlStopPreview();mlLobby(false);
    const micOpts=pref.micId?{deviceId:pref.micId}:undefined;const camOpts=pref.camId?{deviceId:pref.camId}:undefined;
    if(pref.micOn){try{await room.localParticipant.setMicrophoneEnabled(true,micOpts);}catch(err){LIVE.micDenied=true;toast('Микрофон недоступен — вы в комнате без него',4000);}}
    if(pref.camOn){try{await room.localParticipant.setCameraEnabled(true,camOpts);}catch(err){LIVE.camDenied=true;toast('Камера недоступна — вы в комнате без неё',4000);}}
+   await mlApplyLookTrack();
   }
   mlSyncLocal();mlLayout();mlRoster();
  }catch(e){
@@ -6619,15 +6688,18 @@ async function openLiveMeet(id){
  mlStatus(LIVE.hold?'Сначала предпросмотр. Камеру включит ведущий.':'Проверьте камеру и микрофон');mlRecBanner(false);
  document.getElementById('ml_grid').innerHTML='';document.getElementById('ml_audio').innerHTML='';
  const pref=meetPrefs();
- document.getElementById('ml_pref_mic').checked=!!pref.micOn;document.getElementById('ml_pref_cam').checked=!!pref.camOn;document.getElementById('ml_pref_mirror').checked=!!pref.mirror;
+ document.getElementById('ml_pref_mic').checked=!!pref.micOn;document.getElementById('ml_pref_cam').checked=!!pref.camOn;document.getElementById('ml_pref_mirror').checked=!!pref.mirror;mlSyncLookControls();
  mlLobby(true);modal.classList.add('open');mlPreview();
 }
 document.getElementById('ml_leave').onclick=()=>{liveLeave();};
 document.getElementById('ml_lobby_cancel').onclick=()=>{liveLeave();};
-document.getElementById('ml_enter').onclick=()=>{const pref=meetPrefs();pref.micOn=document.getElementById('ml_pref_mic').checked;pref.camOn=document.getElementById('ml_pref_cam').checked;pref.mirror=document.getElementById('ml_pref_mirror').checked;pref.camId=document.getElementById('ml_pref_camid').value||'';pref.micId=document.getElementById('ml_pref_micid').value||'';save();mlConnect();};
+document.getElementById('ml_enter').onclick=()=>{const pref=meetPrefs();pref.micOn=document.getElementById('ml_pref_mic').checked;pref.camOn=document.getElementById('ml_pref_cam').checked;pref.mirror=document.getElementById('ml_pref_mirror').checked;pref.zoom=+document.getElementById('ml_pref_zoom').value||100;pref.bg=document.getElementById('ml_pref_bg').value||'none';pref.camId=document.getElementById('ml_pref_camid').value||'';pref.micId=document.getElementById('ml_pref_micid').value||'';save();mlConnect();};
 document.getElementById('ml_pref_mic').onchange=e=>{meetPrefs().micOn=e.target.checked;save();mlPreview();};
 document.getElementById('ml_pref_cam').onchange=e=>{meetPrefs().camOn=e.target.checked;save();mlPreview();};
-document.getElementById('ml_pref_mirror').onchange=e=>{meetPrefs().mirror=e.target.checked;save();const v=document.getElementById('ml_prev');if(v)v.classList.toggle('mirror',e.target.checked);};
+document.getElementById('ml_pref_mirror').onchange=e=>{meetPrefs().mirror=e.target.checked;save();const f=document.getElementById('ml_frame');if(f)f.classList.toggle('mirror',e.target.checked);};
+document.getElementById('ml_pref_zoom').oninput=e=>{meetPrefs().zoom=+e.target.value||100;const lab=document.getElementById('ml_zoom_lab');if(lab)lab.textContent=meetPrefs().zoom+'%';save();};
+document.getElementById('ml_pref_bg').onchange=e=>{meetPrefs().bg=e.target.value||'none';save();};
+mlFillBgSelect(document.getElementById('ml_pref_bg'), meetPrefs().bg);
 document.getElementById('ml_pref_camid').onchange=e=>{meetPrefs().camId=e.target.value;save();mlPreview();};
 document.getElementById('ml_pref_micid').onchange=e=>{meetPrefs().micId=e.target.value;save();mlPreview();};
 document.getElementById('ml_mic').onclick=async()=>{const p=LIVE.room&&LIVE.room.localParticipant;if(!p||LIVE.hold)return;const on=[...p.audioTrackPublications.values()].some(x=>x.track&&!x.isMuted);try{await p.setMicrophoneEnabled(!on);LIVE.micDenied=false;}catch(e){LIVE.micDenied=true;toast('Нет доступа к микрофону');}mlSyncLocal();};
@@ -6656,7 +6728,19 @@ function conferencesView(){const w=document.createElement('div');const pref=meet
  [['micOn','Входить с микрофоном'],['camOn','Входить с камерой'],['mirror','Зеркальный предпросмотр']].forEach(([k,lab])=>{
   const l=document.createElement('label');l.style.cssText='display:flex;gap:6px;margin:4px 0';
   const i=document.createElement('input');i.type='checkbox';i.dataset.free='1';i.checked=!!pref[k];i.onchange=()=>{meetPrefs()[k]=i.checked;save();};l.appendChild(i);l.appendChild(document.createTextNode(lab));row.appendChild(l);});
- set.appendChild(row);w.appendChild(set);
+ set.appendChild(row);
+ const look=document.createElement('div');look.style.marginTop='8px';
+ const zl=document.createElement('label');zl.style.cssText='display:flex;gap:8px;align-items:center;margin:6px 0';
+ zl.appendChild(document.createTextNode('Масштаб'));
+ const zr=document.createElement('input');zr.type='range';zr.min='100';zr.max='160';zr.step='5';zr.dataset.free='1';zr.value=String(pref.zoom);
+ const zv=document.createElement('span');zv.textContent=pref.zoom+'%';
+ zr.oninput=()=>{meetPrefs().zoom=+zr.value||100;zv.textContent=meetPrefs().zoom+'%';save();};zl.appendChild(zr);zl.appendChild(zv);look.appendChild(zl);
+ const bl=document.createElement('label');bl.style.cssText='display:flex;gap:8px;align-items:center;margin:6px 0';
+ bl.appendChild(document.createTextNode('Фон'));
+ const bs=document.createElement('select');bs.dataset.free='1';mlFillBgSelect(bs,pref.bg);
+ bs.onchange=()=>{meetPrefs().bg=bs.value||'none';save();};bl.appendChild(bs);look.appendChild(bl);
+ const note=document.createElement('p');note.className='mnote';note.textContent='100% показывает весь кадр камеры. Фон отделяет однотонную стену: размытие, тёмный, светлый, градиент или кабинет.';
+ look.appendChild(note);set.appendChild(look);w.appendChild(set);
  if(PERM.canEdit){const form=document.createElement('div');form.className='card';form.style.marginTop='12px';
   form.innerHTML='<p class="ctitle">Новая комната</p><div class="meet-bar"><input data-conf-title placeholder="Название" style="flex:1"><select data-conf-mode><option value="saved">Сохранить</option><option value="instant">Только сейчас (4 часа)</option></select><input data-conf-sprint type="number" min="0" placeholder="Спринт" style="width:90px"><button type="button" class="btn primary" data-conf-create>Создать</button></div>';
   form.querySelector('[data-conf-create]').onclick=()=>{const title=(form.querySelector('[data-conf-title]').value||'').trim();if(!title){toast('Укажите название');return;}
@@ -7500,9 +7584,11 @@ const NAV=[
  {g:'Система',items:[['params','Параметры','⚙️'],['integrations','Интеграции','🔌'],['calendar','Календарь','📅'],['budget','Бюджет','💰'],['checks','Проверки данных','🧪'],['eda','EDA отчёт','🔬'],['audit','Журнал событий','🧾']]},
  {g:'Справка',items:[['faq','FAQ','❓'],['support','Support','🛟']]},
 ];
-const APP_VERSION='1.68.0';const APP_DATE='2026-12-08';
+const APP_VERSION='1.69.0';const APP_DATE='2026-12-08';
 const APP_ABOUT='Кросс-функциональная команда — это группа специалистов из разных областей (разработчиков, дизайнеров, маркетологов, аналитиков, менеджеров и других), которые объединяются для работы над одним конкретным проектом или задачей. Ключевая идея в том, чтобы собрать внутри команды всех необходимых экспертов, чтобы она могла самостоятельно пройти путь от идеи до результата, не передавая задачу последовательно из одного отдела в другой.';
 const CHANGELOG=[
+{v:'1.69.0',date:'2026-12-08',items:[
+ 'Предпросмотр показывает весь кадр камеры, масштаб от 100% до 160%. В настройках входа и перед входом выбирается фон: без фона, размытие стены, тёмный, светлый, градиент или кабинет.']},
 {v:'1.68.0',date:'2026-12-08',items:[
  'Окно комнаты как галерея: равные плитки, страницы, если людей много, и вид «Спикер». Список участников открывается кнопкой. Церемонии входят в то же окно, повестка и таймер остаются на своей странице.']},
 {v:'1.67.1',date:'2026-12-08',items:[
@@ -8422,7 +8508,7 @@ startAnalytics();setInterval(startAnalytics,30000);
   analytics:'аналитика графики velocity сгорание burndown cfd cycle time прогноз распределение',evm:'освоенный объём earned value cpi spi eac etc',
   dora:'частота деплоев deployment frequency lead time change failure rate mttr',risks:'риски реестр вероятность влияние исикава',
   issues:'журнал проблем issue log реестр',incidents:'инциденты постмортем простои',bugs:'баги дефекты качество dre',
-  conferences:'конференции комнаты созвон видеосервер своя комната запись допуск камера микрофон галерея спикер участники ссылка',daily:'дэйли стендап standup планёрка конференция телемост dion zoom созвон видеосервер',grooming:'груминг уточнение бэклога refinement конференция телемост созвон видео',poker:'планинг покер planning poker оценка',
+  conferences:'конференции комнаты созвон видеосервер своя комната запись допуск камера микрофон галерея спикер участники ссылка масштаб фон размытие кабинет',daily:'дэйли стендап standup планёрка конференция телемост dion zoom созвон видеосервер',grooming:'груминг уточнение бэклога refinement конференция телемост созвон видео',poker:'планинг покер planning poker оценка',
   demo:'демо обзор спринта sprint review показ конференция телемост запись',retro:'ретроспектива настроение радар улучшения конференция созвон',
   healthcheck:'здоровье команды самочувствие spotify squad health check',impediments:'импедименты препятствия блокеры',
   lessons:'уроки извлечённые выводы',decisions:'журнал решений adr архитектурные',agile:'agile зрелость maturity safe оценка практик',
