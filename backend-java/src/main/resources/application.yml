@@ -10,6 +10,10 @@ spring:
     # Flyway owns the schema (src/main/resources/db/migration). Runs on startup before JPA.
     enabled: true
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 256MB
+      max-request-size: 256MB
   jpa:
     hibernate:
       # Schema is managed by Flyway migrations, not Hibernate.
@@ -62,6 +66,12 @@ app:
   # Allowed Origin patterns for the /ws/board collaboration socket (comma-separated).
   ws:
     allowed-origins: ${APP_WS_ALLOWED_ORIGINS:*}
+  # In-app ritual rooms (LiveKit). Keys must match livekit/livekit.yaml.
+  meetings:
+    api-key: ${LIVEKIT_API_KEY:planirovanie}
+    api-secret: ${LIVEKIT_API_SECRET:planirovanie-livekit-dev-secret-32b}
+    ttl-seconds: ${LIVEKIT_TTL_SECONDS:14400}
+    recordings-dir: ${MEETINGS_RECORDINGS_DIR:data/recordings}
   audit:
     # Event/audit logging into a SEPARATE PostgreSQL database. If that DB is unreachable,
     # logging self-disables and the app keeps running. Create it once: CREATE DATABASE planirovanie_audit;

@@ -229,7 +229,9 @@ def build_runbook():
     para(
         doc,
         "Сервисы docker compose: db (PostgreSQL 16, том pgdata), api (Spring Boot), "
-        "analytics (FastAPI), web (nginx + SPA). Внешняя точка входа — http://localhost:8080.",
+        "analytics (FastAPI), livekit (комнаты ритуалов), web (nginx + SPA). "
+        "Внешняя точка входа — http://localhost:8080. Медиа LiveKit: TCP 7881 и UDP 50000–50100. "
+        "Записи webm — том recordings. Секрет LIVEKIT_API_SECRET совпадает с livekit/livekit.yaml.",
     )
     h(doc, "Обновление версии")
     bullets(
@@ -465,6 +467,16 @@ def build_api():
             ["PUT", "/api/auth/me/password", "Смена пароля"],
             ["GET/POST", "/api/auth/users", "Список / создание (ADMIN)"],
             ["PUT/DELETE", "/api/auth/users/{username}", "Изменение / удаление (ADMIN)"],
+        ],
+    )
+    h(doc, "Комнаты ритуалов")
+    table(
+        doc,
+        ["Метод", "Путь", "Назначение"],
+        [
+            ["GET", "/api/meetings/token?ritual=", "JWT LiveKit: daily|grooming|demo|retro|pi. VIEWER без публикации"],
+            ["POST", "/api/meetings/recordings", "multipart ritual, sprint, file — запись webm (EDITOR)"],
+            ["GET", "/api/meetings/recordings/{name}", "Скачать запись (любой вошедший)"],
         ],
     )
     h(doc, "Задачи (пример ресурсного API)")

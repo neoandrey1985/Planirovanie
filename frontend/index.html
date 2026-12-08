@@ -188,6 +188,16 @@ details.faq-item[open]>summary{border-bottom:1px solid var(--line)}
 .meet-agenda li{margin:2px 0}
 .meet-rec{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .meet-rec input{flex:1;min-width:220px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}
+.ml-box{width:min(1100px,96vw);height:min(760px,92vh);background:var(--panel);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--shadow)}
+.ml-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.ml-head h3{margin:0;font-size:16px}
+.ml-rec{color:var(--crit);font-weight:700}
+.ml-grid{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;padding:10px;background:#0f1419;overflow:auto}
+.ml-tile{position:relative;background:#1c2430;border-radius:10px;min-height:160px;overflow:hidden}
+.ml-tile video{width:100%;height:100%;object-fit:cover;background:#000}
+.ml-name{position:absolute;left:8px;bottom:8px;color:#fff;font-size:12px;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:6px}
+.ml-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.ml-audio{position:absolute;width:0;height:0;overflow:hidden}
 .grm-pick select{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px;flex:1 1 300px;min-width:200px}
 body.ro .grm-pick .btn.primary{display:none}
 .radar-wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:6px}
@@ -815,6 +825,18 @@ body.ro .depc button,body.ro .depm select{display:none}
   <button class="btn primary" id="lg_submit">Войти</button>
  </div>
 </div></div>
+<div class="modal" id="meetlive"><div class="ml-box" role="dialog" aria-modal="true" aria-labelledby="ml_title">
+ <div class="ml-head"><h3 id="ml_title">Комната</h3><span class="ml-rec" id="ml_rec" hidden>Идёт запись</span><span class="mnote" id="ml_status" style="margin:0"></span></div>
+ <div class="ml-grid" id="ml_grid"></div>
+ <div class="ml-audio" id="ml_audio"></div>
+ <div class="ml-bar">
+  <button type="button" class="btn" id="ml_mic">Микрофон</button>
+  <button type="button" class="btn" id="ml_cam">Камера</button>
+  <button type="button" class="btn" id="ml_screen">Экран</button>
+  <button type="button" class="btn" id="ml_record">Запись</button>
+  <button type="button" class="btn" id="ml_leave">Выйти</button>
+ </div>
+</div></div>
 <div class="modal" id="usersmodal"><div class="mbox" style="width:min(640px,94vw)">
  <h3>Пользователи и роли</h3>
  <p class="mnote">Управление учётными записями на сервере (только для администратора).</p>
@@ -853,6 +875,10 @@ body.ro .depc button,body.ro .depm select{display:none}
 <div class="toast" id="toast"></div>
 <input type="file" id="file" accept=".json" style="display:none">
 <input type="file" id="filecsv" accept=".csv,.tsv,text/csv" style="display:none">
+<script type="module">
+import * as LK from '/vendor/livekit-client.esm.js';
+window.LK = LK;
+</script>
 <script>
 const SEED={
  "params": {
@@ -3735,7 +3761,7 @@ function views(){
  // Gantt
  renderGantt(C);
  setView('deps','Зависимости от других стримов','Межстримовые зависимости задач, историй и фич. Маркеры ◆ отражены на диаграмме Ганта.',depsView());
- setView('piboard','Программная доска (PI Planning)','Комната PI: ссылка на конференцию, повестка из целей и заблокированных зависимостей, затем план и факт бизнес-ценности, confidence vote и матрица «стрим × спринт».',piView());
+ setView('piboard','Программная доска (PI Planning)','Комната PI: видео в приложении или ссылка на конференцию, повестка из целей и заблокированных зависимостей, затем план и факт бизнес-ценности, confidence vote и матрица «стрим × спринт».',piView());
  // OKR
  renderOKR(C);
  // Budget
@@ -3759,12 +3785,12 @@ function views(){
     {k:'sprint',label:'Спринт',type:'num'},{k:'sev',label:'Серьёзность',type:'select',opts:['Critical','Major','Minor']},
     {k:'status',label:'Статус',type:'select',opts:['Открыт','Закрыт']},{k:'cause',label:'Причина',type:'select',opts:['Требования','Код','Тестирование','Интеграция','Данные','Инфраструктура']}],{newId:'id',prefix:'B-'}));
  // Retrospectives (Ретроспективы)
- setView('daily','Дэйли (Daily Standup)','Ежедневная синхронизация: ссылка на конференцию, таймер 15 минут, повестка из блокеров и задач спринта, затем записи «вчера / сегодня / блокер».',dailyView());
- setView('grooming','Груминг бэклога','Backlog Refinement: ссылка на конференцию и повестка из элементов, которые ещё не готовы к спринту. Дальше — оценка, декомпозиция и Definition of Ready.',groomingView());
- setView('demo','Демо спринта','Комната спринт-ревью: ссылка на конференцию, повестка из пунктов демо и решения по инкременту, ссылка на запись. Ниже — приёмка задач и обратная связь.',demoView());
+ setView('daily','Дэйли (Daily Standup)','Ежедневная синхронизация: комната в приложении или ссылка на конференцию, таймер 15 минут, повестка из блокеров и задач спринта, затем записи «вчера / сегодня / блокер».',dailyView());
+ setView('grooming','Груминг бэклога','Backlog Refinement: комната в приложении или ссылка на конференцию и повестка из элементов, которые ещё не готовы к спринту. Дальше — оценка, декомпозиция и Definition of Ready.',groomingView());
+ setView('demo','Демо спринта','Комната спринт-ревью: видео в приложении или ссылка на конференцию, повестка из пунктов демо и решения по инкременту, запись спринта. Ниже — приёмка задач и обратная связь.',demoView());
  setView('vacation','График отпусков','Отпуска, больничные, отгулы и командировки команды — для учёта доступности при планировании.',vacationView());
  setView('birthdays','Дни рождения','Дни рождения участников команды и ближайшие даты.',birthdaysView());
- setView('retro','Ретроспективы','Комната ретро: ссылка на конференцию и повестка из открытых action items. Ниже — итоги спринта, настроение и доля закрытых действий.',retroView());
+ setView('retro','Ретроспективы','Комната ретро: видео в приложении или ссылка на конференцию и повестка из открытых action items. Ниже — итоги спринта, настроение и доля закрытых действий.',retroView());
  // Agile maturity (Церемонии) — уровень зрелости по Scrum / Kanban / SAFe
  setView('agile','Уровень Agile-зрелости','Самооценка зрелости процессов по трём фреймворкам — Scrum, Kanban и SAFe. Для каждого: профиль-радар по измерениям, шкала уровней, оценка по критериям и рекомендации к следующему уровню.',agileView());
  // Calendar (Календарь) — праздники/выходные, влияют на рабочие дни спринтов
@@ -6226,7 +6252,9 @@ function sayDo(C){const closed=C.sp.filter(x=>x.status==='Закрыт'&&x.plan>
  const rows=closed.map(x=>({s:x.s,plan:x.plan,done:x.vel,ratio:x.vel/x.plan}));
  const avg=rows.length?rows.reduce((a,r)=>a+r.ratio,0)/rows.length:null;return {rows,avg};}
 const MEET_META={daily:{title:'Дэйли',min:15},grooming:{title:'Груминг',min:60},demo:{title:'Демо',min:60},retro:{title:'Ретро',min:45},pi:{title:'PI Planning',min:90}};
-const MEET_PROV=['Телемост','Dion','Zoom','Своя ссылка'];
+const MEET_PROV=['В приложении','Телемост','Dion','Zoom','Своя ссылка'];
+const MEET_LOCAL='В приложении';
+var LIVE={room:null,rec:null,chunks:[],on:false,raf:0,ritual:'',sprint:1,canPublish:false};
 var MEET_RUN={id:'',left:0,total:0,timer:0};
 function meetSprint(){try{const c=compute();return c&&c.cur?c.cur:1;}catch(e){return 1;}}
 function meetBag(id){if(!ST.meetings||typeof ST.meetings!=='object'||Array.isArray(ST.meetings))ST.meetings={};
@@ -6260,27 +6288,37 @@ function meetingRoom(id){const meta=MEET_META[id]||{title:id,min:30};const m=mee
  const hostOpts=[''].concat(team.indexOf(m.host)<0&&m.host?[m.host]:[]).concat(team);
  const agenda=meetAgenda(id);
  const ro=!PERM.canEdit;
+ const local=m.provider===MEET_LOCAL;
  const root=document.createElement('div');root.className='card meet-room';root.dataset.meet=id;
- const href=meetSafeUrl(m.url);
+ const href=local?'':meetSafeUrl(m.url);
+ const recPath=String(rec.url||'');
  root.innerHTML='<p class="ctitle">Конференция · '+esc(meta.title)+'</p>'
-  +'<p class="mnote" style="margin-top:0">Видео остаётся у провайдера. Здесь постоянная ссылка на ритуал, повестка из данных приложения и ссылка на запись этого спринта.</p>'
+  +'<p class="mnote" style="margin-top:0">'+(local
+    ?'Комната на этом сервере: камера, микрофон и экран. Запись видна всем в комнате и сохраняется у спринта. Наблюдатель подключается без камеры и микрофона.'
+    :'Видео остаётся у провайдера. Здесь постоянная ссылка на ритуал, повестка из данных приложения и ссылка на запись этого спринта.')+'</p>'
   +'<div class="meet-bar"><select data-meet-prov'+(ro?' disabled':'')+'>'+MEET_PROV.map(p=>'<option'+(m.provider===p?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select>'
-  +'<input data-meet-url type="url" placeholder="https://…" value="'+esc(m.url||'')+'"'+(ro?' readonly':'')+'>'
+  +'<input data-meet-url type="url" placeholder="https://…" value="'+esc(m.url||'')+'"'+(ro?' readonly':'')+(local?' style="display:none"':'')+'>'
   +'<select data-meet-host'+(ro?' disabled':'')+'>'+hostOpts.map(n=>'<option value="'+esc(n)+'"'+(m.host===n?' selected':'')+'>'+esc(n||'Ведущий…')+'</option>').join('')+'</select>'
-  +'<a class="btn primary" data-meet-join target="_blank" rel="noopener"'+(href?' href="'+esc(href)+'"':'')+'>Присоединиться</a></div>'
+  +'<a class="btn primary" data-meet-join'+(local?' data-meet-local="1"':' target="_blank" rel="noopener"')+(href?' href="'+esc(href)+'"':'')+'>Присоединиться</a></div>'
   +'<div class="meet-bar" style="margin-top:10px"><span class="meet-clock" data-meet-clock>'+meetFmt(MEET_RUN.id===id?MEET_RUN.left:meta.min*60)+'</span>'
   +'<button type="button" class="btn" data-meet-act="start">Старт</button><button type="button" class="btn" data-meet-act="pause">Пауза</button><button type="button" class="btn" data-meet-act="reset">Сброс</button>'
   +'<span class="mnote">'+meta.min+' мин</span></div>'
   +'<p class="ctitle" style="margin-top:12px">Повестка</p>'
   +(agenda.length?'<ul class="meet-agenda">'+agenda.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'<p class="mnote">Пока не из чего собрать повестку — она появится из записей этого раздела.</p>')
-  +'<div class="meet-rec"><span>Запись спринта #'+sp+'</span><input data-meet-rec type="url" placeholder="https://… запись" value="'+esc(rec.url||'')+'"'+(ro?' readonly':'')+'></div>';
+  +'<div class="meet-rec"><span>Запись спринта #'+sp+'</span><input data-meet-rec type="url" placeholder="https://… запись" value="'+esc(recPath)+'"'+(ro?' readonly':'')+'>'
+  +(recPath?'<button type="button" class="btn" data-meet-dl>Скачать</button>':'')+'</div>';
  if(!ro){
-  root.querySelector('[data-meet-prov]').onchange=e=>{m.provider=e.target.value;save();};
-  root.querySelector('[data-meet-url]').onchange=e=>{m.url=String(e.target.value||'').trim();save();const a=root.querySelector('[data-meet-join]'),u=meetSafeUrl(m.url);if(u)a.setAttribute('href',u);else a.removeAttribute('href');};
+  root.querySelector('[data-meet-prov]').onchange=e=>{m.provider=e.target.value;save();views();activate(id==='pi'?'piboard':id);};
+  const urlEl=root.querySelector('[data-meet-url]');
+  if(urlEl)urlEl.onchange=e=>{m.url=String(e.target.value||'').trim();save();const a=root.querySelector('[data-meet-join]'),u=meetSafeUrl(m.url);if(u)a.setAttribute('href',u);else a.removeAttribute('href');};
   root.querySelector('[data-meet-host]').onchange=e=>{m.host=e.target.value;save();};
   root.querySelector('[data-meet-rec]').onchange=e=>{let r=m.rec.find(x=>+x.sprint===sp);if(!r){r={sprint:sp,url:''};m.rec.push(r);}r.url=String(e.target.value||'').trim();save();};
  }
- root.querySelector('[data-meet-join]').addEventListener('click',e=>{if(!meetSafeUrl(m.url)){e.preventDefault();toast('Укажите ссылку на конференцию (https://…)');}});
+ const dl=root.querySelector('[data-meet-dl]');
+ if(dl)dl.onclick=()=>meetDownload(recPath);
+ root.querySelector('[data-meet-join]').addEventListener('click',e=>{
+  if(m.provider===MEET_LOCAL){e.preventDefault();openLiveMeet(id);return;}
+  if(!meetSafeUrl(m.url)){e.preventDefault();toast('Укажите ссылку на конференцию (https://…)');}});
  root.querySelectorAll('[data-meet-act]').forEach(b=>b.onclick=()=>{
   const act=b.dataset.meetAct,total=meta.min*60;
   if(act==='reset'){meetStop();MEET_RUN={id:id,left:total,total:total,timer:0};meetPaint(id);return;}
@@ -6291,6 +6329,110 @@ function meetingRoom(id){const meta=MEET_META[id]||{title:id,min:30};const m=mee
   MEET_RUN.timer=setInterval(()=>{MEET_RUN.left--;meetPaint(id);if(MEET_RUN.left<=0){meetStop();toast(meta.title+': время ритуала вышло');}},1000);
  });
  return root;}
+function meetDownload(path){if(!path)return;
+ if(!String(path).startsWith('api/meetings/recordings/')){window.open(path,'_blank','noopener');return;}
+ if(!(AUTH.mode==='server'&&AUTH.token)){toast('Скачивание записи — после входа на сервер');return;}
+ fetch(path,{headers:hdrs(false)}).then(r=>{if(!r.ok)throw new Error(String(r.status));return r.blob();}).then(b=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=path.split('/').pop();a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ }).catch(()=>toast('Не удалось скачать запись'));}
+function mlStatus(t){const e=document.getElementById('ml_status');if(e)e.textContent=t||'';}
+function mlTile(identity,name){const grid=document.getElementById('ml_grid');
+ let el=[...grid.children].find(x=>x.dataset.id===identity);
+ if(!el){el=document.createElement('div');el.className='ml-tile';el.dataset.id=identity;el.innerHTML='<div class="ml-videos"></div><div class="ml-name"></div>';grid.appendChild(el);}
+ el.querySelector('.ml-name').textContent=name||identity;return el.querySelector('.ml-videos');}
+function mlAttach(track,participant,local){if(!track)return;
+ const kind=track.kind;
+ if(kind==='audio'){if(local)return;const a=track.attach();a.autoplay=true;a.dataset.sid=track.sid||'';document.getElementById('ml_audio').appendChild(a);return;}
+ if(kind==='video'){const box=mlTile(participant.identity,participant.name||participant.identity);const v=track.attach();
+  v.playsInline=true;v.autoplay=true;if(local)v.muted=true;v.dataset.sid=track.sid||'';box.appendChild(v);}}
+function mlDetach(track){if(track&&track.detach)track.detach().forEach(el=>el.remove());
+ document.querySelectorAll('#ml_grid .ml-tile').forEach(t=>{if(!t.querySelector('video'))t.remove();});}
+function mlPublishFlag(on){const room=LIVE.room;if(!room)return;
+ const bytes=new TextEncoder().encode(JSON.stringify({t:'rec',on:!!on}));
+ try{room.localParticipant.publishData(bytes,{reliable:true});}catch(e){}}
+function mlRecBanner(on){const e=document.getElementById('ml_rec');if(e)e.hidden=!on;const b=document.getElementById('ml_record');if(b)b.textContent=on?'Остановить запись':'Запись';}
+async function mlStopRec(upload){const rec=LIVE.rec;LIVE.on=false;if(LIVE.raf){cancelAnimationFrame(LIVE.raf);LIVE.raf=0;}
+ mlRecBanner(false);mlPublishFlag(false);
+ if(!rec){LIVE.chunks=[];return;}
+ await new Promise(res=>{rec.onstop=res;try{rec.stop();}catch(e){res();}});
+ const blob=new Blob(LIVE.chunks,{type:rec.mimeType||'video/webm'});
+ LIVE.rec=null;LIVE.chunks=[];
+ if(!upload||!blob.size)return;
+ const fd=new FormData();fd.append('file',blob,'meeting.webm');fd.append('ritual',LIVE.ritual);fd.append('sprint',String(LIVE.sprint));
+ const r=await fetch('api/meetings/recordings',{method:'POST',headers:hdrs(false),body:fd});
+ if(!r.ok){toast('Запись не сохранилась ('+r.status+')');return;}
+ const data=await r.json();
+ const bag=meetBag(LIVE.ritual);let row=bag.rec.find(x=>+x.sprint===LIVE.sprint);if(!row){row={sprint:LIVE.sprint,url:''};bag.rec.push(row);}
+ row.url=data.path||'';save();
+ const input=document.querySelector('.meet-room[data-meet="'+LIVE.ritual+'"] [data-meet-rec]');if(input)input.value=row.url;
+ toast('Запись сохранена у спринта #'+LIVE.sprint);}
+function mlMix(room){const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;const ctx=canvas.getContext('2d');
+ const draw=()=>{if(!LIVE.on)return;ctx.fillStyle='#111';ctx.fillRect(0,0,1280,720);
+  const videos=[...document.querySelectorAll('#ml_grid video')];const n=Math.max(1,videos.length);const cols=Math.ceil(Math.sqrt(n));const rows=Math.ceil(n/cols);
+  const w=1280/cols,h=720/rows;videos.forEach((v,i)=>{try{ctx.drawImage(v,(i%cols)*w,Math.floor(i/cols)*h,w,h);}catch(e){}});
+  LIVE.raf=requestAnimationFrame(draw);};
+ draw();
+ const stream=canvas.captureStream(15);
+ const add=t=>{if(t&&stream.getAudioTracks().indexOf(t)<0)stream.addTrack(t);};
+ room.localParticipant.audioTrackPublications.forEach(pub=>{if(pub.track&&pub.track.mediaStreamTrack)add(pub.track.mediaStreamTrack);});
+ room.remoteParticipants.forEach(p=>p.audioTrackPublications.forEach(pub=>{if(pub.track&&pub.track.mediaStreamTrack)add(pub.track.mediaStreamTrack);}));
+ return stream;}
+async function mlToggleRec(){if(!LIVE.canPublish){toast('Запись доступна редактору');return;}
+ if(LIVE.on){await mlStopRec(true);return;}
+ if(!LIVE.room||typeof MediaRecorder==='undefined'){toast('Запись в этом браузере недоступна');return;}
+ const stream=mlMix(LIVE.room);
+ let mime='video/webm;codecs=vp8,opus';
+ if(MediaRecorder.isTypeSupported&&!MediaRecorder.isTypeSupported(mime))mime='video/webm';
+ LIVE.chunks=[];LIVE.on=true;
+ try{LIVE.rec=new MediaRecorder(stream,{mimeType:mime});}catch(e){LIVE.on=false;toast('Не удалось начать запись');return;}
+ LIVE.rec.ondataavailable=ev=>{if(ev.data&&ev.data.size)LIVE.chunks.push(ev.data);};
+ LIVE.rec.start(1000);mlRecBanner(true);mlPublishFlag(true);}
+async function liveLeave(){try{if(LIVE.on)await mlStopRec(true);}catch(e){}
+ const room=LIVE.room;LIVE.room=null;
+ if(room){try{room.disconnect();}catch(e){}}
+ document.getElementById('ml_grid').innerHTML='';
+ document.getElementById('ml_audio').innerHTML='';
+ document.getElementById('meetlive').classList.remove('open');}
+async function openLiveMeet(id){
+ if(!(AUTH.mode==='server'&&AUTH.token)){toast('Встроенная комната доступна после входа на сервер');if(typeof openLogin==='function')openLogin();return;}
+ if(!window.LK||!window.LK.Room){toast('Клиент видео ещё не загрузился');return;}
+ const meta=MEET_META[id]||{title:id};
+ const modal=document.getElementById('meetlive');
+ document.getElementById('ml_title').textContent=meta.title;
+ mlStatus('Подключение…');mlRecBanner(false);
+ document.getElementById('ml_grid').innerHTML='';
+ document.getElementById('ml_audio').innerHTML='';
+ modal.classList.add('open');
+ let data;
+ try{const r=await fetch('api/meetings/token?ritual='+encodeURIComponent(id),{headers:hdrs(false)});
+  if(!r.ok)throw new Error(String(r.status));data=await r.json();}
+ catch(e){mlStatus('');modal.classList.remove('open');toast('Не удалось получить доступ в комнату');return;}
+ if(LIVE.room){try{LIVE.room.disconnect();}catch(err){}}
+ LIVE.ritual=id;LIVE.sprint=meetSprint();LIVE.canPublish=!!data.canPublish;LIVE.on=false;LIVE.rec=null;
+ const pub=!!data.canPublish;
+ ['ml_mic','ml_cam','ml_screen','ml_record'].forEach(bid=>{const b=document.getElementById(bid);if(b)b.style.display=pub?'':'none';});
+ const Room=window.LK.Room,Ev=window.LK.RoomEvent;
+ const room=new Room({adaptiveStream:true,dynacast:true});
+ LIVE.room=room;
+ room.on(Ev.TrackSubscribed,(track,pub,participant)=>mlAttach(track,participant,false));
+ room.on(Ev.TrackUnsubscribed,track=>mlDetach(track));
+ room.on(Ev.LocalTrackPublished,publication=>{if(publication.track)mlAttach(publication.track,room.localParticipant,true);});
+ room.on(Ev.LocalTrackUnpublished,publication=>{if(publication.track)mlDetach(publication.track);});
+ room.on(Ev.DataReceived,payload=>{try{const msg=JSON.parse(new TextDecoder().decode(payload));if(msg&&msg.t==='rec')mlRecBanner(!!msg.on);}catch(e){}});
+ room.on(Ev.Disconnected,()=>{if(LIVE.room===room){LIVE.room=null;mlStatus('Отключено');}});
+ try{
+  await room.connect(data.url,data.token);
+  mlStatus(data.room||'');
+  if(pub){await room.localParticipant.setMicrophoneEnabled(true);await room.localParticipant.setCameraEnabled(true);}
+ }catch(e){mlStatus('');toast('Не удалось подключиться к видеосерверу');await liveLeave();}
+}
+document.getElementById('ml_leave').onclick=()=>{liveLeave();};
+document.getElementById('ml_mic').onclick=async()=>{const p=LIVE.room&&LIVE.room.localParticipant;if(!p)return;const on=[...p.audioTrackPublications.values()].some(x=>x.track&&!x.isMuted);try{await p.setMicrophoneEnabled(!on);}catch(e){toast('Нет доступа к микрофону');}};
+document.getElementById('ml_cam').onclick=async()=>{const p=LIVE.room&&LIVE.room.localParticipant;if(!p)return;const on=[...p.videoTrackPublications.values()].some(x=>x.source!=='screen_share'&&x.track&&!x.isMuted);try{await p.setCameraEnabled(!on);}catch(e){toast('Нет доступа к камере');}};
+document.getElementById('ml_screen').onclick=async()=>{const p=LIVE.room&&LIVE.room.localParticipant;if(!p)return;const on=[...p.videoTrackPublications.values()].some(x=>x.source==='screen_share');try{await p.setScreenShareEnabled(!on);}catch(e){toast('Демонстрация экрана отменена');}};
+document.getElementById('ml_record').onclick=()=>{mlToggleRec();};
+document.getElementById('meetlive').addEventListener('click',e=>{if(e.target.id==='meetlive')liveLeave();});
 function dailyView(){const w=document.createElement('div');
  w.appendChild(meetingRoom('daily'));
  (function(){const bar=document.createElement('div');bar.className='grm-pick';
@@ -7110,9 +7252,12 @@ const NAV=[
  {g:'Система',items:[['params','Параметры','⚙️'],['integrations','Интеграции','🔌'],['calendar','Календарь','📅'],['budget','Бюджет','💰'],['checks','Проверки данных','🧪'],['eda','EDA отчёт','🔬'],['audit','Журнал событий','🧾']]},
  {g:'Справка',items:[['faq','FAQ','❓'],['support','Support','🛟']]},
 ];
-const APP_VERSION='1.65.0';const APP_DATE='2026-12-08';
+const APP_VERSION='1.66.0';const APP_DATE='2026-12-08';
 const APP_ABOUT='Кросс-функциональная команда — это группа специалистов из разных областей (разработчиков, дизайнеров, маркетологов, аналитиков, менеджеров и других), которые объединяются для работы над одним конкретным проектом или задачей. Ключевая идея в том, чтобы собрать внутри команды всех необходимых экспертов, чтобы она могла самостоятельно пройти путь от идеи до результата, не передавая задачу последовательно из одного отдела в другой.';
 const CHANGELOG=[
+{v:'1.66.0',date:'2026-12-08',items:[
+ 'Свой видеосервер ритуалов: провайдер «В приложении» открывает комнату на этом сервере — камера, микрофон, экран. Наблюдатель только смотрит и слушает.',
+ 'Запись комнаты видна всем участникам и сохраняется у текущего спринта. Файл лежит на сервере, скачивается после входа.']},
 {v:'1.65.0',date:'2026-12-08',items:[
  'Конференция ритуала на дэйли, груминге, демо, ретро и PI: постоянная ссылка (Телемост, Dion, Zoom или своя), ведущий и кнопка «Присоединиться». Видео остаётся у провайдера.',
  'Комната ритуала: таймер (дэйли — 15 минут), повестка из данных раздела и ссылка на запись текущего спринта.']},
@@ -8018,7 +8163,7 @@ startAnalytics();setInterval(startAnalytics,30000);
   analytics:'аналитика графики velocity сгорание burndown cfd cycle time прогноз распределение',evm:'освоенный объём earned value cpi spi eac etc',
   dora:'частота деплоев deployment frequency lead time change failure rate mttr',risks:'риски реестр вероятность влияние исикава',
   issues:'журнал проблем issue log реестр',incidents:'инциденты постмортем простои',bugs:'баги дефекты качество dre',
-  daily:'дэйли стендап standup планёрка конференция телемост dion zoom созвон',grooming:'груминг уточнение бэклога refinement конференция телемост созвон',poker:'планинг покер planning poker оценка',
+  daily:'дэйли стендап standup планёрка конференция телемост dion zoom созвон видеосервер',grooming:'груминг уточнение бэклога refinement конференция телемост созвон видео',poker:'планинг покер planning poker оценка',
   demo:'демо обзор спринта sprint review показ конференция телемост запись',retro:'ретроспектива настроение радар улучшения конференция созвон',
   healthcheck:'здоровье команды самочувствие spotify squad health check',impediments:'импедименты препятствия блокеры',
   lessons:'уроки извлечённые выводы',decisions:'журнал решений adr архитектурные',agile:'agile зрелость maturity safe оценка практик',
@@ -8258,7 +8403,7 @@ const TOUR=[
  {v:'trace',h:'Матрица прослеживаемости',p:'Только чтение: эпик, работа, релиз, дефект и решение собираются из уже существующих связей. Отдельный реестр не ведётся.',d:7000},
  {v:'risks',h:'Риски',p:'Балл = Вероятность × Влияние, матрица рисков, диаграмма Исикавы и метка ROAM для рисков программного инкремента.',d:9000},
  {v:'bugs',h:'Баги',p:'Дефекты с серьёзностью, статусом и причиной; питают метрики DRE и качества.',d:7000},
- {v:'daily',h:'Дэйли',p:'Комната стендапа: постоянная ссылка на конференцию, таймер на 15 минут и повестка из блокеров и задач спринта. Ниже команда фиксирует, что сделано вчера, план на сегодня и что мешает.',d:8000},
+ {v:'daily',h:'Дэйли',p:'Комната стендапа: видео прямо в приложении или постоянная ссылка на Телемост, Dion или Zoom, таймер на 15 минут и повестка из блокеров и задач спринта. Ниже команда фиксирует, что сделано вчера, план на сегодня и что мешает.',d:8000},
  {v:'demo',h:'Демо спринта',p:'Комната спринт-ревью: ссылка на конференцию, повестка из пунктов демо и решение по инкременту. «Готово» в бэклоге само по себе приёмку не означает. Ссылка на запись хранится у спринта.',d:9000},
  {v:'retro',h:'Ретроспективы',p:'Комната ретро: ссылка на конференцию и повестка из открытых action items. Ниже — итоги спринта и процент закрытия.',d:7000},
  {v:'okr',h:'OKR',p:'Цели квартала и прогресс Key Results.',d:6000},
