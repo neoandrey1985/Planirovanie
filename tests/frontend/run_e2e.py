@@ -411,9 +411,16 @@ def main():
             page.evaluate("()=>activate('support')"); page.wait_for_timeout(150)
             r = page.evaluate("""()=>{const c=[...document.querySelectorAll('#v_support .sup-card')];
               return {titles:c.map(x=>x.querySelector('.sup-t').textContent),
+                      files:(window.SUPPORT_DOCS||[]).map(x=>x.f),
                       hasAdmin:c.some(x=>/администратор/i.test(x.querySelector('.sup-t').textContent))};}""")
-            assert len(r['titles']) >= 4, 'Support cards missing'
+            need = ['Быстрый старт', 'Runbook эксплуатации', 'Матрица ролей и прав',
+                    'Импорт и экспорт данных', 'API-справочник', 'Сценарий обучения',
+                    'Release Notes', 'Образец Excel', 'Инструкция по развёртыванию']
+            for t in need:
+                assert any(t in x for x in r['titles']), 'Support missing card: ' + t
+            assert len(r['titles']) >= 14, 'Support cards missing: ' + str(r['titles'])
             assert not r['hasAdmin'], 'Admin guide must NOT be in Support'
+            assert 'Руководство_администратора_Планирование_спринта_PRO.docx' not in r['files']
         case('support: documents listed, admin guide excluded', t_support)
 
         # ---- 11. Excel export produces a valid workbook ----
