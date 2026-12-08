@@ -23,7 +23,7 @@ MIGR_DIR = ROOT / "backend-java" / "src" / "main" / "resources" / "db" / "migrat
 BUILD = ROOT / "build" / "arch"
 BUILD.mkdir(parents=True, exist_ok=True)
 OUT = ROOT / "Архитектура_приложения.docx"
-VER = "1.66.1"
+VER = "1.66.2"
 
 # domain + purpose per table (tables not listed fall back to «—»)
 PURPOSE = {
@@ -252,7 +252,7 @@ def main():
     )
     doc.add_paragraph(
         "С v1.66 провайдер «В приложении» открывает комнату на LiveKit. "
-        "Сигналинг идёт через nginx по пути /rtc, медиа — по TCP 7881 и UDP 50000–50100. "
+        "Сигналинг идёт через nginx по пути /rtc, медиа — по TCP 7881 и UDP 7882. "
         "Приложение только выпускает JWT (GET /api/meetings/token) и хранит запись webm "
         "(POST/GET /api/meetings/recordings). Редактор публикует камеру, микрофон и экран; "
         "наблюдатель только смотрит и слушает. Запись собирает браузер ведущего и показывает баннер «Идёт запись». "
@@ -263,7 +263,7 @@ def main():
     for line in ["Браузер → nginx (:8080) → SPA и проксирование API/Analytics.",
                  "SPA ↔ API: GET/PUT /api/state (полный снимок, блокировка версии).",
                  "SPA ↔ API: WebSocket /ws/board — доска в реальном времени.",
-                 "SPA ↔ LiveKit: /rtc (сигналинг) и UDP 50000–50100 (медиа комнат ритуалов).",
+                 "SPA ↔ LiveKit: /rtc (сигналинг), TCP 7881 и UDP 7882 (медиа комнат ритуалов).",
                  "SPA → Analytics: /analytics — метрики (тот же токен).",
                  "API → PostgreSQL (CRUD + Flyway); Analytics → PostgreSQL (чтение).",
                  "API → внешние (исходящие): Atlassian (Jira, Confluence, Opsgenie, Bitbucket, Trello, JSM, Bamboo, Statuspage), Slack."]:
