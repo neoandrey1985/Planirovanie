@@ -22,6 +22,7 @@ python -m playwright install chromium
 | `build_architecture_doc.py` | `Архитектура_приложения.docx`: общая архитектура, микросервисы и БД. Каталог таблиц и диаграмма БД строятся парсингом миграций `V*.sql` (новые таблицы подхватываются сами). Рисунки — `arch_assets/*.svg`. | `python scripts/deliverables/build_architecture_doc.py` |
 | `build_test_docs.py` | `Тестовая документация/Тестовая_документация_..._PRO.docx`: тест-план, тестовые сценарии и тест-кейсы. Кейсы парсятся из реальных тестов — `run_e2e.py` (`case('…')` + разделы `NAV`), backend `@Test`, `analytics-python/tests/*` — поэтому не устаревают. | `python scripts/deliverables/build_test_docs.py` |
 | `build_full_kit_docs.py` | Доп. комплект: быстрый старт, runbook, матрица ролей, импорт/экспорт, API-справочник, сценарий обучения (таймкоды TOUR), Release Notes из CHANGELOG, markdown-шпаргалка `docs/Шпаргалка_клавиш_и_разделов.md`. | `python scripts/deliverables/build_full_kit_docs.py` |
+| `release_v163_domain_auth.py` | Штамп v1.63.0 (LDAP/Kerberos/гибрид) в UG, описаниях, развёртывании и руководстве администратора. | `python scripts/deliverables/release_v163_domain_auth.py` |
 
 `capture_shots.py` поддерживает `--only id1,id2`, чтобы переснять только новые разделы.
 

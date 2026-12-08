@@ -4,7 +4,9 @@ import com.planirovanie.entity.AppUser;
 import com.planirovanie.entity.UserSession;
 import com.planirovanie.service.AuditService;
 import com.planirovanie.service.AuthService;
+import com.planirovanie.service.DirectoryIdentity;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,14 +33,25 @@ public class AuthController {
                 req.getRemoteAddr(), req.getHeader("User-Agent"), detail);
     }
 
-    public record LoginReq(String username, String password) {}
+    public record LoginReq(String username, String password, String provider) {}
     public record UserReq(String username, String password, String role, String displayName, Boolean active) {}
     public record MeReq(String member) {}
     public record PasswordReq(String oldPassword, String newPassword) {}
 
     private Map<String, Object> userView(AppUser u) {
-        return Map.of("username", u.username, "role", u.role,
-                "name", u.displayName == null ? u.username : u.displayName, "active", u.active);
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("username", u.username);
+        m.put("role", u.role);
+        m.put("name", u.displayName == null ? u.username : u.displayName);
+        m.put("active", u.active);
+        m.put("provider", u.authProvider == null ? "LOCAL" : u.authProvider);
+        return m;
+    }
+
+    /** Public: which auth backends are configured (local / LDAP / Kerberos). */
+    @GetMapping("/providers")
+    public Map<String, Object> providers() {
+        return auth.providers();
     }
 
     @PostMapping("/login")
@@ -52,19 +65,52 @@ public class AuthController {
                     .header("Retry-After", String.valueOf(auth.lockoutSeconds()))
                     .body(Map.of("error", "too_many_attempts"));
         }
-        Optional<UserSession> s = auth.login(attempted, req == null ? null : req.password());
+        Optional<UserSession> s = auth.login(attempted, req == null ? null : req.password(),
+                req == null ? "auto" : req.provider());
         auth.noteLogin(key, s.isPresent());
         if (s.isEmpty()) {
             audit("login_failed", attempted, null, http, "Неудачная попытка входа");
             return ResponseEntity.status(401).body(Map.of("error", "invalid_credentials"));
         }
-        UserSession sess = s.get();
-        String name = auth.findUser(sess.username).map(u -> u.displayName == null ? u.username : u.displayName)
-                .orElse(sess.username);
-        audit("login", sess.username, sess.role, http, "Вход выполнен");
-        Map<String, Object> body = new LinkedHashMap<>(Map.of("token", sess.token, "username", sess.username, "role", sess.role, "name", name));
-        body.put("member", auth.findUser(sess.username).map(u -> u.memberName).orElse(null));
-        return ResponseEntity.ok(body);
+        return ResponseEntity.ok(sessionBody(s.get(), "login", http));
+    }
+
+    /**
+     * Kerberos / SPNEGO (Integrated Windows Auth). Browser sends {@code Authorization: Negotiate …}.
+     * Without a token the server answers 401 + {@code WWW-Authenticate: Negotiate}.
+     */
+    @RequestMapping(value = "/negotiate", method = {RequestMethod.GET, RequestMethod.POST})
+    public ResponseEntity<?> negotiate(HttpServletRequest http) {
+        Map<String, Object> prov = auth.providers();
+        if (!Boolean.TRUE.equals(prov.get("kerberos"))) {
+            return ResponseEntity.status(501).body(Map.of("error", "kerberos_not_configured"));
+        }
+        String hdr = http.getHeader(HttpHeaders.AUTHORIZATION);
+        Optional<DirectoryIdentity> id = auth.acceptNegotiate(hdr);
+        if (id.isEmpty()) {
+            return ResponseEntity.status(401)
+                    .header(HttpHeaders.WWW_AUTHENTICATE, "Negotiate")
+                    .body(Map.of("error", "negotiate_required"));
+        }
+        Optional<UserSession> s = auth.loginKerberos(id.get());
+        if (s.isEmpty()) return ResponseEntity.status(401).body(Map.of("error", "invalid_credentials"));
+        String key = id.get().username() + "|" + http.getRemoteAddr();
+        auth.noteLogin(key, true);
+        return ResponseEntity.ok(sessionBody(s.get(), "login_kerberos", http));
+    }
+
+    private Map<String, Object> sessionBody(UserSession sess, String auditAction, HttpServletRequest http) {
+        Optional<AppUser> u = auth.findUser(sess.username);
+        String name = u.map(x -> x.displayName == null ? x.username : x.displayName).orElse(sess.username);
+        audit(auditAction, sess.username, sess.role, http, "Вход выполнен");
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("token", sess.token);
+        body.put("username", sess.username);
+        body.put("role", sess.role);
+        body.put("name", name);
+        body.put("member", u.map(x -> x.memberName).orElse(null));
+        body.put("provider", u.map(x -> x.authProvider == null ? "LOCAL" : x.authProvider).orElse("LOCAL"));
+        return body;
     }
 
     @PostMapping("/logout")
@@ -88,6 +134,7 @@ public class AuthController {
         m.put("role", us.role);
         m.put("name", u.map(x -> x.displayName == null ? x.username : x.displayName).orElse(us.username));
         m.put("member", u.map(x -> x.memberName).orElse(null));
+        m.put("provider", u.map(x -> x.authProvider == null ? "LOCAL" : x.authProvider).orElse("LOCAL"));
         return m;
     }
 

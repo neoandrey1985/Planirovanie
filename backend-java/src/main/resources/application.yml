@@ -33,6 +33,29 @@ app:
     # Login brute-force lockout: after N failures per (user|ip), block for M seconds.
     max-attempts: ${AUTH_MAX_ATTEMPTS:8}
     lockout-seconds: ${AUTH_LOCKOUT_SECONDS:300}
+    # Hybrid (option 6): when LDAP/Kerberos is on, who may still use a local password.
+    # all = any LOCAL user; admin-only = only LOCAL ADMIN (emergency bootstrap).
+    local-users: ${AUTH_LOCAL_USERS:all}
+    # ---- LDAP / Active Directory bind (option 3). Off until url is set. ----
+    ldap:
+      url: ${LDAP_URL:}                              # ldaps://dc.corp.local:636
+      base-dn: ${LDAP_BASE_DN:}                      # DC=corp,DC=local
+      user-dn-pattern: ${LDAP_USER_DN_PATTERN:}      # optional: {0}@corp.local or CN={0},OU=Users,...
+      user-search-filter: ${LDAP_USER_SEARCH_FILTER:(&(objectClass=user)(sAMAccountName={0}))}
+      bind-dn: ${LDAP_BIND_DN:}                      # optional service account for searches
+      bind-password: ${LDAP_BIND_PASSWORD:}
+      domain: ${LDAP_DOMAIN:}                        # if set, try user@domain when no @ in login
+      group-admin: ${LDAP_GROUP_ADMIN:}              # substring / CN matched in memberOf
+      group-editor: ${LDAP_GROUP_EDITOR:}
+      group-viewer: ${LDAP_GROUP_VIEWER:}
+      default-role: ${LDAP_DEFAULT_ROLE:VIEWER}
+      connect-timeout-ms: ${LDAP_CONNECT_TIMEOUT_MS:5000}
+    # ---- Kerberos / SPNEGO Integrated Windows Auth (option 4). Off until keytab exists. ----
+    kerberos:
+      service-principal: ${KERBEROS_SPN:}            # HTTP/app.corp.local@CORP.LOCAL
+      keytab: ${KERBEROS_KEYTAB:}                    # /run/secrets/app.keytab
+      krb5-conf: ${KERBEROS_KRB5_CONF:}              # optional path to krb5.conf
+      debug: ${KERBEROS_DEBUG:false}
   # CORS allow-list for /api/** (comma-separated). Restrict to your web origin(s) in production.
   cors:
     allowed-origins: ${APP_ALLOWED_ORIGINS:*}

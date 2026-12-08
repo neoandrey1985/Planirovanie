@@ -27,6 +27,22 @@ services:
       # Set AUTH_SEED_DEFAULTS=true ONLY for a throwaway local demo.
       AUTH_SEED_DEFAULTS: ${AUTH_SEED_DEFAULTS:-false}
       APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-}
+      # Domain auth (optional): LDAP bind + Kerberos/SPNEGO; hybrid keeps local admin.
+      AUTH_LOCAL_USERS: ${AUTH_LOCAL_USERS:-all}
+      LDAP_URL: ${LDAP_URL:-}
+      LDAP_BASE_DN: ${LDAP_BASE_DN:-}
+      LDAP_USER_DN_PATTERN: ${LDAP_USER_DN_PATTERN:-}
+      LDAP_USER_SEARCH_FILTER: ${LDAP_USER_SEARCH_FILTER:-}
+      LDAP_BIND_DN: ${LDAP_BIND_DN:-}
+      LDAP_BIND_PASSWORD: ${LDAP_BIND_PASSWORD:-}
+      LDAP_DOMAIN: ${LDAP_DOMAIN:-}
+      LDAP_GROUP_ADMIN: ${LDAP_GROUP_ADMIN:-}
+      LDAP_GROUP_EDITOR: ${LDAP_GROUP_EDITOR:-}
+      LDAP_GROUP_VIEWER: ${LDAP_GROUP_VIEWER:-}
+      LDAP_DEFAULT_ROLE: ${LDAP_DEFAULT_ROLE:-VIEWER}
+      KERBEROS_SPN: ${KERBEROS_SPN:-}
+      KERBEROS_KEYTAB: ${KERBEROS_KEYTAB:-}
+      KERBEROS_KRB5_CONF: ${KERBEROS_KRB5_CONF:-}
       APP_ALLOWED_ORIGINS: ${APP_ALLOWED_ORIGINS:-*}
       APP_WS_ALLOWED_ORIGINS: ${APP_WS_ALLOWED_ORIGINS:-*}
       # Integrations (all optional; off until set). Slack + full Atlassian product suite.

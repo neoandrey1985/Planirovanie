@@ -274,6 +274,17 @@ def build_runbook():
             "Аналитика: ANALYTICS_AUTH_ENABLED=true — те же Bearer-токены, что у Java API.",
         ],
     )
+    h(doc, "Доменный вход (LDAP / Kerberos)")
+    bullets(
+        doc,
+        [
+            "LDAP: задать LDAP_URL, LDAP_BASE_DN, при необходимости LDAP_DOMAIN / LDAP_USER_DN_PATTERN, "
+            "группы LDAP_GROUP_ADMIN|EDITOR|VIEWER, AUTH_LOCAL_USERS=admin-only для жёсткого гибрида.",
+            "Kerberos: KERBEROS_SPN + файл KERBEROS_KEYTAB на api-контейнере; опционально KERBEROS_KRB5_CONF.",
+            "Проверка: GET /api/auth/providers → ldap/kerberos true; кнопка «Войти через Windows» в UI.",
+            "SPNEGO требует доменный ПК / зону intranet и корректный SPN HTTP/hostname.",
+        ],
+    )
     h(doc, "Типовые поломки")
     table(
         doc,
@@ -282,8 +293,11 @@ def build_runbook():
             ["Белый экран / старая версия UI", "Пересборка web, жёсткое обновление браузера, APP_VERSION"],
             ["401 на /api/state", "Войти заново; не протух ли токен"],
             ["403 на запись", "Роль VIEWER — нужны EDITOR/ADMIN"],
+            ["LDAP login 401", "LDAP_URL/BASE_DN, UPN/domain, сетевой доступ api→DC, группы"],
+            ["SPNEGO 501", "Нет keytab/SPN — kerberos_not_configured"],
+            ["SPNEGO 401 negotiate_required", "Браузер не прислал билет; intranet zone / kinit"],
             ["Jira/Slack «не настроена»", "Переменные JIRA_* / SLACK_* в api"],
-            ["git pull overwritten", "Сбросить локальные правки MCP/ручные: git reset --hard origin/main"],
+            ["git pull overwritten", "Сбросить локальные правки: git reset --hard origin/main"],
             ["db unhealthy", "docker compose ps; том; пароль DB_PASSWORD согласован у api/analytics"],
         ],
     )
@@ -328,8 +342,11 @@ def build_roles():
     bullets(
         doc,
         [
-            "Локальный: роль переключается в меню пользователя (коды admin/editor настраиваются в параметрах доступа).",
-            "Серверный: логин/пароль → JWT; роль приходит с сервера, UI следует ей.",
+            "Локальный (без API): роль переключается в меню пользователя (коды admin/editor в параметрах доступа).",
+            "Серверный локальный: логин/пароль → opaque Bearer; роль из app_users.",
+            "LDAP/AD: тот же логин/пароль, bind к каталогу; JIT-пользователь с auth_provider=LDAP; группы → роль.",
+            "Kerberos/SPNEGO: кнопка «Войти через Windows» → /api/auth/negotiate; auth_provider=KERBEROS.",
+            "Гибрид: домен для сотрудников + локальный ADMIN (AUTH_LOCAL_USERS=all|admin-only).",
             "Личные настройки (тема, плотность, стартовая страница) остаются доступны viewer.",
         ],
     )
@@ -412,13 +429,16 @@ def build_api():
     bullets(
         doc,
         [
-            "POST /api/auth/login {username,password} → token.",
+            "POST /api/auth/login {username,password,provider?} → token. provider: auto|local|ldap.",
+            "GET /api/auth/providers → {local,ldap,kerberos,hybrid,localUsers,negotiatePath}.",
+            "GET|POST /api/auth/negotiate — SPNEGO (WWW-Authenticate: Negotiate); успех → тот же session JSON.",
             "Заголовок Authorization: Bearer <token> на защищённых методах.",
-            "Публично: GET /api/health, POST /api/auth/login, HEAD /api/state.",
+            "Публично: GET /api/health, POST /api/auth/login, GET /api/auth/providers, /api/auth/negotiate, HEAD /api/state.",
             "Чтение (GET): любой аутентифицированный пользователь.",
             "Запись (POST/PUT/DELETE/PATCH): EDITOR или ADMIN.",
             "Исключения: /api/auth/me* — любой вошедший; /api/auth/users** и GET /api/audit — только ADMIN; "
             "POST /api/audit/client — любой вошедший.",
+            "Доменные учётки (LDAP/KERBEROS) не меняют локальный пароль (ошибка domain_account).",
         ],
     )
     h(doc, "Состояние приложения")
