@@ -47,6 +47,8 @@ public class AuthInterceptor implements HandlerInterceptor {
         // Always-public endpoints.
         if (path.endsWith("/api/health")) return true;
         if (path.endsWith("/api/auth/login")) return true;
+        if (path.endsWith("/api/auth/providers")) return true;
+        if (path.endsWith("/api/auth/negotiate")) return true;   // SPNEGO challenge + ticket exchange
         if (path.endsWith("/api/state") && "HEAD".equals(method)) return true;   // backend-presence probe
 
         // Resolve the bearer token (if any) so controllers can read the current user.

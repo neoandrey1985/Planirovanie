@@ -16,6 +16,9 @@ public class AppUser {
     @Column(nullable = false) public String role;              // VIEWER | EDITOR | ADMIN
     @Column(name = "display_name") public String displayName;
     @Column(name = "member_name") public String memberName;   // участник команды («Мой профиль»)
+    /** LOCAL | LDAP | KERBEROS — how the account authenticates. */
+    @Column(name = "auth_provider", nullable = false) public String authProvider = "LOCAL";
+    @Column(name = "external_dn") public String externalDn;
     @Column(nullable = false) public boolean active = true;
     @Column(name = "created_at") public Instant createdAt;
 }

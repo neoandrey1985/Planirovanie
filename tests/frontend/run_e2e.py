@@ -423,6 +423,19 @@ def main():
             assert 'Руководство_администратора_Планирование_спринта_PRO.docx' not in r['files']
         case('support: documents listed, admin guide excluded', t_support)
 
+        def t_domain_login_ui():
+            page.evaluate("()=>{const m=document.getElementById('loginmodal');m.classList.add('open');}")
+            r = page.evaluate("""()=>({
+              hasSpnego:!!document.getElementById('lg_spnego'),
+              hasProviders:typeof AUTH_PROVIDERS==='object',
+              hasNegotiateFn:typeof serverSpnegoLogin==='function',
+              ver:APP_VERSION
+            })""")
+            assert r['hasSpnego'] and r['hasProviders'] and r['hasNegotiateFn'], r
+            assert r['ver'] == '1.63.0' or r['ver'].startswith('1.63'), r
+            page.evaluate("()=>document.getElementById('loginmodal').classList.remove('open')")
+        case('auth: domain login UI hooks present', t_domain_login_ui)
+
         # ---- 11. Excel export produces a valid workbook ----
         def t_xlsx():
             b64 = page.evaluate("""async()=>{const oc=URL.createObjectURL;let blob=null;

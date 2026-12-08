@@ -16,7 +16,9 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -25,16 +27,22 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Server-side authentication and role management.
  * Roles live in {@code app_users.role}; opaque bearer tokens live in {@code app_sessions}.
+ * Supports hybrid local + LDAP + Kerberos/SPNEGO (options 3/4/6).
  */
 @Service
 public class AuthService {
 
     public static final Set<String> ROLES = Set.of("VIEWER", "EDITOR", "ADMIN");
+    /** Non-verifiable sentinel stored for directory-provisioned accounts (no local password). */
+    public static final String EXTERNAL_PASSWORD = "{EXTERNAL}";
     private static final Logger log = LoggerFactory.getLogger(AuthService.class);
 
     private final AppUserRepo users;
     private final UserSessionRepo sessions;
     private final PasswordHasher hasher;
+    private final LdapAuthenticator ldap;
+    private final KerberosAuthenticator kerberos;
+    private final DomainRoleMapper roleMapper;
     private final SecureRandom rng = new SecureRandom();
     /** In-memory login throttle: key (user|ip) -> [failCount, windowStartMs, lockUntilMs]. */
     private final Map<String, long[]> attempts = new ConcurrentHashMap<>();
@@ -58,8 +66,19 @@ public class AuthService {
     @Value("${app.auth.lockout-seconds:300}")
     private long lockoutSeconds;
 
-    public AuthService(AppUserRepo users, UserSessionRepo sessions, PasswordHasher hasher) {
+    /**
+     * Hybrid policy (option 6):
+     *  - {@code all} — local password login for any LOCAL user (default);
+     *  - {@code admin-only} — when LDAP/Kerberos enabled, only LOCAL accounts with role ADMIN
+     *    may use password login (emergency bootstrap); everyone else uses the directory.
+     */
+    @Value("${app.auth.local-users:all}")
+    private String localUsersMode;
+
+    public AuthService(AppUserRepo users, UserSessionRepo sessions, PasswordHasher hasher,
+                       LdapAuthenticator ldap, KerberosAuthenticator kerberos, DomainRoleMapper roleMapper) {
         this.users = users; this.sessions = sessions; this.hasher = hasher;
+        this.ldap = ldap; this.kerberos = kerberos; this.roleMapper = roleMapper;
     }
 
     /** Bootstrap accounts on a fresh database.
@@ -81,13 +100,30 @@ public class AuthService {
         }
         boolean provided = adminPassword != null && !adminPassword.isBlank();
         String pw = provided ? adminPassword.trim() : randomPassword();
-        create("admin", pw, "ADMIN", "Администратор");
+        AppUser admin = create("admin", pw, "ADMIN", "Администратор");
+        admin.authProvider = "LOCAL";
+        users.save(admin);
         if (provided) {
             log.info("Создан первичный администратор «admin» (пароль из APP_ADMIN_PASSWORD).");
         } else {
             log.warn("Создан первичный администратор «admin» со СГЕНЕРИРОВАННЫМ паролем: {}\n" +
                     "Задайте APP_ADMIN_PASSWORD и смените пароль после первого входа.", pw);
         }
+        if (ldap.enabled() || kerberos.enabled()) {
+            log.info("Доменная аутентификация: LDAP={} Kerberos/SPNEGO={} localUsers={}",
+                    ldap.enabled(), kerberos.enabled(), localUsersMode);
+        }
+    }
+
+    public Map<String, Object> providers() {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("local", true);
+        m.put("ldap", ldap.enabled());
+        m.put("kerberos", kerberos.enabled());
+        m.put("hybrid", ldap.enabled() || kerberos.enabled());
+        m.put("localUsers", localUsersMode == null ? "all" : localUsersMode);
+        m.put("negotiatePath", "/api/auth/negotiate");
+        return m;
     }
 
     private String randomPassword() {
@@ -106,6 +142,7 @@ public class AuthService {
         u.passHash = hasher.hash(password);
         u.role = r;
         u.displayName = (displayName == null || displayName.isBlank()) ? username : displayName;
+        u.authProvider = "LOCAL";
         u.active = true;
         u.createdAt = Instant.now();
         return users.save(u);
@@ -152,20 +189,115 @@ public class AuthService {
 
     // ---- authentication ----
 
+    /**
+     * Hybrid password login (local + LDAP).
+     * {@code providerHint}: {@code local} | {@code ldap} | {@code auto} (default).
+     */
     @Transactional
     public Optional<UserSession> login(String username, String password) {
+        return login(username, password, "auto");
+    }
+
+    @Transactional
+    public Optional<UserSession> login(String username, String password, String providerHint) {
         if (username == null || password == null) return Optional.empty();
-        Optional<AppUser> o = users.findByUsername(username.trim());
-        if (o.isEmpty()) return Optional.empty();
-        AppUser u = o.get();
-        if (!u.active || !hasher.verify(password, u.passHash)) return Optional.empty();
+        String hint = providerHint == null ? "auto" : providerHint.trim().toLowerCase(Locale.ROOT);
+        String raw = username.trim();
+        String key = normalizeLoginName(raw);
+
+        // 1) Local account path
+        Optional<AppUser> existing = users.findByUsername(key)
+                .or(() -> users.findByUsername(raw));
+        if (!"ldap".equals(hint) && existing.isPresent()) {
+            AppUser u = existing.get();
+            if (!u.active) return Optional.empty();
+            String provider = u.authProvider == null ? "LOCAL" : u.authProvider.toUpperCase(Locale.ROOT);
+            if ("LOCAL".equals(provider)) {
+                if (!localPasswordAllowed(u)) return Optional.empty();
+                if (hasher.verify(password, u.passHash)) return Optional.of(openSession(u));
+                // wrong local password: fall through to LDAP only if auto and LDAP on
+                if (!"auto".equals(hint) || !ldap.enabled()) return Optional.empty();
+            } else {
+                // Domain-provisioned users cannot use a local password
+                if ("local".equals(hint)) return Optional.empty();
+            }
+        } else if ("local".equals(hint)) {
+            return Optional.empty();
+        }
+
+        // 2) LDAP bind (options 3 + 6)
+        if (!"local".equals(hint) && ldap.enabled()) {
+            Optional<DirectoryIdentity> id = ldap.authenticate(raw, password);
+            if (id.isPresent()) return Optional.of(openSession(provision(id.get())));
+        }
+        return Optional.empty();
+    }
+
+    /** Kerberos / SPNEGO login (option 4) — Negotiate token already validated. */
+    @Transactional
+    public Optional<UserSession> loginKerberos(DirectoryIdentity identity) {
+        if (identity == null) return Optional.empty();
+        return Optional.of(openSession(provision(identity)));
+    }
+
+    public Optional<DirectoryIdentity> acceptNegotiate(String authorizationHeader) {
+        return kerberos.acceptNegotiateHeader(authorizationHeader);
+    }
+
+    private boolean localPasswordAllowed(AppUser u) {
+        boolean domainOn = ldap.enabled() || kerberos.enabled();
+        if (!domainOn) return true;
+        String mode = localUsersMode == null ? "all" : localUsersMode.trim().toLowerCase(Locale.ROOT);
+        if ("admin-only".equals(mode)) return "ADMIN".equalsIgnoreCase(u.role);
+        return true; // all
+    }
+
+    @Transactional
+    public AppUser provision(DirectoryIdentity id) {
+        String username = normalizeLoginName(id.username());
+        String role = roleMapper.map(id.groups());
+        Optional<AppUser> o = users.findByUsername(username);
+        AppUser u;
+        if (o.isPresent()) {
+            u = o.get();
+            u.active = true;
+            u.authProvider = id.provider();
+            u.externalDn = id.externalDn();
+            if (id.displayName() != null && !id.displayName().isBlank()) u.displayName = id.displayName();
+            // Keep manually assigned role if user already exists and was LOCAL admin? Prefer group map on each login.
+            u.role = role;
+            if (u.passHash == null || !u.passHash.startsWith("pbkdf2$")) u.passHash = EXTERNAL_PASSWORD;
+            return users.save(u);
+        }
+        u = new AppUser();
+        u.username = username;
+        u.passHash = EXTERNAL_PASSWORD;
+        u.role = role;
+        u.displayName = id.displayName() == null || id.displayName().isBlank() ? username : id.displayName();
+        u.authProvider = id.provider();
+        u.externalDn = id.externalDn();
+        u.active = true;
+        u.createdAt = Instant.now();
+        return users.save(u);
+    }
+
+    private UserSession openSession(AppUser u) {
         UserSession s = new UserSession();
         s.token = newToken();
         s.username = u.username;
         s.role = u.role;
         s.createdAt = Instant.now();
         s.expiresAt = s.createdAt.plus(sessionHours, ChronoUnit.HOURS);
-        return Optional.of(sessions.save(s));
+        return sessions.save(s);
+    }
+
+    private static String normalizeLoginName(String username) {
+        String u = username.trim();
+        int at = u.indexOf('@');
+        if (at > 0) u = u.substring(0, at);
+        int slash = Math.max(u.lastIndexOf('\\'), u.lastIndexOf('/'));
+        if (slash >= 0 && slash < u.length() - 1) u = u.substring(slash + 1);
+        return u.toLowerCase(Locale.ROOT);
     }
 
     /** Resolve a bearer token to a live session, or empty if missing/expired. */
@@ -237,12 +369,14 @@ public class AuthService {
     public static final int MIN_PASSWORD = 8;
 
     /** Смена своего пароля. Возвращает null при успехе или код ошибки (wrong_password, weak_password, same_password,
-     *  not_found). Остальные сессии пользователя закрываются, текущая остаётся. */
+     *  not_found, domain_account). Остальные сессии пользователя закрываются, текущая остаётся. */
     @Transactional
     public String changeOwnPassword(String username, String currentToken, String oldPassword, String newPassword) {
         Optional<AppUser> o = users.findByUsername(username);
         if (o.isEmpty()) return "not_found";
         AppUser u = o.get();
+        String provider = u.authProvider == null ? "LOCAL" : u.authProvider.toUpperCase(Locale.ROOT);
+        if (!"LOCAL".equals(provider) || EXTERNAL_PASSWORD.equals(u.passHash)) return "domain_account";
         if (oldPassword == null || !hasher.verify(oldPassword, u.passHash)) return "wrong_password";
         if (newPassword == null || newPassword.length() < MIN_PASSWORD || newPassword.length() > 128) return "weak_password";
         if (hasher.verify(newPassword, u.passHash)) return "same_password";
