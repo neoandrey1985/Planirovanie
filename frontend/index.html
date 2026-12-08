@@ -2067,7 +2067,7 @@ function cpm(tasks){const dur={},pred={},ids=tasks.map(t=>t.id),idset=new Set(id
  for(let k=0;k<ids.length+2;k++)ids.forEach(i=>{const ss=succ[i];LF[i]=ss.length?Math.min.apply(null,ss.map(s=>LS[s])):proj;LS[i]=LF[i]-dur[i];});
  const crit=new Set();ids.forEach(i=>{if(Math.abs(LS[i]-ES[i])<1e-9&&dur[i]>0)crit.add(i);});return crit;}
 function save(){if(typeof PERM!=='undefined'&&!PERM.canEdit)return;localStorage.setItem('sprintapp',JSON.stringify(ST));if(typeof syncSchedule==='function')syncSchedule();}
-function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1600);}
+function toast(t,ms){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('show'),ms||1600);}
 let toastT=null;
 function toastAction(text,label,cb){const e=document.getElementById('toast');e.innerHTML=esc(text)+' <a id="toastact">'+esc(label)+'</a>';e.classList.add('show');
  const a=document.getElementById('toastact');a.onclick=()=>{e.classList.remove('show');if(cb)cb();};
@@ -6421,11 +6421,20 @@ async function openLiveMeet(id){
  room.on(Ev.LocalTrackUnpublished,publication=>{if(publication.track)mlDetach(publication.track);});
  room.on(Ev.DataReceived,payload=>{try{const msg=JSON.parse(new TextDecoder().decode(payload));if(msg&&msg.t==='rec')mlRecBanner(!!msg.on);}catch(e){}});
  room.on(Ev.Disconnected,()=>{if(LIVE.room===room){LIVE.room=null;mlStatus('Отключено');}});
+ const wsUrl=(location.protocol==='https:'?'wss://':'ws://')+location.host;
  try{
-  await room.connect(data.url,data.token);
+  await room.connect(wsUrl,data.token,{peerConnectionTimeout:25000});
   mlStatus(data.room||'');
-  if(pub){await room.localParticipant.setMicrophoneEnabled(true);await room.localParticipant.setCameraEnabled(true);}
- }catch(e){mlStatus('');toast('Не удалось подключиться к видеосерверу');await liveLeave();}
+  if(pub){
+   try{await room.localParticipant.setMicrophoneEnabled(true);}catch(err){toast('Микрофон недоступен — вы в комнате без него',4000);}
+   try{await room.localParticipant.setCameraEnabled(true);}catch(err){toast('Камера недоступна — вы в комнате без неё',4000);}
+  }
+ }catch(e){
+  const detail=(e&&e.message)?String(e.message):'';
+  mlStatus('Нет соединения с видеосервером');
+  toast('Не удалось подключиться к видеосерверу. Проверьте, что контейнер livekit запущен, а порты 7881/tcp и 7882/udp открыты.'+(detail?' '+detail:''),8000);
+  await liveLeave();
+ }
 }
 document.getElementById('ml_leave').onclick=()=>{liveLeave();};
 document.getElementById('ml_mic').onclick=async()=>{const p=LIVE.room&&LIVE.room.localParticipant;if(!p)return;const on=[...p.audioTrackPublications.values()].some(x=>x.track&&!x.isMuted);try{await p.setMicrophoneEnabled(!on);}catch(e){toast('Нет доступа к микрофону');}};
@@ -7252,9 +7261,11 @@ const NAV=[
  {g:'Система',items:[['params','Параметры','⚙️'],['integrations','Интеграции','🔌'],['calendar','Календарь','📅'],['budget','Бюджет','💰'],['checks','Проверки данных','🧪'],['eda','EDA отчёт','🔬'],['audit','Журнал событий','🧾']]},
  {g:'Справка',items:[['faq','FAQ','❓'],['support','Support','🛟']]},
 ];
-const APP_VERSION='1.66.1';const APP_DATE='2026-12-08';
+const APP_VERSION='1.66.2';const APP_DATE='2026-12-08';
 const APP_ABOUT='Кросс-функциональная команда — это группа специалистов из разных областей (разработчиков, дизайнеров, маркетологов, аналитиков, менеджеров и других), которые объединяются для работы над одним конкретным проектом или задачей. Ключевая идея в том, чтобы собрать внутри команды всех необходимых экспертов, чтобы она могла самостоятельно пройти путь от идеи до результата, не передавая задачу последовательно из одного отдела в другой.';
 const CHANGELOG=[
+{v:'1.66.2',date:'2026-12-08',items:[
+ '«Присоединиться» поднимает комнату: медиа идёт через один UDP-порт 7882 и TCP 7881. Широкий диапазон UDP на Docker Desktop обрывал соединение сразу после нажатия.']},
 {v:'1.66.1',date:'2026-12-08',items:[
  'Вход снова отвечает: миграция доменной аутентификации была вторым файлом версии 14, API не стартовал и nginx отдавал 502. Теперь это версия 17.']},
 {v:'1.66.0',date:'2026-12-08',items:[

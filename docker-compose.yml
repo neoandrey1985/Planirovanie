@@ -102,7 +102,7 @@ services:
     ports:
       # Signaling stays on nginx :8080 (/rtc). These ports carry the media itself.
       - "7881:7881"
-      - "50000-50100:50000-50100/udp"
+      - "7882:7882/udp"
 
   web:
     build: ./frontend

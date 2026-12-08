@@ -230,7 +230,7 @@ def build_runbook():
         doc,
         "Сервисы docker compose: db (PostgreSQL 16, том pgdata), api (Spring Boot), "
         "analytics (FastAPI), livekit (комнаты ритуалов), web (nginx + SPA). "
-        "Внешняя точка входа — http://localhost:8080. Медиа LiveKit: TCP 7881 и UDP 50000–50100. "
+        "Внешняя точка входа — http://localhost:8080. Медиа LiveKit: TCP 7881 и UDP 7882. "
         "Записи webm — том recordings. Секрет LIVEKIT_API_SECRET совпадает с livekit/livekit.yaml.",
     )
     h(doc, "Обновление версии")

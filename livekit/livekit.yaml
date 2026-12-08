@@ -1,11 +1,16 @@
-# Медиасервер комнат ритуалов. node_ip — адрес, который браузер использует для UDP.
-# На этой же машине оставьте 127.0.0.1. Для коллег в сети укажите LAN-IP хоста.
+# Медиасервер комнат ритуалов.
+# node_ip — адрес, по которому браузер шлёт медиа.
+# На этой же машине (Docker Desktop) оставьте 127.0.0.1: порты 7881 и 7882
+# опубликованы на хост. Для коллег в сети укажите LAN-IP хоста.
 port: 7880
 rtc:
   tcp_port: 7881
-  port_range_start: 50000
-  port_range_end: 50100
+  # Один UDP-порт вместо диапазона: Docker Desktop на Windows не пробрасывает
+  # широкий UDP-диапазон, и WebRTC не устанавливает соединение.
+  udp_port: 7882
   use_external_ip: false
+  use_ice_lite: true
+  allow_tcp_fallback: true
   node_ip: 127.0.0.1
 keys:
   planirovanie: planirovanie-livekit-dev-secret-32b
