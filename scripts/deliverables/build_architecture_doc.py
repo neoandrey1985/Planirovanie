@@ -23,7 +23,7 @@ MIGR_DIR = ROOT / "backend-java" / "src" / "main" / "resources" / "db" / "migrat
 BUILD = ROOT / "build" / "arch"
 BUILD.mkdir(parents=True, exist_ok=True)
 OUT = ROOT / "Архитектура_приложения.docx"
-VER = "1.64.0"
+VER = "1.65.0"
 
 # domain + purpose per table (tables not listed fall back to «—»)
 PURPOSE = {
@@ -243,6 +243,12 @@ def main():
         "ворота этапа (tasks.gates), ROAM на риске (risks.roam). "
         "Матрица прослеживаемости только читает уже существующие связи parent, release, bugs.task и текст решений. "
         "SLE считается в аналитике как 85-й перцентиль времени цикла по классу."
+    )
+    doc.add_paragraph(
+        "С v1.65 у ритуалов (дэйли, груминг, демо, ретро, PI) в том же снимке состояния лежит meetings: "
+        "провайдер, постоянная ссылка, ведущий и ссылка на запись спринта. "
+        "Медиапоток не проходит через приложение: кнопка «Присоединиться» открывает Телемост, Dion, Zoom или свой URL. "
+        "Повестка и таймер собираются в браузере из уже существующих записей ритуала."
     )
     doc.add_heading("5. Зависимости и потоки данных", level=1)
     for line in ["Браузер → nginx (:8080) → SPA и проксирование API/Analytics.",
