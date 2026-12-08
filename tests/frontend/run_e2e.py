@@ -1585,6 +1585,35 @@ def main():
             assert r['btns']==[True,True,True,True,True], str(r)
         case('meetings: conferences section, own rooms, device prefs', t_conferences)
 
+        def t_lobby_buttons():
+            r = page.evaluate("""()=>{
+              const m=document.getElementById('meetlive');
+              const lobby=document.getElementById('ml_lobby');
+              const prev=document.getElementById('ml_prev');
+              m.classList.add('open');
+              lobby.hidden=false;
+              prev.style.height='480px';
+              const box=m.querySelector('.ml-box').getBoundingClientRect();
+              const btn=document.getElementById('ml_enter').getBoundingClientRect();
+              const cancel=document.getElementById('ml_lobby_cancel').getBoundingClientRect();
+              const cb=document.getElementById('ml_pref_mic').getBoundingClientRect();
+              const bar=document.querySelector('#meetlive .ml-bar').getBoundingClientRect();
+              lobby.hidden=true;
+              const hidden=getComputedStyle(lobby).display==='none';
+              const barIn=bar.height>20 && bar.bottom<=box.bottom+1 && bar.top>=box.top;
+              prev.style.height='';
+              m.classList.remove('open');
+              return {btn:btn.height>20 && btn.width>40 && btn.top>=box.top && btn.bottom<=box.bottom+1,
+                cancel:cancel.bottom<=box.bottom+1 && cancel.top>=box.top,
+                cb:cb.width>0 && cb.width<48, hidden, barIn, boxH:Math.round(box.height), btnTop:Math.round(btn.top), boxBottom:Math.round(box.bottom)};
+            }""")
+            assert isinstance(r, dict), str(r)
+            assert r['btn'] and r['cancel'], 'join buttons clipped: ' + str(r)
+            assert r['cb'], 'checkbox stretched across the dialog: ' + str(r)
+            assert r['hidden'], 'lobby stays on screen after it is closed: ' + str(r)
+            assert r['barIn'], 'room controls fall outside the dialog: ' + str(r)
+        case('meetings: join and room buttons stay inside the dialog', t_lobby_buttons)
+
         br.close()
     httpd.shutdown()
 
