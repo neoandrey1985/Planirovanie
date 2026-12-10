@@ -1992,18 +1992,26 @@ def main():
                 document.getElementById('ml_more').click();
                 const more=!document.getElementById('ml_morepop').hidden;
                 document.getElementById('ml_settings').click();
-                const sheet=!document.getElementById('ml_settings_panel').hidden;
+                const sheetEl=document.getElementById('ml_settings_panel');
+                const sheet=!sheetEl.hidden;
                 const setTabs=!!document.querySelector('#ml_set_tabs [data-set-tab="dev"].on');
+                const box=sheetEl.getBoundingClientRect();
+                const room=document.querySelector('#meetlive .ml-box').getBoundingClientRect();
+                const compact=box.width>0&&box.width<=440&&box.width<room.width*0.85;
+                const frame=document.getElementById('ml_set_frame');
+                const smallPrev=!!frame&&frame.getBoundingClientRect().height<=130;
+                const noise=document.querySelector('#ml_set_noise')&&getComputedStyle(document.querySelector('label:has(#ml_set_noise)')).flexDirection==='row';
                 mlSetSheetTab('bg');
                 const bgPane=!document.querySelector('[data-set-pane="bg"]').hidden;
                 mlClosePops();document.getElementById('ml_side').hidden=true;m.classList.remove('open');mlLobby(true);
-                return {hubTabs,joinFirst,polClosed,settingsOn,panelLab,side,boVisible,trVisible,more,sheet,setTabs,bgPane};
+                return {hubTabs,joinFirst,polClosed,settingsOn,panelLab,side,boVisible,trVisible,more,sheet,setTabs,bgPane,compact,smallPrev,noise,w:Math.round(box.width)};
               }catch(e){return {err:e.message||String(e)};}
             }""")
             assert isinstance(r, dict) and not r.get('err'), str(r)
             assert r['hubTabs'] and r['joinFirst'] and r['polClosed'] and r['settingsOn'], 'hub: '+str(r)
             assert r['panelLab'] and r['side'] and r['boVisible'] and r['trVisible'], 'side: '+str(r)
             assert r['more'] and r['sheet'] and r['setTabs'] and r['bgPane'], 'chrome: '+str(r)
+            assert r['compact'] and r['smallPrev'] and r['noise'], 'compact settings card: '+str(r)
         case('meetings: conferences hub tabs + room panel/more/settings ergonomics', t_meet_conf_ergonomics)
 
         br.close()
