@@ -1580,7 +1580,7 @@ def main():
              }catch(e){return {err:e.message};}
              finally{const n=JSON.parse(keep);Object.keys(ST).forEach(k=>delete ST[k]);Object.assign(ST,n);setPerm('editor');applyPerms();views();activate('dash');}}""")
             assert isinstance(r, dict) and not r.get('err'), str(r)
-            assert r['titles'][0]=='Настройки входа' and 'Ритуалы' in r['titles'] and 'Сохранённые комнаты' in r['titles'] and 'Сейчас' in r['titles'], str(r)
+            assert r['titles'][0]=='Настройки входа' and 'ВКС' in r['titles'] and 'Сохранённые комнаты' in r['titles'] and 'Сейчас' in r['titles'], str(r)
             assert r['saved'] and r['instant'] and r['rituals'] and r['mic'] and r['still'] and r['prefs'], str(r)
             assert r['btns']==[True,True,True,True,True], str(r)
         case('meetings: conferences section, own rooms, device prefs', t_conferences)
