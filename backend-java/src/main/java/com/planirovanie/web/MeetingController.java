@@ -19,7 +19,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 
 /** In-app ritual rooms: LiveKit token and a stored recording of the meeting. */
 @RestController
@@ -36,32 +38,49 @@ public class MeetingController {
     public Map<String, Object> token(@RequestParam(required = false) String ritual,
                                      @RequestParam(required = false) String room,
                                      @RequestParam(defaultValue = "1") String publish,
+                                     @RequestParam(defaultValue = "0") String host,
+                                     @RequestParam(required = false) String name,
                                      HttpServletRequest req) {
         UserSession session = session(req);
-        String role = session == null ? "VIEWER" : session.role;
-        boolean canPublish = !"0".equals(publish) && ("EDITOR".equals(role) || "ADMIN".equals(role));
-        boolean admin = "ADMIN".equals(role);
-        String identity = session == null ? "guest" : session.username;
+        String role = session == null ? "GUEST" : session.role;
+        boolean held = "0".equals(publish);
+        boolean editorish = "EDITOR".equals(role) || "ADMIN".equals(role);
+        // Guests may publish after admit / when wait is off; signed-in VIEWER stays observer.
+        boolean canPublish = !held && (session == null || editorish);
+        boolean wantHost = "1".equals(host) || "true".equalsIgnoreCase(host);
+        boolean admin = "ADMIN".equals(role) || (wantHost && editorish);
+        String display = cleanName(name);
+        String identity;
+        if (session != null) {
+            identity = session.username;
+            if (display.isBlank()) display = identity;
+        } else {
+            String slug = display.isBlank() ? "guest" : slug(display);
+            identity = "guest-" + slug + "-" + UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+            if (display.isBlank()) display = "Гость";
+        }
         String liveRoom;
         String token;
         try {
             liveRoom = MeetingService.roomKey(ritual, room);
-            token = meetings.token(liveRoom, identity, identity, canPublish, admin);
+            token = meetings.token(liveRoom, identity, display, canPublish, admin);
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "unknown room");
         }
         String proto = header(req, "X-Forwarded-Proto");
         boolean secure = req.isSecure() || "https".equalsIgnoreCase(proto);
-        String host = header(req, "Host");
-        if (host == null || host.isBlank()) host = req.getServerName();
-        String url = (secure ? "wss://" : "ws://") + host;
+        String hostHdr = header(req, "Host");
+        if (hostHdr == null || hostHdr.isBlank()) hostHdr = req.getServerName();
+        String url = (secure ? "wss://" : "ws://") + hostHdr;
         return Map.of(
                 "url", url,
                 "token", token,
                 "room", liveRoom,
                 "canPublish", canPublish,
                 "canAdmin", admin,
-                "identity", identity);
+                "identity", identity,
+                "name", display,
+                "guest", session == null);
     }
 
     @PostMapping(value = "/recordings", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -111,5 +130,23 @@ public class MeetingController {
 
     private static String header(HttpServletRequest req, String name) {
         return req.getHeader(name);
+    }
+
+    private static String cleanName(String name) {
+        if (name == null) return "";
+        String s = name.trim().replaceAll("\\s+", " ");
+        if (s.length() > 40) s = s.substring(0, 40).trim();
+        return s;
+    }
+
+    private static String slug(String name) {
+        String s = name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9а-яё]+", "-");
+        s = s.replaceAll("^-+|-+$", "");
+        if (s.isBlank()) s = "guest";
+        if (s.length() > 24) s = s.substring(0, 24);
+        // LiveKit identity prefers ASCII; keep letters/digits/hyphen only after latin fold-ish.
+        s = s.replaceAll("[^a-z0-9-]", "x");
+        if (s.isBlank() || s.matches("-+")) s = "guest";
+        return s;
     }
 }

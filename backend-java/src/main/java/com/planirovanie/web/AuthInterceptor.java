@@ -55,6 +55,9 @@ public class AuthInterceptor implements HandlerInterceptor {
         Optional<UserSession> session = auth.resolve(bearer(req));
         session.ifPresent(s -> req.setAttribute("session", s));
 
+        // Guest deep-link join: LiveKit token without a planner session.
+        if (session.isEmpty() && "GET".equals(method) && path.endsWith("/api/meetings/token")) return true;
+
         if (!enabled) return true;                                       // auth disabled (e.g. tests/dev)
 
         if (session.isEmpty()) return deny(res, 401, "unauthorized");

@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -51,7 +52,26 @@ class MeetingTest {
 
     @Test
     void tokenMatchesRoleAndRecordingRoundTrip() throws Exception {
-        mvc.perform(get("/api/meetings/token").param("ritual", "daily")).andExpect(status().isUnauthorized());
+        JsonNode guest = om.readTree(mvc.perform(get("/api/meetings/token")
+                        .param("ritual", "daily").param("name", "Анна"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertTrue(guest.get("guest").asBoolean());
+        assertTrue(guest.get("canPublish").asBoolean());
+        assertFalse(guest.get("canAdmin").asBoolean());
+        String guestId = guest.get("identity").asText();
+        assertTrue(guestId.startsWith("guest-"), guestId);
+        assertTrue(payload(guest.get("token").asText()).contains("\"room\":\"ritual-daily\""), payload(guest.get("token").asText()));
+
+        JsonNode guest2 = om.readTree(mvc.perform(get("/api/meetings/token")
+                        .param("ritual", "daily").param("name", "Анна"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertNotEquals(guestId, guest2.get("identity").asText());
+
+        JsonNode heldGuest = om.readTree(mvc.perform(get("/api/meetings/token")
+                        .param("room", "cmeet01").param("publish", "0").param("name", "Bob"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertFalse(heldGuest.get("canPublish").asBoolean());
+        assertTrue(payload(heldGuest.get("token").asText()).contains("\"canPublish\":false"));
 
         String viewer = login("viewer", "viewer123");
         JsonNode view = om.readTree(mvc.perform(get("/api/meetings/token").param("ritual", "daily")
@@ -62,6 +82,7 @@ class MeetingTest {
         assertTrue(viewClaim.contains("\"canPublish\":false"), viewClaim);
         assertTrue(view.get("url").asText().startsWith("ws"), view.get("url").asText());
         assertFalse(view.get("canPublish").asBoolean());
+        assertFalse(view.get("guest").asBoolean());
 
         String editor = login("editor", "editor123");
         JsonNode ed = om.readTree(mvc.perform(get("/api/meetings/token").param("ritual", "pi")
@@ -71,6 +92,19 @@ class MeetingTest {
         assertTrue(edClaim.contains("\"room\":\"ritual-pi\""), edClaim);
         assertTrue(edClaim.contains("\"canPublish\":true"), edClaim);
         assertTrue(ed.get("canPublish").asBoolean());
+        assertFalse(ed.get("canAdmin").asBoolean());
+
+        JsonNode hostEd = om.readTree(mvc.perform(get("/api/meetings/token").param("ritual", "pi").param("host", "1")
+                        .header("Authorization", "Bearer " + editor))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertTrue(hostEd.get("canAdmin").asBoolean());
+        assertTrue(payload(hostEd.get("token").asText()).contains("\"roomAdmin\":true"));
+
+        // Guests cannot escalate to roomAdmin via host=1
+        JsonNode guestHost = om.readTree(mvc.perform(get("/api/meetings/token")
+                        .param("ritual", "daily").param("host", "1").param("name", "Eve"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertFalse(guestHost.get("canAdmin").asBoolean());
 
         String admin = login("admin", "admin123");
         JsonNode ad = om.readTree(mvc.perform(get("/api/meetings/token").param("ritual", "demo")
@@ -102,6 +136,9 @@ class MeetingTest {
         mvc.perform(get("/api/meetings/recordings/not-a-recording.txt")
                         .header("Authorization", "Bearer " + editor))
                 .andExpect(status().isBadRequest());
+        // Guests cannot upload recordings
+        mvc.perform(multipart("/api/meetings/recordings").file(file).param("ritual", "daily").param("sprint", "4"))
+                .andExpect(status().isUnauthorized());
 
         JsonNode custom = om.readTree(mvc.perform(get("/api/meetings/token").param("room", "cmeet01")
                         .header("Authorization", "Bearer " + editor))

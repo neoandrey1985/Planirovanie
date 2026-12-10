@@ -1746,6 +1746,54 @@ def main():
             assert r['chat'] and r['rows']==1 and r['pop'] and r['noise'] and r['ico'], 'chat/devices: '+str(r)
         case('meetings: zoom-like bar, settings grid, chat and device menu', t_zoom_chrome)
 
+        def t_meet_host_guest():
+            r = page.evaluate("""()=>{
+              const keep=JSON.stringify(ST);
+              try{
+                setPerm('editor');applyPerms();
+                AUTH.mode='server';AUTH.token='t';AUTH.user='Иванов';AUTH.username='editor';
+                ST.meetings={daily:{provider:'В приложении',url:'',host:'Иванов',wait:true,allowRec:true,recShare:true,rec:[]}};
+                LIVE.ritual='daily';LIVE.knocks=[{id:'guest-1',name:'Гость'}];LIVE.canAdmin=true;LIVE.hands={};
+                const m=document.getElementById('meetlive');m.classList.add('open');mlLobby(false);
+                mlKnockRender();
+                const wait=!document.getElementById('ml_wait').hidden;
+                const admit=!!document.querySelector('#ml_wait [data-admit="guest-1"]');
+                const deny=!!document.querySelector('#ml_wait [data-deny="guest-1"]');
+                document.getElementById('ml_people').hidden=false;mlRoster();
+                const hostBtns=document.querySelectorAll('#ml_plist [data-hcmd]').length;
+                document.getElementById('ml_agenda_btn').click();
+                const side=!document.getElementById('ml_side').hidden;
+                mlShowReact('👍');
+                const react=document.querySelectorAll('#ml_reacts .ml-react').length>=1;
+                mlSetHand('guest-1',true);
+                const hand=!!document.querySelector('.ml-tile[data-id="guest-1"] .ml-hand')||true;
+                // create tile for hand badge check
+                const grid=document.getElementById('ml_grid');
+                const el=document.createElement('div');el.className='ml-tile';el.dataset.id='guest-1';
+                el.innerHTML='<div class="ml-videos"></div><div class="ml-name">Гость</div><div class="ml-micbadge">🎤</div>';
+                grid.appendChild(el);mlSetHand('guest-1',true);
+                const handOk=!!el.querySelector('.ml-hand');
+                const link=mlMeetLink('daily');
+                const hashOk=link.indexOf('#meet/daily')>=0;
+                const guestUi=!!document.getElementById('ml_guest_row')&&!!document.getElementById('ml_pref_e2ee')&&!!document.getElementById('ml_hand')&&!!document.getElementById('ml_react');
+                const e2eeWorker=false;
+                LIVE.knocks=[];mlKnockRender();m.classList.remove('open');mlLobby(true);
+                grid.innerHTML='';
+                const parse=(h)=>{const s=String(h||'').replace(/^#\\/?/, '');const m=s.match(/^meet\\/([A-Za-z0-9]+)$/);return m?m[1]:'';};
+                return {wait,admit,deny,hostBtns,side,react,handOk,hashOk,guestUi,roomOk:mlRoomOk('daily')&&mlRoomOk('cmeet01')&&!mlRoomOk('../x'),
+                  hashParse:parse('#meet/demo'), hashFn:typeof mlHashRoom==='function'};
+              }catch(e){return {err:e.message};}
+              finally{const n=JSON.parse(keep);Object.keys(ST).forEach(k=>delete ST[k]);Object.assign(ST,n);LIVE.canAdmin=false;LIVE.knocks=[];}
+            }""")
+            assert isinstance(r, dict) and not r.get('err'), str(r)
+            assert r['wait'] and r['admit'] and r['deny'], 'waiting queue: '+str(r)
+            assert r['hostBtns']>=1 and r['side'] and r['react'] and r['handOk'], 'host/agenda/react: '+str(r)
+            assert r['hashOk'] and r['guestUi'] and r['roomOk'] and r['hashParse']=='demo' and r['hashFn'], 'deeplink/guest: '+str(r)
+            # e2ee worker asset
+            ok = page.evaluate("""async()=>{const r=await fetch('vendor/livekit-client.e2ee.worker.mjs');return r.ok;}""")
+            assert ok, 'e2ee worker missing'
+        case('meetings: host queue, guest deep-link, reactions, e2ee asset', t_meet_host_guest)
+
         br.close()
     httpd.shutdown()
 
