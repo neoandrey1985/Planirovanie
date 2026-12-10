@@ -1914,6 +1914,53 @@ def main():
             assert r['protoOk'] and r['ui'], 'obs: '+str(r)
         case('meetings: cohost, polls→decisions/protocol, join log, reconnect UI', t_meet_cohost_polls_obs)
 
+        def t_meet_breakout_transcript_schedule():
+            r = page.evaluate("""()=>{
+              const keep=JSON.stringify(ST);
+              try{
+                setPerm('editor');applyPerms();
+                AUTH.mode='server';AUTH.token='t';AUTH.user='Иванов';AUTH.username='editor';
+                const when=new Date(Date.now()+20*60*1000).toISOString().slice(0,16);
+                ST.meetings={daily:{provider:'В приложении',url:'',host:'Иванов',allowRec:true,rec:[],chat:[],protocol:[],schedule:{at:when,who:'Иванов;Петрова',note:'синк'}}};
+                LIVE.ritual='daily';LIVE.sprint=compute().cur;LIVE.guest=false;LIVE.canAdmin=true;LIVE.parentRitual='';LIVE.breakout=null;LIVE.transcript=[];LIVE.trOn=false;LIVE.protocolSaved=false;
+                LIVE.room={localParticipant:{identity:'editor',name:'Иванов'},remoteParticipants:new Map([['p2',{identity:'p2',name:'Петрова'}]])};
+                const grid=document.getElementById('ml_grid');grid.innerHTML='';
+                [['Иванов','editor'],['Петрова','p2']].forEach(([name,id])=>{const el=document.createElement('div');el.className='ml-tile';el.dataset.id=id;el.innerHTML='<div class="ml-videos"></div><div class="ml-name"></div>';el.querySelector('.ml-name').textContent=name;grid.appendChild(el);});
+                document.getElementById('ml_side').hidden=false;mlAgendaPaint();
+                const ui=!!document.getElementById('ml_breakout')&&!!document.getElementById('ml_transcript')&&!!document.getElementById('ml_tr_btn');
+                const startBtn=!!document.getElementById('ml_bo_start');
+                mlBreakoutStart(2,5);
+                const rooms=(LIVE.breakout&&LIVE.breakout.rooms)||[];
+                const assigned=!!(LIVE.breakout&&LIVE.breakout.assigned&&LIVE.breakout.assigned.editor);
+                const roomOk=rooms.length===2&&rooms.every(x=>mlRoomOk(x.id));
+                LIVE.parentRitual='daily';LIVE.ritual=rooms[0].id;
+                const pol=meetPolicy(rooms[0].id);const hostInherit=pol&&pol.breakout&&pol.host==='Иванов';
+                const hostNow=mlIsHostNow()===true;
+                LIVE.transcript=[{at:Date.now(),who:'Иванов',text:'Нужно сделать задачу по API'},{at:Date.now(),who:'Петрова',text:'Договорились взять в спринт'}];
+                const acts=mlTranscriptActions(LIVE.transcript);
+                LIVE.joinedAt=Date.now()-90000;LIVE.protocolSaved=false;mlWriteProtocol();
+                const proto=(meetBag('daily').protocol||[]).slice(-1)[0];
+                const protoOk=!!(proto&&proto.transcriptN===2&&(proto.actions||[]).length>=1&&(proto.transcript||[]).length===2);
+                LIVE.breakout=null;LIVE.parentRitual='';LIVE.ritual='daily';
+                const sch=meetBag('daily').schedule||{};
+                const card=meetingRoom('daily');
+                const hasSched=!!card.querySelector('[data-meet-when]')&&!!card.querySelector('[data-meet-who]')&&!!card.querySelector('[data-meet-copy]');
+                const schVal=(card.querySelector('[data-meet-when]')||{}).value===when;
+                views();activate('conferences');
+                const v=document.getElementById('v_conferences');
+                const upcoming=!!(v&&(v.querySelector('[data-up]')||/ближайшие встречи/i.test(v.innerText||'')));
+                const remindFn=typeof meetReminders==='function';
+                return {ui,startBtn,roomOk,assigned,hostInherit,hostNow,acts:acts.length,protoOk,hasSched,schVal,upcoming,remindFn,schWho:sch.who||''};
+              }catch(e){return {err:e.message||String(e)};}
+              finally{const n=JSON.parse(keep);Object.keys(ST).forEach(k=>delete ST[k]);Object.assign(ST,n);LIVE.breakout=null;LIVE.parentRitual='';LIVE.transcript=[];LIVE.trOn=false;LIVE.room=null;LIVE.canAdmin=false;if(LIVE.boTimer){clearInterval(LIVE.boTimer);LIVE.boTimer=0;}}
+            }""")
+            assert isinstance(r, dict) and not r.get('err'), str(r)
+            assert r['ui'] and r['startBtn'] and r['roomOk'] and r['assigned'], 'breakout: '+str(r)
+            assert r['hostInherit'] and r['hostNow'], 'host: '+str(r)
+            assert r['acts'] >= 1 and r['protoOk'], 'transcript: '+str(r)
+            assert r['hasSched'] and r['schVal'] and r['upcoming'] and r['remindFn'], 'schedule: '+str(r)
+        case('meetings: breakout rooms, transcript→protocol, schedule+reminders', t_meet_breakout_transcript_schedule)
+
         br.close()
     httpd.shutdown()
 
