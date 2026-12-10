@@ -249,10 +249,15 @@ details.faq-item[open]>summary{border-bottom:1px solid var(--line)}
 #ml_record.rec{background:var(--crit);color:#fff;border-color:var(--crit)}
 .ml-pop{position:absolute;bottom:58px;left:14px;z-index:5;min-width:240px;max-width:min(360px,90%);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:10px;display:flex;flex-direction:column;gap:8px}
 .ml-pop[hidden]{display:none !important}
-.ml-sheet{position:absolute;inset:52px 12px 64px;z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+.ml-sheet{position:absolute;top:56px;left:50%;transform:translateX(-50%);width:min(420px,92%);max-height:calc(100% - 120px);z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
 .ml-sheet[hidden]{display:none !important}
-.ml-sheet-body{flex:1;min-height:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
-.ml-sheet-foot{flex:none;padding:10px 14px;border-top:1px solid var(--line);display:flex;justify-content:flex-end}
+.ml-sheet-body{flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.ml-sheet-foot{flex:none;padding:10px 12px;border-top:1px solid var(--line);display:flex;justify-content:flex-end}
+.ml-sheet .ml-frame{height:112px;width:min(200px,100%);aspect-ratio:auto}
+.ml-sheet label{display:flex;flex-direction:column;gap:4px;margin:0;font-size:12px;color:var(--muted)}
+.ml-sheet label:has(>input[type=checkbox]){flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:13px}
+.ml-sheet label select,.ml-sheet label input[type=range]{width:100%;max-width:100%}
+.ml-sheet .btn{align-self:flex-start}
 .ml-bggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 .ml-bgcell{border:2px solid transparent;border-radius:10px;overflow:hidden;cursor:pointer;background:#1c2430;color:#fff;min-height:68px;padding:0;text-align:center;font:inherit;font-size:12px;position:relative}
 .ml-bgcell.on{border-color:var(--accent)}
@@ -321,6 +326,7 @@ details.faq-item[open]>summary{border-bottom:1px solid var(--line)}
  .ml-caret{height:38px}
  .ml-people,.ml-chat,.ml-side{width:min(100%,320px);position:absolute;right:0;top:0;bottom:52px;z-index:4;box-shadow:var(--shadow)}
  .ml-side{width:min(100%,360px)}
+ .ml-sheet{width:min(420px,96%);top:48px;max-height:calc(100% - 108px)}
 }
 .conf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .conf-card h3{margin:0 0 4px;font-size:15px}
@@ -4076,7 +4082,7 @@ function views(){
     {k:'sprint',label:'Спринт',type:'num'},{k:'sev',label:'Серьёзность',type:'select',opts:['Critical','Major','Minor']},
     {k:'status',label:'Статус',type:'select',opts:['Открыт','Закрыт']},{k:'cause',label:'Причина',type:'select',opts:['Требования','Код','Тестирование','Интеграция','Данные','Инфраструктура']}],{newId:'id',prefix:'B-'}));
  // Retrospectives (Ретроспективы)
- setView('conferences','Конференции','Хаб комнат: быстрый вход, вкладки Комнаты/Настройки; в комнате — панель встречи и меню «Ещё».',conferencesView());
+ setView('conferences','Конференции','Хаб комнат и компактные настройки комнаты (~420px); панель встречи и меню «Ещё».',conferencesView());
  setView('daily','Дэйли (Daily Standup)','Ежедневная синхронизация: комната в приложении или ссылка на конференцию, таймер 15 минут, повестка из блокеров и задач спринта, затем записи «вчера / сегодня / блокер».',dailyView());
  setView('grooming','Груминг бэклога','Backlog Refinement: комната в приложении или ссылка на конференцию и повестка из элементов, которые ещё не готовы к спринту. Дальше — оценка, декомпозиция и Definition of Ready.',groomingView());
  setView('demo','Демо спринта','Комната спринт-ревью: видео в приложении или ссылка на конференцию, повестка из пунктов демо и решения по инкременту, запись спринта. Ниже — приёмка задач и обратная связь.',demoView());
@@ -8418,9 +8424,11 @@ const NAV=[
  {g:'Система',items:[['params','Параметры','⚙️'],['integrations','Интеграции','🔌'],['calendar','Календарь','📅'],['budget','Бюджет','💰'],['checks','Проверки данных','🧪'],['eda','EDA отчёт','🔬'],['audit','Журнал событий','🧾']]},
  {g:'Справка',items:[['faq','FAQ','❓'],['support','Support','🛟']]},
 ];
-const APP_VERSION='1.78.0';const APP_DATE='2026-12-10';
+const APP_VERSION='1.79.0';const APP_DATE='2026-12-10';
 const APP_ABOUT='Кросс-функциональная команда — это группа специалистов из разных областей (разработчиков, дизайнеров, маркетологов, аналитиков, менеджеров и других), которые объединяются для работы над одним конкретным проектом или задачей. Ключевая идея в том, чтобы собрать внутри команды всех необходимых экспертов, чтобы она могла самостоятельно пройти путь от идеи до результата, не передавая задачу последовательно из одного отдела в другой.';
 const CHANGELOG=[
+{v:'1.79.0',date:'2026-12-10',items:[
+ 'Настройки комнаты ВКС — компактная карточка ~420px по центру: меньше превью, поля не растянуты на всю ширину, чекбокс у подписи.']},
 {v:'1.78.0',date:'2026-12-10',items:[
  'Конференции: хаб с вкладками «Комнаты / Настройки», компактные карточки и политики в «Политики комнаты».',
  'Комната ВКС: панель встречи с вкладками (Встреча / Фасилитация / Сессии / Конспект); нижняя панель — основные действия + «Ещё».',
@@ -9615,7 +9623,7 @@ const TOUR=[
  {v:'daily',h:'Дэйли',p:'Комната стендапа: видео прямо в приложении или постоянная ссылка на Телемост, Dion или Zoom, таймер на 15 минут и повестка из блокеров и задач спринта. Ниже команда фиксирует, что сделано вчера, план на сегодня и что мешает.',d:8000},
  {v:'demo',h:'Демо спринта',p:'Комната спринт-ревью: ссылка на конференцию, повестка из пунктов демо и решение по инкременту. «Готово» в бэклоге само по себе приёмку не означает. Ссылка на запись хранится у спринта.',d:9000},
  {v:'retro',h:'Ретроспективы',p:'Комната ретро: ссылка на конференцию и повестка из открытых action items. Ниже — итоги спринта и процент закрытия.',d:7000},
- {v:'conferences',h:'Конференции',p:'Хаб комнат и настроек; в комнате — вкладки панели встречи, сессионные залы и меню «Ещё».',d:9000},
+ {v:'conferences',h:'Конференции',p:'Хаб комнат; компактная карточка настроек в комнате, панель встречи и «Ещё».',d:9000},
  {v:'okr',h:'OKR',p:'Цели квартала и прогресс Key Results.',d:6000},
  {v:'budget',h:'Бюджет',p:'Стоимость по ёмкости спринтов и накопленный расход относительно бюджета проекта.',d:6500},
  {v:'scope',h:'Контроль scope',p:'Лог изменений состава спринтов/релизов (scope creep): добавления, переносы и удаления с базовым срезом для сравнения.',d:7000},
