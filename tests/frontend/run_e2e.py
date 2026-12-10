@@ -1842,6 +1842,36 @@ def main():
             assert r['hotkeys'] and r['recWho'] and r['lowCpu'], 'ux: '+str(r)
         case('meetings: pin, net, chat→task, protocol, timer/blockers, UX', t_meet_layout_protocol)
 
+        def t_meet_dion_pack():
+            r = page.evaluate("""()=>{
+              const keep=JSON.stringify(ST);
+              try{
+                setPerm('editor');applyPerms();
+                AUTH.mode='server';AUTH.token='t';AUTH.user='Иванов';AUTH.username='editor';
+                ST.meetings={daily:{provider:'В приложении',url:'',host:'Иванов',wait:false,needHost:true,webinar:true,pass:'secret',passGuests:false,allowRec:true,recShare:true,rec:[],chat:[],protocol:[]}};
+                LIVE.ritual='daily';LIVE.sprint=compute().cur;LIVE.guest=false;LIVE.webinar=true;LIVE.speakers={};LIVE.pins=[];LIVE.pinId='';
+                const pol=meetPolicy('daily');
+                const need=mlNeedPass(pol)===true;
+                LIVE.passTry='wrong';const bad=mlCheckPass(pol)===false;
+                LIVE.passTry='secret';const ok=mlCheckPass(pol)===true;
+                mlPin('a');mlPin('b');mlPin('c');mlPin('d');
+                const pins4=mlPins().length===4;
+                let capped=false;try{mlPin('e');}catch(e){}
+                capped=mlPins().length===4;
+                LIVE.audioOnly=true;
+                const mixFn=typeof mlMix==='function'&&typeof mlRecAnnounce==='function'&&typeof mlEndAll==='function'&&typeof mlShowQr==='function'&&typeof mlDrawToggle==='function'&&typeof mlGrantSpeak==='function';
+                const ui=!!document.getElementById('ml_pass_row')&&!!document.getElementById('ml_qr')&&!!document.getElementById('ml_annotate')&&!!document.getElementById('ml_leave_all')&&!!document.getElementById('ml_chat_attach')&&!!document.getElementById('ml_pref_audioonly')&&!!document.getElementById('ml_set_vq')&&!!document.getElementById('ml_pip');
+                const policy=!!pol.needHost&&!!pol.webinar&&pol.pass==='secret';
+                return {need,bad,ok,pins4,capped,mixFn,ui,policy};
+              }catch(e){return {err:e.message||String(e)};}
+              finally{const n=JSON.parse(keep);Object.keys(ST).forEach(k=>delete ST[k]);Object.assign(ST,n);LIVE.pins=[];LIVE.pinId='';LIVE.webinar=false;LIVE.speakers={};LIVE.passTry='';}
+            }""")
+            assert isinstance(r, dict) and not r.get('err'), str(r)
+            assert r['need'] and r['bad'] and r['ok'], 'password: '+str(r)
+            assert r['pins4'] and r['capped'], 'pins: '+str(r)
+            assert r['mixFn'] and r['ui'] and r['policy'], 'dion ui: '+str(r)
+        case('meetings: dion pack password, pin×4, webinar UI, QR/files/audio', t_meet_dion_pack)
+
         br.close()
     httpd.shutdown()
 
