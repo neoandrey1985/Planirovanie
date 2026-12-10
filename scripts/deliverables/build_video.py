@@ -111,7 +111,7 @@ def main():
             if st["k"] in SCENES:   # демо-сцена только в браузере сборки — данные пользователя не трогаем
                 pg.evaluate(SCENES[st["k"]]); pg.evaluate(FIT_BOARD); pg.wait_for_timeout(900)
             else:
-                # В обзоре комната ритуала показана как «В приложении», а не внешняя ссылка.
+                # В обзоре комната ВКС показана как «В приложении», а не внешняя ссылка.
                 pg.evaluate("""(id)=>{if(typeof meetBag!=='function')return;
                   const key=id==='piboard'?'pi':id;
                   if(['daily','grooming','demo','retro','pi'].indexOf(key)<0)return;

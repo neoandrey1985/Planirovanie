@@ -44,7 +44,7 @@ docker compose up --build
 
 Затем открыть **http://localhost:8080**.
 
-Комнаты ритуалов («В приложении») и свои комнаты из раздела «Конференции» поднимают LiveKit: сигналинг через nginx (`/rtc`), медиа — TCP `7881` и UDP `7882`. На этой же машине в `livekit/livekit.yaml` оставьте `node_ip: 127.0.0.1`. Для коллег в сети укажите LAN-адрес хоста и тот же секрет, что `LIVEKIT_API_SECRET`.
+Комнаты ВКС («В приложении») и свои комнаты из раздела «Конференции» поднимают LiveKit: сигналинг через nginx (`/rtc`), медиа — TCP `7881` и UDP `7882`. На этой же машине в `livekit/livekit.yaml` оставьте `node_ip: 127.0.0.1`. Для коллег в сети укажите LAN-адрес хоста и тот же секрет, что `LIVEKIT_API_SECRET`.
 
 Опционально прямой доступ к сервисам: Java API — `http://localhost:8081`, Python — `http://localhost:8000`.
 
@@ -83,7 +83,7 @@ docker compose up --build
 | HEAD | `/api/state` | проба доступности / авторизации |
 | GET/POST/PUT/DELETE | `/api/tasks[/{id}]` | пример полноценного REST-ресурса поверх JPA |
 | GET | `/api/health` | статус сервиса |
-| GET | `/api/meetings/token` | JWT комнаты ритуала (наблюдатель — только просмотр) |
+| GET | `/api/meetings/token` | JWT комнаты ВКС (наблюдатель — только просмотр) |
 | POST | `/api/meetings/recordings` | загрузить запись webm (редактор) |
 | GET | `/api/meetings/recordings/{name}` | скачать запись (после входа) |
 
@@ -105,7 +105,7 @@ docker compose up --build
 | `analytics-python/` | FastAPI-сервис аналитики (SQLAlchemy) |
 | `frontend/` | UI (`index.html`) + nginx reverse-proxy |
 | `docker-compose.yml` | Оркестрация: db + api + analytics + livekit + web |
-| `livekit/livekit.yaml` | Медиасервер комнат ритуалов |
+| `livekit/livekit.yaml` | Медиасервер комнат ВКС |
 | `data/seed.json` | Исходные данные (из них генерируется Flyway-миграция) |
 | `Планирование_спринта_PRO.xlsx` | Книга-первоисточник (30 листов) |
 | `*_описание_*.docx` | Описание листов/метрик |

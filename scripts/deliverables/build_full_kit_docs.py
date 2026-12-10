@@ -229,7 +229,7 @@ def build_runbook():
     para(
         doc,
         "Сервисы docker compose: db (PostgreSQL 16, том pgdata), api (Spring Boot), "
-        "analytics (FastAPI), livekit (комнаты ритуалов), web (nginx + SPA). "
+        "analytics (FastAPI), livekit (комнаты ВКС), web (nginx + SPA). "
         "Внешняя точка входа — http://localhost:8080. Медиа LiveKit: TCP 7881 и UDP 7882. "
         "Записи webm — том recordings. Секрет LIVEKIT_API_SECRET совпадает с livekit/livekit.yaml.",
     )
@@ -469,7 +469,7 @@ def build_api():
             ["PUT/DELETE", "/api/auth/users/{username}", "Изменение / удаление (ADMIN)"],
         ],
     )
-    h(doc, "Комнаты ритуалов")
+    h(doc, "Комнаты ВКС")
     table(
         doc,
         ["Метод", "Путь", "Назначение"],
