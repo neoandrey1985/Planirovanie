@@ -1794,6 +1794,54 @@ def main():
             assert ok, 'e2ee worker missing'
         case('meetings: host queue, guest deep-link, reactions, e2ee asset', t_meet_host_guest)
 
+        def t_meet_layout_protocol():
+            r = page.evaluate("""()=>{
+              const keep=JSON.stringify(ST);
+              try{
+                setPerm('editor');applyPerms();
+                AUTH.mode='server';AUTH.token='t';AUTH.user='Иванов';AUTH.username='editor';
+                ST.meetings={daily:{provider:'В приложении',url:'',host:'Иванов',wait:false,allowRec:true,recShare:true,rec:[],chat:[],protocol:[]}};
+                ST.daily=[{id:'DL-1',sprint:compute().cur,participant:'Петрова',yesterday:'',today:'',blocker:'Ждём API'}];
+                ST.tasks=ST.tasks||[];
+                LIVE.ritual='daily';LIVE.sprint=compute().cur;LIVE.joinedAt=Date.now()-65000;LIVE.guest=false;LIVE.chats=[];
+                meetPrefs().lowCpu=true;
+                const m=document.getElementById('meetlive');m.classList.add('open');mlLobby(false);
+                const grid=document.getElementById('ml_grid');grid.innerHTML='';
+                [['p0','Иванов'],['p1','Петрова']].forEach(([id,name])=>{
+                  const el=document.createElement('div');el.className='ml-tile';el.dataset.id=id;
+                  el.innerHTML='<div class="ml-videos"></div><div class="ml-name"></div><div class="ml-micbadge">🎤</div>';
+                  el.querySelector('.ml-name').textContent=name;grid.appendChild(el);
+                  mlPaint({identity:id,name:name,videoTrackPublications:new Map(),audioTrackPublications:new Map()});
+                });
+                mlPin('p1');
+                const pinned=LIVE.pinId==='p1'&&LIVE.view==='speaker';
+                LIVE.netQ={p0:'excellent',p1:'poor'};mlNetBadge(grid.querySelector('[data-id="p1"]'),'p1');
+                const net=!!grid.querySelector('[data-id="p1"] .ml-net.poor');
+                document.getElementById('ml_agenda_btn').click();
+                mlAgendaPaint();
+                const clock=!!document.getElementById('ml_side_clock').textContent;
+                const blockers=document.getElementById('ml_blockers').innerText.indexOf('API')>=0;
+                mlChatPush('нужен отчёт','Иванов',true);
+                mlChatToTask('отчёт из чата');
+                const task=(ST.tasks||[]).some(t=>t.title==='отчёт из чата');
+                const chatSaved=(meetBag('daily').chat||[]).some(c=>+c.sprint===LIVE.sprint&&(c.lines||[]).length>=1);
+                mlWriteProtocol();
+                const proto=(meetBag('daily').protocol||[]).slice(-1)[0];
+                const hotkeys=typeof mlTestSpeaker==='function'&&!!document.getElementById('ml_test_spk')&&!!document.getElementById('ml_pref_lowcpu');
+                const rec=document.getElementById('ml_rec');mlRecBanner(true,'Иванов');
+                const recWho=!rec.hidden&&rec.textContent.indexOf('Иванов')>=0;
+                m.classList.remove('open');mlLobby(true);grid.innerHTML='';
+                return {pinned,net,clock,blockers,task,chatSaved,proto:!!(proto&&proto.durationSec>=60),hotkeys,recWho,lowCpu:meetPrefs().lowCpu===true};
+              }catch(e){return {err:e.message||String(e)};}
+              finally{const n=JSON.parse(keep);Object.keys(ST).forEach(k=>delete ST[k]);Object.assign(ST,n);LIVE.pinId='';LIVE.netQ={};LIVE.chats=[];}
+            }""")
+            assert isinstance(r, dict) and not r.get('err'), str(r)
+            assert r['pinned'] and r['net'], 'pin/net: '+str(r)
+            assert r['clock'] and r['blockers'], 'agenda/blockers: '+str(r)
+            assert r['task'] and r['chatSaved'] and r['proto'], 'chat/protocol: '+str(r)
+            assert r['hotkeys'] and r['recWho'] and r['lowCpu'], 'ux: '+str(r)
+        case('meetings: pin, net, chat→task, protocol, timer/blockers, UX', t_meet_layout_protocol)
+
         br.close()
     httpd.shutdown()
 
