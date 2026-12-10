@@ -1640,18 +1640,22 @@ def main():
               document.getElementById('ml_people_btn').click();
               const people=!document.getElementById('ml_people').hidden;
               const rows=document.querySelectorAll('#ml_plist .ml-prow').length;
-              const btn=document.getElementById('ml_people_btn').textContent;
+              const btn=document.getElementById('ml_people_btn').getAttribute('aria-label')||'';
+              const badge=document.getElementById('ml_people_badge').textContent;
               const link=!!document.getElementById('ml_link');
+              const chatBtn=!!document.getElementById('ml_chat_btn');
+              const settings=!!document.getElementById('ml_settings');
               const daily=!!document.querySelector('#v_daily .meet-room [data-meet-clock]');
               grid.innerHTML='';film.innerHTML='';
               document.getElementById('ml_people').hidden=true;
               mlLobby(true);m.classList.remove('open');
-              return {label, off, pagesHidden, speaker, main, strip, people, rows, btn, link, daily};
+              return {label, off, pagesHidden, speaker, main, strip, people, rows, btn, badge, link, chatBtn, settings, daily};
             }""")
             assert isinstance(r, dict), str(r)
             assert r['off']>0 and '/' in r['label'] and not r['pagesHidden'], 'gallery pages: '+str(r)
             assert r['speaker'] and r['main']==1 and r['strip']==29, 'speaker strip: '+str(r)
-            assert r['people'] and r['rows']==30 and '30' in r['btn'] and r['link'], 'roster: '+str(r)
+            assert r['people'] and r['rows']==30 and '30' in r['btn'] and r['badge']=='30' and r['link'], 'roster: '+str(r)
+            assert r['chatBtn'] and r['settings'], 'zoom chrome missing: '+str(r)
             views = page.evaluate("""()=>{views();activate('daily');
               return {clock:!!document.querySelector('#v_daily [data-meet-clock]'), agenda:!!document.querySelector('#v_daily .meet-agenda')};}""")
             assert views['clock'] and views['agenda'], 'ceremony timer stayed on the page: '+str(views)
@@ -1663,9 +1667,9 @@ def main():
               views();activate('conferences');
               const v=document.getElementById('v_conferences');
               const zoom=v.querySelector('input[type=range]');
-              const bg=[...v.querySelectorAll('select')].find(s=>[...s.options].some(o=>o.value==='lake'));
+              const cell=v.querySelector('.ml-bggrid [data-bg="lake"]');
               zoom.value='130';zoom.dispatchEvent(new Event('input'));
-              bg.value='lake';bg.dispatchEvent(new Event('change'));
+              cell.click();
               const saved=meetPrefs().zoom===130&&meetPrefs().bg==='lake';
               const src=document.createElement('canvas');src.width=160;src.height=90;
               const sx=src.getContext('2d');
@@ -1696,21 +1700,51 @@ def main():
               LIVE.lookMask=null;meetPrefs().zoom=100;meetPrefs().bg='none';
               const frame=document.getElementById('ml_frame');
               const lobbyOpts=[...document.getElementById('ml_pref_bg').options].map(o=>o.value);
-              const opts=[...bg.options].map(o=>o.value);
+              const gridOpts=[...document.querySelectorAll('#ml_lobby_bg [data-bg]')].map(b=>b.getAttribute('data-bg'));
+              const confOpts=[...v.querySelectorAll('.ml-bggrid [data-bg]')].map(b=>b.getAttribute('data-bg'));
               const files=await Promise.all(['vendor/mediapipe/vision_bundle.mjs','vendor/mediapipe/selfie_segmenter.tflite','vendor/mediapipe/wasm/vision_wasm_internal.wasm','vendor/backgrounds/bg-office.jpg','vendor/backgrounds/bg-meet.jpg'].map(async u=>{const resp=await fetch(u);return resp.ok;}));
               return {saved, raw:[rawC[0],rawC[1],rawC[2],rawM[0],rawM[1],rawM[2]],
                 corner:[corner[0],corner[1],corner[2]], mid:[mid[0],mid[1],mid[2]],
-                edge, kept, frame:!!frame, opts, lobbyOpts, files:files.every(Boolean)};
+                edge, kept, frame:!!frame, lobbyOpts, gridOpts, confOpts, files:files.every(Boolean)};
             }""")
             assert isinstance(r, dict) and not r.get('err'), str(r)
             assert r['saved'] and r['frame'] and r['files'], str(r)
-            assert r['opts']==r['lobbyOpts']==['none','blur','lake','hills','shore','field','office','modern','classic','meet'], str(r)
+            assert r['lobbyOpts']==r['gridOpts']==r['confOpts']==['none','blur','lake','hills','shore','field','office','modern','classic','meet'], str(r)
             assert min(r['raw'][0],r['raw'][1],r['raw'][2])>180 and abs(r['raw'][0]-r['raw'][2])<20, 'camera wall stays original without a mask: '+str(r)
             assert r['raw'][3]>140 and r['raw'][3]>r['raw'][5], 'face stays camera pixels: '+str(r)
             assert r['corner'][2]>r['corner'][0]+12, 'mask replaces only the background: '+str(r)
             assert r['mid'][0]>140 and r['mid'][0]>r['mid'][2]+40, 'person pixels stay: '+str(r)
             assert r['edge']==[10,20,30,0] and r['kept']==[10,20,30,255], 'mask keeps rgb: '+str(r)
         case('meetings: camera pixels stay, picture background uses the mask', t_preview_look)
+
+        def t_zoom_chrome():
+            r = page.evaluate("""()=>{
+              const m=document.getElementById('meetlive');
+              m.classList.add('open');mlLobby(false);
+              document.getElementById('ml_settings').click();
+              const sheet=!document.getElementById('ml_settings_panel').hidden;
+              const cells=document.querySelectorAll('#ml_set_bg [data-bg]').length;
+              document.getElementById('ml_set_bg').querySelector('[data-bg="blur"]').click();
+              const bg=meetPrefs().bg;
+              document.getElementById('ml_settings_close').click();
+              const closed=document.getElementById('ml_settings_panel').hidden;
+              document.getElementById('ml_chat_btn').click();
+              const chat=!document.getElementById('ml_chat').hidden;
+              LIVE.chats=[];mlChatPush('привет','Тест',true);mlChatRender();
+              const rows=document.querySelectorAll('#ml_chat_log .ml-chat-row').length;
+              document.getElementById('ml_mic_menu').click();
+              const pop=!document.getElementById('ml_devpop').hidden && document.getElementById('ml_devpop').dataset.kind==='mic';
+              const noise=!!document.getElementById('ml_pref_noise');
+              const ico=document.getElementById('ml_mic').classList.contains('ml-ico');
+              meetPrefs().bg='none';
+              document.getElementById('ml_chat').hidden=true;document.getElementById('ml_devpop').hidden=true;
+              mlLobby(true);m.classList.remove('open');
+              return {sheet, cells, bg, closed, chat, rows, pop, noise, ico};
+            }""")
+            assert isinstance(r, dict), str(r)
+            assert r['sheet'] and r['closed'] and r['cells']==10 and r['bg']=='blur', 'settings/bg: '+str(r)
+            assert r['chat'] and r['rows']==1 and r['pop'] and r['noise'] and r['ico'], 'chat/devices: '+str(r)
+        case('meetings: zoom-like bar, settings grid, chat and device menu', t_zoom_chrome)
 
         br.close()
     httpd.shutdown()
