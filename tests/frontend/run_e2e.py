@@ -1557,32 +1557,37 @@ def main():
             r = page.evaluate("""()=>{const keep=JSON.stringify(ST);
              try{
               setPerm('editor');applyPerms();
-              ST.rooms=[];ST.meetPrefs={micOn:false,camOn:true,mirror:true,camId:'',micId:''};
+              ST.rooms=[];ST.meetPrefs={micOn:false,camOn:true,mirror:true,camId:'',micId:'',zoom:100,bg:'none'};
+              try{sessionStorage.setItem('confHubTab','rooms');}catch(e){}
               views();activate('conferences');
               const v=document.getElementById('v_conferences');
+              const hub=!!v.querySelector('.conf-hub')&&!!v.querySelector('[data-conf-tab="rooms"]')&&!!v.querySelector('[data-conf-tab="settings"]');
               const titles=[...v.querySelectorAll('.ctitle')].map(x=>x.textContent);
               v.querySelector('[data-conf-title]').value='С заказчиком';
               v.querySelector('[data-conf-mode]').value='saved';
               v.querySelector('[data-conf-create]').click();
               const saved=(ST.rooms||[]).filter(x=>x.mode==='saved');
-              v.querySelector('[data-conf-title]').value='Сейчас';
-              v.querySelector('[data-conf-mode]').value='instant';
-              v.querySelector('[data-conf-create]').click();
+              const v2=document.getElementById('v_conferences');
+              v2.querySelector('[data-conf-title]').value='Сейчас';
+              v2.querySelector('[data-conf-mode]').value='instant';
+              v2.querySelector('[data-conf-create]').click();
               const instant=(ST.rooms||[]).filter(x=>x.mode==='instant'&&x.exp>Date.now());
-              const rituals=v.querySelectorAll('.conf-card').length;
-              const mic=[...v.querySelectorAll('label')].some(l=>l.textContent.indexOf('микрофоном')>=0);
-              const daily=document.querySelector('#v_daily .meet-room');
+              const v3=document.getElementById('v_conferences');
+              const rituals=v3.querySelectorAll('.conf-card').length;
+              const pol=!!v3.querySelector('.conf-pol summary');
+              v3.querySelector('[data-conf-tab="settings"]').click();
+              const mic=[...v3.querySelectorAll('label')].some(l=>l.textContent.indexOf('микрофоном')>=0);
               views();activate('daily');
               const still=!!document.querySelector('#v_daily .meet-room');
-              const btns=['ml_mic','ml_cam','ml_record','ml_enter','ml_rec'].map(id=>!!document.getElementById(id));
-              return {titles, saved:saved.length===1&&saved[0].title==='С заказчиком'&&/^c[a-z0-9]{4,24}$/.test(saved[0].id),
-                instant:instant.length===1, rituals:rituals>=7, mic, still, btns, prefs:ST.meetPrefs.micOn===false};
+              const btns=['ml_mic','ml_cam','ml_record','ml_enter','ml_rec','ml_more'].map(id=>!!document.getElementById(id));
+              return {hub, titles, saved:saved.length===1&&saved[0].title==='С заказчиком'&&/^c[a-z0-9]{4,24}$/.test(saved[0].id),
+                instant:instant.length===1, rituals:rituals>=7, pol, mic, still, btns, prefs:ST.meetPrefs.micOn===false};
              }catch(e){return {err:e.message};}
              finally{const n=JSON.parse(keep);Object.keys(ST).forEach(k=>delete ST[k]);Object.assign(ST,n);setPerm('editor');applyPerms();views();activate('dash');}}""")
             assert isinstance(r, dict) and not r.get('err'), str(r)
-            assert r['titles'][0]=='Настройки входа' and 'ВКС' in r['titles'] and 'Сохранённые комнаты' in r['titles'] and 'Сейчас' in r['titles'], str(r)
-            assert r['saved'] and r['instant'] and r['rituals'] and r['mic'] and r['still'] and r['prefs'], str(r)
-            assert r['btns']==[True,True,True,True,True], str(r)
+            assert r['hub'] and 'ВКС' in r['titles'] and 'Сохранённые комнаты' in r['titles'] and 'Сейчас' in r['titles'], str(r)
+            assert r['saved'] and r['instant'] and r['rituals'] and r['pol'] and r['mic'] and r['still'] and r['prefs'], str(r)
+            assert r['btns']==[True,True,True,True,True,True], str(r)
         case('meetings: conferences section, own rooms, device prefs', t_conferences)
 
         def t_lobby_buttons():
@@ -1664,8 +1669,10 @@ def main():
         def t_preview_look():
             r = page.evaluate("""async()=>{
               setPerm('editor');applyPerms();
+              try{sessionStorage.setItem('confHubTab','settings');}catch(e){}
               views();activate('conferences');
               const v=document.getElementById('v_conferences');
+              const setTab=v.querySelector('[data-conf-tab="settings"]');if(setTab)setTab.click();
               const zoom=v.querySelector('input[type=range]');
               const cell=v.querySelector('.ml-bggrid [data-bg="lake"]');
               zoom.value='130';zoom.dispatchEvent(new Event('input'));
@@ -1960,6 +1967,44 @@ def main():
             assert r['acts'] >= 1 and r['protoOk'], 'transcript: '+str(r)
             assert r['hasSched'] and r['schVal'] and r['upcoming'] and r['remindFn'], 'schedule: '+str(r)
         case('meetings: breakout rooms, transcript→protocol, schedule+reminders', t_meet_breakout_transcript_schedule)
+
+        def t_meet_conf_ergonomics():
+            r = page.evaluate("""()=>{
+              try{
+                setPerm('editor');applyPerms();
+                try{sessionStorage.setItem('confHubTab','rooms');}catch(e){}
+                views();activate('conferences');
+                const v=document.getElementById('v_conferences');
+                const hubTabs=!!v.querySelector('[data-conf-tab="rooms"].on')&&!!v.querySelector('[data-conf-tab="settings"]');
+                const joinFirst=!!v.querySelector('.conf-card .btn.primary');
+                const polClosed=!v.querySelector('.conf-pol[open]');
+                v.querySelector('[data-conf-tab="settings"]').click();
+                const settingsOn=v.querySelector('[data-conf-tab="settings"]').classList.contains('on')&&!v.querySelector('[data-conf-pane="settings"]').hidden;
+                const m=document.getElementById('meetlive');m.classList.add('open');mlLobby(false);
+                document.getElementById('ml_side').hidden=true;document.getElementById('ml_agenda_btn').setAttribute('aria-expanded','false');
+                const panelLab=(document.getElementById('ml_agenda_btn').getAttribute('aria-label')||'')==='Панель встречи';
+                document.getElementById('ml_agenda_btn').click();
+                const side=!document.getElementById('ml_side').hidden;
+                mlSideTab('bo');
+                const boVisible=!document.querySelector('[data-side-pane="bo"]').hidden&&document.querySelector('[data-side-pane="meet"]').hidden;
+                mlSideTab('tr');
+                const trVisible=!document.querySelector('[data-side-pane="tr"]').hidden;
+                document.getElementById('ml_more').click();
+                const more=!document.getElementById('ml_morepop').hidden;
+                document.getElementById('ml_settings').click();
+                const sheet=!document.getElementById('ml_settings_panel').hidden;
+                const setTabs=!!document.querySelector('#ml_set_tabs [data-set-tab="dev"].on');
+                mlSetSheetTab('bg');
+                const bgPane=!document.querySelector('[data-set-pane="bg"]').hidden;
+                mlClosePops();document.getElementById('ml_side').hidden=true;m.classList.remove('open');mlLobby(true);
+                return {hubTabs,joinFirst,polClosed,settingsOn,panelLab,side,boVisible,trVisible,more,sheet,setTabs,bgPane};
+              }catch(e){return {err:e.message||String(e)};}
+            }""")
+            assert isinstance(r, dict) and not r.get('err'), str(r)
+            assert r['hubTabs'] and r['joinFirst'] and r['polClosed'] and r['settingsOn'], 'hub: '+str(r)
+            assert r['panelLab'] and r['side'] and r['boVisible'] and r['trVisible'], 'side: '+str(r)
+            assert r['more'] and r['sheet'] and r['setTabs'] and r['bgPane'], 'chrome: '+str(r)
+        case('meetings: conferences hub tabs + room panel/more/settings ergonomics', t_meet_conf_ergonomics)
 
         br.close()
     httpd.shutdown()
