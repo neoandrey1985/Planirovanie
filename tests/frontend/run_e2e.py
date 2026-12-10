@@ -1872,6 +1872,48 @@ def main():
             assert r['mixFn'] and r['ui'] and r['policy'], 'dion ui: '+str(r)
         case('meetings: dion pack password, pin×4, webinar UI, QR/files/audio', t_meet_dion_pack)
 
+        def t_meet_cohost_polls_obs():
+            r = page.evaluate("""()=>{
+              const keep=JSON.stringify(ST);
+              try{
+                setPerm('editor');applyPerms();
+                AUTH.mode='server';AUTH.token='t';AUTH.user='Иванов';AUTH.username='editor';
+                ST.meetings={daily:{provider:'В приложении',url:'',host:'Иванов',allowRec:true,rec:[],chat:[],protocol:[]}};
+                ST.decisions=ST.decisions||[];
+                LIVE.ritual='daily';LIVE.sprint=compute().cur;LIVE.guest=false;LIVE.canAdmin=true;LIVE.cohosts={};LIVE.poll=null;LIVE.polls=[];LIVE.evtLog=[];
+                LIVE.room={localParticipant:{identity:'editor',name:'Иванов'},remoteParticipants:new Map()};
+                const host=mlIsHostNow()===true;
+                mlSetCohost('p2',true);
+                const co=!!LIVE.cohosts.p2;
+                LIVE.canAdmin=false;LIVE.cohosts={editor:true};
+                const mod=mlIsModNow()===true;
+                LIVE.canAdmin=true;LIVE.cohosts={};
+                mlEvt('join','Иванов');mlEvt('leave','Петрова');
+                const logN=(LIVE.evtLog||[]).length>=2;
+                document.getElementById('ml_side').hidden=false;
+                mlPollPaint();
+                const qEl=document.getElementById('ml_poll_q');const oEl=document.getElementById('ml_poll_o');
+                if(qEl)qEl.value='Берём в спринт?';if(oEl)oEl.value='Да;Нет;Позже';
+                mlPollStart();
+                const started=!!(LIVE.poll&&LIVE.poll.opts&&LIVE.poll.opts.length===3);
+                if(LIVE.poll)LIVE.poll.votes={editor:0,p2:0,p3:1};
+                mlPollClose();
+                const closed=!LIVE.poll&&(LIVE.polls||[]).length>=1;
+                const decision=(ST.decisions||[]).some(d=>/Берём в спринт/.test(d.title||''));
+                LIVE.protocolSaved=false;LIVE.joinedAt=Date.now()-120000;mlWriteProtocol();
+                const proto=(meetBag('daily').protocol||[]).slice(-1)[0];
+                const protoOk=!!(proto&&(proto.polls||[]).length&&(proto.log||[]).length);
+                const ui=typeof mlConnBanner==='function'&&!!document.getElementById('ml_conn')&&!!document.getElementById('ml_poll')&&!!document.getElementById('ml_evtlog');
+                return {host,co,mod,logN,started,closed,decision,protoOk,ui,hasQ:!!qEl};
+              }catch(e){return {err:e.message||String(e)};}
+              finally{const n=JSON.parse(keep);Object.keys(ST).forEach(k=>delete ST[k]);Object.assign(ST,n);LIVE.cohosts={};LIVE.poll=null;LIVE.polls=[];LIVE.evtLog=[];LIVE.room=null;LIVE.canAdmin=false;}
+            }""")
+            assert isinstance(r, dict) and not r.get('err'), str(r)
+            assert r['host'] and r['co'] and r['mod'], 'cohost: '+str(r)
+            assert r['logN'] and r['started'] and r['closed'] and r['decision'], 'poll: '+str(r)
+            assert r['protoOk'] and r['ui'], 'obs: '+str(r)
+        case('meetings: cohost, polls→decisions/protocol, join log, reconnect UI', t_meet_cohost_polls_obs)
+
         br.close()
     httpd.shutdown()
 

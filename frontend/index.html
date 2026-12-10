@@ -263,6 +263,12 @@ details.faq-item[open]>summary{border-bottom:1px solid var(--line)}
 .ml-frame.mirror canvas{transform:scaleX(-1)}
 .ml-wait{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;background:var(--warn-bg);border-bottom:1px solid var(--line)}
 .ml-wait[hidden]{display:none !important}
+.ml-conn{padding:8px 14px;background:#fff3cd;border-bottom:1px solid var(--line);font-size:13px}
+.ml-conn[hidden]{display:none !important}
+.ml-conn.bad{background:#fdecea;color:#8a1f11}
+.ml-poll{padding:0 12px 10px}
+.ml-poll .btn{margin:2px 4px 2px 0}
+.ml-log{max-height:90px;overflow:auto;padding:0 12px 8px;font-size:12px;color:var(--muted)}
 .ml-knock{display:inline-flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:13px}
 .ml-side{width:min(280px,42vw);flex:none;background:var(--panel);color:var(--ink);overflow:auto;border-left:1px solid var(--line);display:flex;flex-direction:column}
 .ml-side[hidden]{display:none !important}
@@ -965,6 +971,7 @@ body.ro .depc button,body.ro .depm select{display:none}
   <div class="mrow"><button type="button" class="btn primary" id="ml_enter">Войти</button><button type="button" class="btn" id="ml_lobby_cancel">Отмена</button></div>
  </div>
  <div class="ml-wait" id="ml_wait" hidden></div>
+ <div class="ml-conn" id="ml_conn" hidden>Соединение…</div>
  <div class="ml-stage" id="ml_stage" hidden>
   <div class="ml-main">
    <button type="button" class="ml-page prev" id="ml_page_prev" hidden aria-label="Предыдущая страница">‹</button>
@@ -994,6 +1001,10 @@ body.ro .depc button,body.ro .depm select{display:none}
    <p class="ctitle" style="padding:0 12px;margin:10px 0 4px">Блокеры</p>
    <ul class="meet-agenda" id="ml_blockers"></ul>
    <p class="mnote" id="ml_blockers_empty" style="padding:0 12px">Нет открытых блокеров.</p>
+   <p class="ctitle" style="padding:0 12px;margin:10px 0 4px">Опрос</p>
+   <div class="ml-poll" id="ml_poll"></div>
+   <p class="ctitle" style="padding:0 12px;margin:10px 0 4px">Журнал</p>
+   <div class="ml-log" id="ml_evtlog"></div>
   </aside>
   <aside class="ml-chat" id="ml_chat" hidden>
    <h4>Чат</h4>
@@ -4011,7 +4022,7 @@ function views(){
     {k:'sprint',label:'Спринт',type:'num'},{k:'sev',label:'Серьёзность',type:'select',opts:['Critical','Major','Minor']},
     {k:'status',label:'Статус',type:'select',opts:['Открыт','Закрыт']},{k:'cause',label:'Причина',type:'select',opts:['Требования','Код','Тестирование','Интеграция','Данные','Инфраструктура']}],{newId:'id',prefix:'B-'}));
  // Retrospectives (Ретроспективы)
- setView('conferences','Конференции','Комнаты ВКС: пароль и вебинар, pin×4 и PiP, аннотации, файлы в чате, запись только звука, QR и «завершить для всех».',conferencesView());
+ setView('conferences','Конференции','Комнаты ВКС: соведущий, опросы→протокол, журнал входов, реконнект и подсказка при слабой сети.',conferencesView());
  setView('daily','Дэйли (Daily Standup)','Ежедневная синхронизация: комната в приложении или ссылка на конференцию, таймер 15 минут, повестка из блокеров и задач спринта, затем записи «вчера / сегодня / блокер».',dailyView());
  setView('grooming','Груминг бэклога','Backlog Refinement: комната в приложении или ссылка на конференцию и повестка из элементов, которые ещё не готовы к спринту. Дальше — оценка, декомпозиция и Definition of Ready.',groomingView());
  setView('demo','Демо спринта','Комната спринт-ревью: видео в приложении или ссылка на конференцию, повестка из пунктов демо и решения по инкременту, запись спринта. Ниже — приёмка задач и обратная связь.',demoView());
@@ -6483,7 +6494,7 @@ const ML_BG={none:'Без фона',blur:'Размытие',lake:'Озеро у�
 const ML_BG_SRC={lake:'vendor/backgrounds/bg-lake.jpg',hills:'vendor/backgrounds/bg-hills.jpg',shore:'vendor/backgrounds/bg-shore.jpg',field:'vendor/backgrounds/bg-field.jpg',office:'vendor/backgrounds/bg-office.jpg',modern:'vendor/backgrounds/bg-modern.jpg',classic:'vendor/backgrounds/bg-classic.jpg',meet:'vendor/backgrounds/bg-meet.jpg'};
 const MEET_PROV=['В приложении','Телемост','Dion','Zoom','Своя ссылка'];
 const MEET_LOCAL='В приложении';
-var LIVE={room:null,rec:null,chunks:[],on:false,raf:0,ritual:'',sprint:1,canPublish:false,canAdmin:false,preview:null,hold:false,reconnecting:false,allowRec:true,recShare:true,host:'',micDenied:false,camDenied:false,knocks:[],view:'gallery',page:0,speakerId:'',guest:false,guestName:'',hand:false,hands:{},e2ee:false,pinId:'',pins:[],netQ:{},joinedAt:0,recBy:'',protocolSaved:false,webinar:false,speakers:{},audioOnly:false,videoQ:'high',passOk:false,drawOn:false};
+var LIVE={room:null,rec:null,chunks:[],on:false,raf:0,ritual:'',sprint:1,canPublish:false,canAdmin:false,preview:null,hold:false,reconnecting:false,allowRec:true,recShare:true,host:'',micDenied:false,camDenied:false,knocks:[],view:'gallery',page:0,speakerId:'',guest:false,guestName:'',hand:false,hands:{},e2ee:false,pinId:'',pins:[],netQ:{},joinedAt:0,recBy:'',protocolSaved:false,webinar:false,speakers:{},audioOnly:false,videoQ:'high',passOk:false,drawOn:false,cohosts:{},poll:null,polls:[],evtLog:[],netTipAt:0};
 var ML_SEG=null,ML_SEG_P=null,ML_SEG_AT=0;
 var MEET_RUN={id:'',left:0,total:0,timer:0};
 function meetSprint(){try{const c=compute();return c&&c.cur?c.cur:1;}catch(e){return 1;}}
@@ -6611,10 +6622,10 @@ function mlUpdatePip(){const box=document.getElementById('ml_pip');const v=docum
  const camPub=p&&[...p.videoTrackPublications.values()].find(x=>x.source!=='screen_share'&&x.track&&!x.isMuted);
  if(share&&camPub&&camPub.track){box.hidden=false;try{camPub.track.attach(v);}catch(e){}v.classList.toggle('mirror',!!meetPrefs().mirror);}
  else{box.hidden=true;try{v.srcObject=null;}catch(e){}}}
-function mlCanPublishNow(){if(!LIVE.webinar)return !!LIVE.canPublish&&!LIVE.hold;if(mlIsHostNow())return true;const me=LIVE.room&&LIVE.room.localParticipant&&LIVE.room.localParticipant.identity;return !!(LIVE.speakers&&LIVE.speakers[me]);}
-function mlApplyWebinarMedia(){const p=LIVE.room&&LIVE.room.localParticipant;if(!p||!LIVE.webinar||mlIsHostNow())return;
+function mlCanPublishNow(){if(!LIVE.webinar)return !!LIVE.canPublish&&!LIVE.hold;if(mlIsModNow())return true;const me=LIVE.room&&LIVE.room.localParticipant&&LIVE.room.localParticipant.identity;return !!(LIVE.speakers&&LIVE.speakers[me]);}
+function mlApplyWebinarMedia(){const p=LIVE.room&&LIVE.room.localParticipant;if(!p||!LIVE.webinar||mlIsModNow())return;
  if(!mlCanPublishNow()){p.setMicrophoneEnabled(false).catch(()=>{});p.setCameraEnabled(false).catch(()=>{});p.setScreenShareEnabled(false).catch(()=>{});mlSyncLocal();}}
-function mlGrantSpeak(id,on){if(!mlIsHostNow())return;if(on)LIVE.speakers[id]=true;else delete LIVE.speakers[id];mlSend({t:'speak',id:id,on:!!on});mlRoster();}
+function mlGrantSpeak(id,on){if(!mlIsModNow())return;if(on)LIVE.speakers[id]=true;else delete LIVE.speakers[id];mlSend({t:'speak',id:id,on:!!on});mlRoster();}
 async function mlEndAll(){mlSend({t:'end'});await liveLeave();}
 function mlShowQr(){const pop=document.getElementById('ml_qrpop');const img=document.getElementById('ml_qr_img');const lab=document.getElementById('ml_qr_lab');
  const link=mlMeetLink(LIVE.ritual||'daily');if(lab)lab.textContent=link;if(img)img.src='https://api.qrserver.com/v1/create-qr-code/?size=160x160&data='+encodeURIComponent(link);
@@ -6842,25 +6853,28 @@ function mlRoster(){const tiles=mlOrdered();const n=tiles.length;const btn=docum
  if(badge){badge.hidden=!n;badge.textContent=n?String(n):'';}
  if(count)count.textContent=n?String(n):'';
  if(!box||document.getElementById('ml_people').hidden)return;
- const host=mlIsHostNow();
+ const host=mlIsHostNow();const mod=mlIsModNow();
  const me=LIVE.room&&LIVE.room.localParticipant&&LIVE.room.localParticipant.identity;
  const knock=id=>LIVE.knocks.find(k=>k.id===id);
  box.innerHTML=tiles.map(t=>{const name=(t.querySelector('.ml-name')||{}).textContent||t.dataset.id;const mic=(t.querySelector('.ml-micbadge')||{}).textContent||'';
   const cam=t.querySelector('.ml-videos video:not([data-src="screen_share"])')?'Камера':'Без камеры';
   const k=knock(t.dataset.id);const hand=LIVE.hands&&LIVE.hands[t.dataset.id]?' · ✋':'';
   let acts='';
-  if(k&&host)acts+='<button type="button" class="btn" data-admit="'+esc(t.dataset.id)+'">Впустить</button><button type="button" class="btn" data-deny="'+esc(t.dataset.id)+'">Отклонить</button>';
+  if(k&&mod)acts+='<button type="button" class="btn" data-admit="'+esc(t.dataset.id)+'">Впустить</button><button type="button" class="btn" data-deny="'+esc(t.dataset.id)+'">Отклонить</button>';
   acts+='<button type="button" class="btn" data-pin="'+esc(t.dataset.id)+'">'+(mlIsPinned(t.dataset.id)?'Открепить':'Закрепить')+'</button>';
-  if(host&&LIVE.webinar&&t.dataset.id!==me)acts+='<button type="button" class="btn" data-speak="'+(LIVE.speakers[t.dataset.id]?'0':'1')+'" data-id="'+esc(t.dataset.id)+'">'+(LIVE.speakers[t.dataset.id]?'Забрать слово':'Дать слово')+'</button>';
-  if(host&&t.dataset.id!==me)acts+='<div class="ml-hostbtns"><button type="button" class="btn" data-hcmd="mute" data-id="'+esc(t.dataset.id)+'">Мик</button>'
+  if(mod&&LIVE.webinar&&t.dataset.id!==me)acts+='<button type="button" class="btn" data-speak="'+(LIVE.speakers[t.dataset.id]?'0':'1')+'" data-id="'+esc(t.dataset.id)+'">'+(LIVE.speakers[t.dataset.id]?'Забрать слово':'Дать слово')+'</button>';
+  if(host&&t.dataset.id!==me)acts+='<button type="button" class="btn" data-cohost="'+(LIVE.cohosts[t.dataset.id]?'0':'1')+'" data-id="'+esc(t.dataset.id)+'">'+(LIVE.cohosts[t.dataset.id]?'Снять соведущего':'Соведущий')+'</button>';
+  if(mod&&t.dataset.id!==me)acts+='<div class="ml-hostbtns"><button type="button" class="btn" data-hcmd="mute" data-id="'+esc(t.dataset.id)+'">Мик</button>'
    +'<button type="button" class="btn" data-hcmd="camoff" data-id="'+esc(t.dataset.id)+'">Кам</button>'
-   +'<button type="button" class="btn" data-hcmd="kick" data-id="'+esc(t.dataset.id)+'">Исключить</button></div>';
+   +(host?'<button type="button" class="btn" data-hcmd="kick" data-id="'+esc(t.dataset.id)+'">Исключить</button>':'')+'</div>';
   const net=LIVE.netQ&&LIVE.netQ[t.dataset.id]?(' · '+LIVE.netQ[t.dataset.id]):'';
   const sp=LIVE.webinar&&LIVE.speakers[t.dataset.id]?' · слово':'';
-  return '<div class="ml-prow" style="flex-wrap:wrap"><span>'+esc(name)+(k?' · ждёт':'')+hand+sp+net+'</span><span style="flex:none">'+esc(mic)+'</span><span style="flex:none">'+cam+'</span>'+acts+'</div>';}).join('')||'<p class="mnote" style="padding:8px 12px">Пока никого</p>';
- if(host){const bar=document.createElement('div');bar.className='ml-hostbtns';bar.style.padding='8px 12px';
+  const ch=LIVE.cohosts[t.dataset.id]?' · соведущий':'';
+  return '<div class="ml-prow" style="flex-wrap:wrap"><span>'+esc(name)+(k?' · ждёт':'')+hand+sp+ch+net+'</span><span style="flex:none">'+esc(mic)+'</span><span style="flex:none">'+cam+'</span>'+acts+'</div>';}).join('')||'<p class="mnote" style="padding:8px 12px">Пока никого</p>';
+ if(mod){const bar=document.createElement('div');bar.className='ml-hostbtns';bar.style.padding='8px 12px';
   bar.innerHTML='<button type="button" class="btn" data-hcmd="muteall">Выключить всем микрофоны</button>'
-   +(LIVE.webinar?'<span class="mnote">Режим вебинара</span>':'');
+   +(LIVE.webinar?'<span class="mnote">Режим вебинара</span>':'')
+   +(mlIsCohostNow()?'<span class="mnote">Вы соведущий</span>':'');
   box.appendChild(bar);}}
 function mlSetView(mode){LIVE.view=mode==='speaker'?'speaker':'gallery';LIVE.page=0;
  const g=document.getElementById('ml_view_gallery');const s=document.getElementById('ml_view_speaker');
@@ -6895,15 +6909,56 @@ function mlTokenQuery(id,hold){const q=MEET_META[id]?'ritual='+encodeURIComponen
  const name=(LIVE.guestName||'').trim();if(name)s+='&name='+encodeURIComponent(name);
  return s;}
 function mlIsHostNow(){return !!LIVE.canAdmin||meetIsHost(meetPolicy(LIVE.ritual));}
+function mlMeId(){return LIVE.room&&LIVE.room.localParticipant&&LIVE.room.localParticipant.identity;}
+function mlIsCohostNow(){const me=mlMeId();return !!(me&&LIVE.cohosts&&LIVE.cohosts[me]);}
+function mlIsModNow(){return mlIsHostNow()||mlIsCohostNow();}
 function mlSend(obj){if(!LIVE.room)return;try{LIVE.room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(obj)),{reliable:true});}catch(e){}}
+function mlEvt(kind,who){if(!LIVE.evtLog)LIVE.evtLog=[];LIVE.evtLog.push({at:Date.now(),kind:kind,who:who||''});if(LIVE.evtLog.length>80)LIVE.evtLog=LIVE.evtLog.slice(-80);mlEvtPaint();}
+function mlEvtPaint(){const box=document.getElementById('ml_evtlog');if(!box)return;
+ const fmt=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');};
+ const lab={join:'вошёл',leave:'вышел',cohost:'соведущий',poll:'опрос',vote:'голос',poor:'слабая сеть',rec:'запись'};
+ box.innerHTML=(LIVE.evtLog||[]).slice(-12).reverse().map(e=>'<div>'+esc(fmt(e.at))+' · '+esc(lab[e.kind]||e.kind)+' · '+esc(e.who||'')+'</div>').join('')||'<div>Пока пусто</div>';}
+function mlConnBanner(state,text){const el=document.getElementById('ml_conn');if(!el)return;
+ if(!state){el.hidden=true;el.classList.remove('bad');el.textContent='';return;}
+ el.hidden=false;el.classList.toggle('bad',state==='bad');el.textContent=text||(state==='bad'?'Проблемы со связью':'Переподключение…');}
 function mlKnockRender(){const box=document.getElementById('ml_wait');
  if(box){
-  if(!mlIsHostNow()||!LIVE.knocks.length){box.hidden=true;box.innerHTML='';}
+  if(!mlIsModNow()||!LIVE.knocks.length){box.hidden=true;box.innerHTML='';}
   else{box.hidden=false;box.innerHTML=LIVE.knocks.map(k=>'<div class="ml-knock"><span>'+esc(k.name||k.id)+' · ждёт</span>'
    +'<button type="button" class="btn primary" data-admit="'+esc(k.id)+'">Впустить</button>'
    +'<button type="button" class="btn" data-deny="'+esc(k.id)+'">Отклонить</button></div>').join('');}
  }
  mlRoster();}
+function mlSetCohost(id,on){if(!mlIsHostNow()||!id)return;if(on)LIVE.cohosts[id]=true;else delete LIVE.cohosts[id];mlSend({t:'cohost',id:id,on:!!on});mlEvt('cohost',(on?'+ ':'− ')+id);mlRoster();}
+function mlPollPaint(){const box=document.getElementById('ml_poll');if(!box)return;
+ const mod=mlIsModNow();const p=LIVE.poll;
+ let h='';
+ if(mod&&!p){h+='<input id="ml_poll_q" data-free maxlength="120" placeholder="Вопрос опроса" style="width:100%;margin-bottom:4px">'
+  +'<input id="ml_poll_o" data-free maxlength="160" placeholder="Варианты через ;  (да;нет;...)" style="width:100%;margin-bottom:4px">'
+  +'<button type="button" class="btn primary" id="ml_poll_start">Запустить</button>';}
+ if(p){const counts=(p.opts||[]).map((_,i)=>Object.values(p.votes||{}).filter(v=>v===i).length);
+  const total=Object.keys(p.votes||{}).length;const me=mlMeId();
+  h+='<p class="mnote" style="margin:0 0 6px"><b>'+esc(p.q)+'</b> · голосов '+total+'</p>';
+  (p.opts||[]).forEach((o,i)=>{h+='<button type="button" class="btn'+(p.votes&&p.votes[me]===i?' on':'')+'" data-vote="'+i+'">'+esc(o)+' · '+counts[i]+'</button>';});
+  if(mod)h+='<div style="margin-top:6px"><button type="button" class="btn" id="ml_poll_close">Закрыть и в протокол</button></div>';}
+ box.innerHTML=h||'<p class="mnote">Опрос запустит ведущий или соведущий.</p>';
+ const st=document.getElementById('ml_poll_start');if(st)st.onclick=()=>mlPollStart();
+ const cl=document.getElementById('ml_poll_close');if(cl)cl.onclick=()=>mlPollClose();
+ box.querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>mlPollVote(+b.getAttribute('data-vote')));}
+function mlPollStart(){if(!mlIsModNow())return;const q=((document.getElementById('ml_poll_q')||{}).value||'').trim();
+ let opts=((document.getElementById('ml_poll_o')||{}).value||'да;нет').split(';').map(s=>s.trim()).filter(Boolean).slice(0,4);
+ if(!q){toast('Укажите вопрос');return;}if(opts.length<2)opts=['Да','Нет'];
+ const id='p'+Date.now().toString(36);LIVE.poll={id:id,q:q,opts:opts,votes:{},by:mlMeId()};
+ mlSend({t:'poll',id:id,q:q,opts:opts});mlEvt('poll',q);mlPollPaint();}
+function mlPollVote(i){const p=LIVE.poll;if(!p||!LIVE.room)return;const me=mlMeId();if(!me)return;
+ p.votes=p.votes||{};p.votes[me]=i;mlSend({t:'vote',id:p.id,opt:i});mlEvt('vote',(p.opts[i]||'')+' · '+me);mlPollPaint();}
+function mlPollClose(){const p=LIVE.poll;if(!p||!mlIsModNow())return;
+ const counts=(p.opts||[]).map((o,i)=>({o:o,n:Object.values(p.votes||{}).filter(v=>v===i).length}));
+ const summary=p.q+': '+counts.map(c=>c.o+' '+c.n).join(', ');
+ if(!Array.isArray(LIVE.polls))LIVE.polls=[];LIVE.polls.push({at:Date.now(),q:p.q,opts:p.opts,votes:{...p.votes},summary:summary});
+ if(PERM.canEdit){const arr=ST.decisions||(ST.decisions=[]);const id=genId(arr,'id','DC-');
+  arr.push({id:id,date:todayISO(),title:p.q.slice(0,80),context:'Опрос ВКС · '+(meetPolicy(LIVE.ritual).title||LIVE.ritual),options:(p.opts||[]).join(' / '),decision:summary,rationale:'Голосов: '+Object.keys(p.votes||{}).length,owner:AUTH.user||AUTH.username||'',status:'Принято'});save();}
+ mlSend({t:'pollend',id:p.id,summary:summary});LIVE.poll=null;toast('Опрос в протокол'+(PERM.canEdit?' и решения':''));mlPollPaint();}
 function mlMeetLink(id){return location.href.split('#')[0]+'#meet/'+encodeURIComponent(id);}
 function mlHashRoom(){const h=(location.hash||'').replace(/^#\/?/, '');const m=h.match(/^meet\/([A-Za-z0-9]+)(?:[?&](.*))?$/);if(!m)return '';
  if(m[2]){const q=new URLSearchParams(m[2]);if(q.get('p'))LIVE.passTry=q.get('p');}return m[1];}
@@ -6924,7 +6979,9 @@ function mlWriteProtocol(){if(LIVE.protocolSaved||LIVE.guest||!LIVE.ritual)retur
  const dur=LIVE.joinedAt?Math.max(0,Math.round((Date.now()-LIVE.joinedAt)/1000)):0;
  const rec=(Array.isArray(bag.rec)?bag.rec.find(r=>+r.sprint===LIVE.sprint):null)||{};
  const blockers=MEET_META[LIVE.ritual]?meetAgenda(LIVE.ritual).filter(x=>/блокер/i.test(x)).slice(0,5):[];
- bag.protocol.push({at:Date.now(),sprint:LIVE.sprint,title:(meetPolicy(LIVE.ritual).title||LIVE.ritual),durationSec:dur,who:who,chatN:(LIVE.chats||[]).length,rec:rec.url||'',blockers:blockers});
+ const polls=(LIVE.polls||[]).map(p=>p.summary).filter(Boolean);
+ const log=(LIVE.evtLog||[]).slice(-40);
+ bag.protocol.push({at:Date.now(),sprint:LIVE.sprint,title:(meetPolicy(LIVE.ritual).title||LIVE.ritual),durationSec:dur,who:who,chatN:(LIVE.chats||[]).length,rec:rec.url||'',blockers:blockers,polls:polls,log:log});
  if(bag.protocol.length>30)bag.protocol=bag.protocol.slice(-30);save();}
 function mlBlockers(){const sp=meetSprint(),out=[];
  (ST.daily||[]).filter(x=>(x.blocker||'').trim()&&(+x.sprint===sp||!x.sprint)).slice(0,6).forEach(x=>out.push((x.participant?x.participant+' · ':'')+x.blocker));
@@ -6939,7 +6996,8 @@ function mlAgendaPaint(){const ul=document.getElementById('ml_agenda');const emp
  if(bl)bl.innerHTML=blockers.map(t=>'<li>'+esc(t)+'</li>').join('');
  if(be)be.hidden=!!blockers.length;
  const id=LIVE.ritual;const meta=MEET_META[id]||{min:30};
- const c=document.getElementById('ml_side_clock');if(c)c.textContent=meetFmt(MEET_RUN.id===id?MEET_RUN.left:meta.min*60);}
+ const c=document.getElementById('ml_side_clock');if(c)c.textContent=meetFmt(MEET_RUN.id===id?MEET_RUN.left:meta.min*60);
+ mlPollPaint();mlEvtPaint();}
 function mlSideTimer(act){const id=LIVE.ritual;if(!MEET_META[id]){toast('Таймер доступен для ВКС-церемоний');return;}
  const total=(MEET_META[id].min||30)*60;
  if(act==='reset'){meetStop();MEET_RUN={id:id,left:total,total:total,timer:0};meetPaint(id);mlAgendaPaint();return;}
@@ -6962,8 +7020,11 @@ function mlSetHand(id,on){LIVE.hands=LIVE.hands||{};if(on)LIVE.hands[id]=true;el
  let b=tile.querySelector('.ml-hand');if(on){if(!b){b=document.createElement('div');b.className='ml-hand';b.textContent='✋';tile.appendChild(b);}else b.hidden=false;}else if(b)b.remove();}
 function mlToggleHand(){if(!LIVE.room)return;LIVE.hand=!LIVE.hand;const b=document.getElementById('ml_hand');if(b){b.classList.toggle('on',LIVE.hand);b.setAttribute('aria-pressed',LIVE.hand?'true':'false');}
  const id=LIVE.room.localParticipant&&LIVE.room.localParticipant.identity;mlSetHand(id,LIVE.hand);mlSend({t:'hand',on:!!LIVE.hand});}
-function mlHostCmd(cmd,id){if(!mlIsHostNow()||!LIVE.room)return;mlSend({t:cmd,id:id});}
-async function mlToggleRec(){if(!LIVE.canPublish&&!mlIsHostNow()){toast('Запись доступна редактору');return;}
+function mlHostCmd(cmd,id){if(!LIVE.room)return;
+ if(cmd==='kick'||cmd==='end'){if(!mlIsHostNow())return;}
+ else if(!mlIsModNow())return;
+ mlSend({t:cmd,id:id});}
+async function mlToggleRec(){if(!LIVE.canPublish&&!mlIsModNow()){toast('Запись доступна редактору или соведущему');return;}
  if(!LIVE.allowRec){toast('Ведущий запретил запись этой комнаты');return;}
  if(LIVE.on){await mlStopRec(true);return;}
  if(!LIVE.room||typeof MediaRecorder==='undefined'){toast('Запись в этом браузере недоступна');return;}
@@ -6977,9 +7038,9 @@ async function mlToggleRec(){if(!LIVE.canPublish&&!mlIsHostNow()){toast('Зап�
  LIVE.rec.start(1000);mlRecBanner(true);mlPublishFlag(true);mlRecAnnounce();}
 async function liveLeave(){mlStopPreview();mlStopSetPreview();mlClosePops();try{if(LIVE.on)await mlStopRec(true);}catch(e){}
  try{mlChatPersist();mlWriteProtocol();}catch(e){}
- const room=LIVE.room;LIVE.room=null;LIVE.knocks=[];LIVE.chats=[];LIVE.chatUnread=0;LIVE.hand=false;LIVE.hands={};LIVE.canAdmin=false;LIVE.e2ee=false;LIVE.pinId='';LIVE.pins=[];LIVE.netQ={};LIVE.recBy='';LIVE.joinedAt=0;LIVE.protocolSaved=false;LIVE.speakers={};LIVE.drawOn=false;LIVE.passOk=false;
+ const room=LIVE.room;LIVE.room=null;LIVE.knocks=[];LIVE.chats=[];LIVE.chatUnread=0;LIVE.hand=false;LIVE.hands={};LIVE.canAdmin=false;LIVE.e2ee=false;LIVE.pinId='';LIVE.pins=[];LIVE.netQ={};LIVE.recBy='';LIVE.joinedAt=0;LIVE.protocolSaved=false;LIVE.speakers={};LIVE.drawOn=false;LIVE.passOk=false;LIVE.cohosts={};LIVE.poll=null;LIVE.polls=[];LIVE.evtLog=[];LIVE.netTipAt=0;
  const pip=document.getElementById('ml_pip');if(pip)pip.hidden=true;const draw=document.getElementById('ml_draw');if(draw){draw.hidden=true;draw.classList.remove('on');}
- const qr=document.getElementById('ml_qrpop');if(qr)qr.hidden=true;const lp=document.getElementById('ml_leavepop');if(lp)lp.hidden=true;
+ const qr=document.getElementById('ml_qrpop');if(qr)qr.hidden=true;const lp=document.getElementById('ml_leavepop');if(lp)lp.hidden=true;mlConnBanner(false);
  if(room){try{room.disconnect();}catch(e){}}
  const g=document.getElementById('ml_grid');if(g)g.innerHTML='';
  const f=document.getElementById('ml_film');if(f)f.innerHTML='';
@@ -7044,22 +7105,31 @@ async function mlConnect(){mlStopPreview();mlLobby(false);
  room.on(Ev.TrackMuted,(pub,participant)=>{mlPaint(participant);if(participant===room.localParticipant)mlSyncLocal();});
  room.on(Ev.TrackUnmuted,(pub,participant)=>{mlPaint(participant);if(participant===room.localParticipant)mlSyncLocal();});
  room.on(Ev.ActiveSpeakersChanged,speakers=>{const list=speakers||[];const ids=new Set(list.map(s=>s.identity));if(list[0])LIVE.speakerId=list[0].identity;mlTiles().forEach(t=>t.classList.toggle('speak',ids.has(t.dataset.id)));if(LIVE.view==='speaker')mlLayout();});
- room.on(Ev.ParticipantConnected,p=>{mlPaint(p);if(LIVE.on)mlPublishFlag(true);});
- room.on(Ev.ParticipantDisconnected,p=>{LIVE.knocks=LIVE.knocks.filter(k=>k.id!==p.identity);mlSetHand(p.identity,false);if(LIVE.pinId===p.identity)LIVE.pinId='';delete (LIVE.netQ||{})[p.identity];const el=mlTiles().find(t=>t.dataset.id===p.identity);if(el)el.remove();mlKnockRender();mlLayout();});
- if(Ev.ConnectionQualityChanged)room.on(Ev.ConnectionQualityChanged,(quality,participant)=>{const id=participant&&participant.identity;if(!id)return;LIVE.netQ[id]=String(quality||'unknown').toLowerCase();const tile=mlTiles().find(t=>t.dataset.id===id);if(tile)mlNetBadge(tile,id);mlUpdateNetLab();mlRoster();});
+ room.on(Ev.ParticipantConnected,p=>{mlPaint(p);mlEvt('join',p.name||p.identity);if(LIVE.on)mlPublishFlag(true);mlStatus((data.room||'')+' · '+(1+(LIVE.room&&LIVE.room.remoteParticipants?LIVE.room.remoteParticipants.size:0))+' уч.');});
+ room.on(Ev.ParticipantDisconnected,p=>{LIVE.knocks=LIVE.knocks.filter(k=>k.id!==p.identity);mlSetHand(p.identity,false);if(LIVE.pinId===p.identity)LIVE.pinId='';delete (LIVE.netQ||{})[p.identity];delete (LIVE.cohosts||{})[p.identity];mlEvt('leave',p.name||p.identity);const el=mlTiles().find(t=>t.dataset.id===p.identity);if(el)el.remove();mlKnockRender();mlLayout();});
+ if(Ev.ConnectionQualityChanged)room.on(Ev.ConnectionQualityChanged,(quality,participant)=>{const id=participant&&participant.identity;if(!id)return;const q=String(quality||'unknown').toLowerCase();LIVE.netQ[id]=q;const tile=mlTiles().find(t=>t.dataset.id===id);if(tile)mlNetBadge(tile,id);mlUpdateNetLab();mlRoster();
+  if((q==='poor'||q==='lost')&&id===mlMeId()&&!meetPrefs().lowCpu&&Date.now()-(LIVE.netTipAt||0)>60000){LIVE.netTipAt=Date.now();mlEvt('poor',id);mlConnBanner('bad','Слабая сеть — включите «Экономия CPU» в настройках');toast('Слабая сеть: лучше включить low-CPU',5000);}});
+ if(Ev.Reconnecting)room.on(Ev.Reconnecting,()=>{LIVE.reconnecting=true;mlConnBanner('wait','Переподключение к комнате…');});
+ if(Ev.Reconnected)room.on(Ev.Reconnected,()=>{LIVE.reconnecting=false;mlConnBanner(false);toast('Соединение восстановлено',2500);});
+ if(Ev.ConnectionStateChanged)room.on(Ev.ConnectionStateChanged,st=>{const s=String(st||'');if(/reconnect/i.test(s))mlConnBanner('wait','Состояние: '+s);else if(/connect/i.test(s))mlConnBanner(false);});
  room.on(Ev.DataReceived,(payload,participant)=>{try{const msg=JSON.parse(new TextDecoder().decode(payload));
-  if(msg&&msg.t==='rec'){if(msg.on)LIVE.recBy=msg.by||'';else LIVE.recBy='';mlRecBanner(!!msg.on,msg.by);}
+  if(msg&&msg.t==='rec'){if(msg.on)LIVE.recBy=msg.by||'';else LIVE.recBy='';mlRecBanner(!!msg.on,msg.by);mlEvt('rec',msg.on?(msg.by||'on'):'off');}
   if(msg&&msg.t==='chat')mlChatPush(msg.text||'',msg.name||(participant&&(participant.name||participant.identity))||'Участник',false);
-  if(msg&&msg.t==='knock'&&mlIsHostNow()){if(!LIVE.knocks.some(k=>k.id===(participant&&participant.identity)))LIVE.knocks.push({id:participant.identity,name:msg.name||participant.identity});mlKnockRender();}
+  if(msg&&msg.t==='knock'&&mlIsModNow()){if(!LIVE.knocks.some(k=>k.id===(participant&&participant.identity)))LIVE.knocks.push({id:participant.identity,name:msg.name||participant.identity});mlKnockRender();}
   if(msg&&msg.t==='admit'&&msg.id===(room.localParticipant&&room.localParticipant.identity))mlAdmitUpgrade();
   if(msg&&msg.t==='deny'&&msg.id===(room.localParticipant&&room.localParticipant.identity)){toast('Ведущий не впустил в комнату',4000);liveLeave();}
   if(msg&&msg.t==='react')mlShowReact(msg.emoji||'👍');
   if(msg&&msg.t==='hand')mlSetHand(participant&&participant.identity,!!msg.on);
   if(msg&&msg.t==='mute'&&(!msg.id||msg.id===(room.localParticipant&&room.localParticipant.identity))){room.localParticipant.setMicrophoneEnabled(false).then(mlSyncLocal).catch(()=>{});}
   if(msg&&msg.t==='camoff'&&(!msg.id||msg.id===(room.localParticipant&&room.localParticipant.identity))){room.localParticipant.setCameraEnabled(false).then(mlSyncLocal).catch(()=>{});}
-  if(msg&&msg.t==='muteall'&&!(mlIsHostNow()&&participant&&participant.identity===(room.localParticipant&&room.localParticipant.identity))){room.localParticipant.setMicrophoneEnabled(false).then(mlSyncLocal).catch(()=>{});}
+  if(msg&&msg.t==='muteall'&&!(mlIsModNow()&&participant&&participant.identity===(room.localParticipant&&room.localParticipant.identity))){room.localParticipant.setMicrophoneEnabled(false).then(mlSyncLocal).catch(()=>{});}
   if(msg&&msg.t==='kick'&&msg.id===(room.localParticipant&&room.localParticipant.identity)){toast('Вас исключили из комнаты',4000);liveLeave();}
   if(msg&&msg.t==='end'){toast('Встреча завершена ведущим',4000);liveLeave();}
+  if(msg&&msg.t==='cohost'&&msg.id===(room.localParticipant&&room.localParticipant.identity)){if(msg.on){LIVE.cohosts[msg.id]=true;toast('Вы назначены соведущим');}else{delete LIVE.cohosts[msg.id];toast('Роль соведущего снята');}mlRoster();mlKnockRender();mlPollPaint();}
+  if(msg&&msg.t==='cohost'&&msg.id){if(msg.on)LIVE.cohosts[msg.id]=true;else delete LIVE.cohosts[msg.id];mlRoster();}
+  if(msg&&msg.t==='poll'&&msg.id){LIVE.poll={id:msg.id,q:msg.q||'Опрос',opts:msg.opts||['Да','Нет'],votes:{},by:participant&&participant.identity};mlEvt('poll',msg.q||'');mlPollPaint();toast('Новый опрос');}
+  if(msg&&msg.t==='vote'&&LIVE.poll&&msg.id===LIVE.poll.id){const who=participant&&participant.identity;if(who){LIVE.poll.votes=LIVE.poll.votes||{};LIVE.poll.votes[who]=+msg.opt;mlPollPaint();}}
+  if(msg&&msg.t==='pollend'){if(!Array.isArray(LIVE.polls))LIVE.polls=[];if(LIVE.poll)LIVE.polls.push({at:Date.now(),q:LIVE.poll.q,opts:LIVE.poll.opts,votes:{...(LIVE.poll.votes||{})},summary:msg.summary||LIVE.poll.q});LIVE.poll=null;mlPollPaint();toast(msg.summary||'Опрос закрыт',5000);}
   if(msg&&msg.t==='speak'&&msg.id===(room.localParticipant&&room.localParticipant.identity)){
    if(msg.on){LIVE.speakers[msg.id]=true;LIVE.canPublish=true;['ml_mic_tool','ml_cam_tool','ml_screen','ml_bg_btn'].forEach(bid=>{const b=document.getElementById(bid);if(b)b.style.display='';});toast('Вам дали слово');}
    else{delete LIVE.speakers[msg.id];mlApplyWebinarMedia();toast('Слово забрали');}}
@@ -7067,7 +7137,7 @@ async function mlConnect(){mlStopPreview();mlLobby(false);
   if(msg&&msg.t==='file')mlChatPush('📎 '+(msg.name||'файл'),msg.from||(participant&&(participant.name||participant.identity))||'Участник',false,msg);
   if(msg&&msg.t==='take'&&msg.id===(room.localParticipant&&room.localParticipant.identity)){room.localParticipant.setScreenShareEnabled(false).catch(()=>{});toast('Ведущий перехватил демонстрацию');}
  }catch(e){}});
- room.on(Ev.Disconnected,()=>{if(LIVE.reconnecting)return;if(LIVE.room===room){LIVE.room=null;mlStatus('Отключено');}});
+ room.on(Ev.Disconnected,()=>{if(LIVE.reconnecting)return;if(LIVE.room===room){LIVE.room=null;mlConnBanner('bad','Отключено');mlStatus('Отключено');}});
  const wsUrl=(location.protocol==='https:'?'wss://':'ws://')+location.host;
  try{
   if(keyProvider){await keyProvider.setKey(pref.e2eeKey);await room.setE2EEEnabled(true);}
@@ -7081,6 +7151,7 @@ async function mlConnect(){mlStopPreview();mlLobby(false);
   }
   if(LIVE.webinar&&!mlIsHostNow())mlApplyWebinarMedia();
   mlApplyLowCpu();mlSyncLocal();mlLayout();mlKnockRender();mlChatRender();mlUpdatePip();
+  mlEvt('join',room.localParticipant.name||room.localParticipant.identity);mlPollPaint();
  }catch(e){
   const detail=(e&&e.message)?String(e.message):'';
   mlStatus('Нет соединения с видеосервером');
@@ -7116,7 +7187,7 @@ async function openLiveMeet(id,opts){
  LIVE.ritual=id;LIVE.sprint=pol.sprint||meetSprint();LIVE.allowRec=pol.allowRec!==false;LIVE.recShare=pol.recShare!==false;LIVE.host=pol.host||'';
  LIVE.guestName=(opts.name||LIVE.guestName||'').trim();LIVE.webinar=!!pol.webinar;LIVE.speakers={};LIVE.pins=[];LIVE.pinId='';LIVE.passOk=false;LIVE.passTry=opts.pass||'';
  LIVE.hold=(!!pol.wait&&!!pol.host&&!meetIsHost(pol)&&(PERM.canEdit||LIVE.guest))||!!opts.hold||(!!pol.needHost&&!!pol.host&&!meetIsHost(pol));
- LIVE.view='gallery';LIVE.page=0;LIVE.speakerId='';LIVE.hand=false;LIVE.hands={};LIVE.canAdmin=false;LIVE.netQ={};LIVE.recBy='';LIVE.protocolSaved=false;
+ LIVE.view='gallery';LIVE.page=0;LIVE.speakerId='';LIVE.hand=false;LIVE.hands={};LIVE.canAdmin=false;LIVE.netQ={};LIVE.recBy='';LIVE.protocolSaved=false;LIVE.cohosts={};LIVE.poll=null;LIVE.polls=[];LIVE.evtLog=[];LIVE.netTipAt=0;mlConnBanner(false);
  const prow=document.getElementById('ml_pass_row');if(prow)prow.hidden=!mlNeedPass(pol);
  const passIn=document.getElementById('ml_pref_pass');if(passIn)passIn.value=LIVE.passTry||'';
  const people=document.getElementById('ml_people');if(people)people.hidden=true;
@@ -7225,7 +7296,7 @@ document.getElementById('ml_devpop_sel').onchange=async e=>{const kind=document.
  if(kind==='spk'){meetPrefs().spkId=v;save();mlApplySink();}
  document.getElementById('ml_devpop').hidden=true;};
 document.getElementById('ml_screen').onclick=async()=>{const p=LIVE.room&&LIVE.room.localParticipant;if(!p)return;const on=[...p.videoTrackPublications.values()].some(x=>x.source==='screen_share');
- if(!on&&mlIsHostNow()){LIVE.room.remoteParticipants.forEach(rp=>{rp.videoTrackPublications.forEach(pub=>{if(pub.source==='screen_share'&&pub.track)mlSend({t:'take',id:rp.identity});});});}
+ if(!on&&mlIsModNow()){LIVE.room.remoteParticipants.forEach(rp=>{rp.videoTrackPublications.forEach(pub=>{if(pub.source==='screen_share'&&pub.track)mlSend({t:'take',id:rp.identity});});});}
  try{await p.setScreenShareEnabled(!on);setTimeout(mlUpdatePip,300);}catch(e){toast('Демонстрация экрана отменена');}};
 document.getElementById('ml_record').onclick=()=>{mlToggleRec();};
 document.getElementById('ml_settings').onclick=()=>{mlOpenSettings();};
@@ -7257,14 +7328,15 @@ document.getElementById('ml_people_btn').onclick=()=>{const p=document.getElemen
  if(c)c.hidden=true;document.getElementById('ml_chat_btn').setAttribute('aria-expanded','false');
  if(s)s.hidden=true;document.getElementById('ml_agenda_btn').setAttribute('aria-expanded','false');
  p.hidden=!p.hidden;document.getElementById('ml_people_btn').setAttribute('aria-expanded',p.hidden?'false':'true');mlRoster();};
-function mlAdmitDenyClick(e){const admit=e.target.closest('[data-admit]');const deny=e.target.closest('[data-deny]');const hcmd=e.target.closest('[data-hcmd]');const pin=e.target.closest('[data-pin]');const speak=e.target.closest('[data-speak]');
+function mlAdmitDenyClick(e){const admit=e.target.closest('[data-admit]');const deny=e.target.closest('[data-deny]');const hcmd=e.target.closest('[data-hcmd]');const pin=e.target.closest('[data-pin]');const speak=e.target.closest('[data-speak]');const coh=e.target.closest('[data-cohost]');
  if(pin){mlPin(pin.getAttribute('data-pin')||pin.dataset.pin);return;}
  if(speak){mlGrantSpeak(speak.getAttribute('data-id'),speak.getAttribute('data-speak')==='1');return;}
+ if(coh){mlSetCohost(coh.getAttribute('data-id'),coh.getAttribute('data-cohost')==='1');return;}
  if(!LIVE.room)return;
- if(admit){const id=admit.getAttribute('data-admit');mlSend({t:'admit',id:id});LIVE.knocks=LIVE.knocks.filter(k=>k.id!==id);mlKnockRender();return;}
- if(deny){const id=deny.getAttribute('data-deny');mlSend({t:'deny',id:id});LIVE.knocks=LIVE.knocks.filter(k=>k.id!==id);mlKnockRender();return;}
+ if(admit){if(!mlIsModNow())return;const id=admit.getAttribute('data-admit');mlSend({t:'admit',id:id});LIVE.knocks=LIVE.knocks.filter(k=>k.id!==id);mlKnockRender();return;}
+ if(deny){if(!mlIsModNow())return;const id=deny.getAttribute('data-deny');mlSend({t:'deny',id:id});LIVE.knocks=LIVE.knocks.filter(k=>k.id!==id);mlKnockRender();return;}
  if(hcmd){const cmd=hcmd.getAttribute('data-hcmd');const id=hcmd.getAttribute('data-id')||'';
-  if(cmd==='take'){mlSend({t:'take',id:id});try{LIVE.room.localParticipant.setScreenShareEnabled(true);}catch(err){}return;}
+  if(cmd==='take'){if(!mlIsModNow())return;mlSend({t:'take',id:id});try{LIVE.room.localParticipant.setScreenShareEnabled(true);}catch(err){}return;}
   mlHostCmd(cmd,id);}}
 document.getElementById('ml_people').addEventListener('click',mlAdmitDenyClick);
 document.getElementById('ml_link').onclick=async()=>{const title=document.getElementById('ml_title').textContent||'Комната';const link=mlMeetLink(LIVE.ritual||'daily');const text='Комната «'+title+'»: '+link;try{await navigator.clipboard.writeText(link);toast('Ссылка #meet/… скопирована');}catch(e){toast(text,6000);}};
@@ -8168,9 +8240,13 @@ const NAV=[
  {g:'Система',items:[['params','Параметры','⚙️'],['integrations','Интеграции','🔌'],['calendar','Календарь','📅'],['budget','Бюджет','💰'],['checks','Проверки данных','🧪'],['eda','EDA отчёт','🔬'],['audit','Журнал событий','🧾']]},
  {g:'Справка',items:[['faq','FAQ','❓'],['support','Support','🛟']]},
 ];
-const APP_VERSION='1.75.0';const APP_DATE='2026-12-10';
+const APP_VERSION='1.76.0';const APP_DATE='2026-12-10';
 const APP_ABOUT='Кросс-функциональная команда — это группа специалистов из разных областей (разработчиков, дизайнеров, маркетологов, аналитиков, менеджеров и других), которые объединяются для работы над одним конкретным проектом или задачей. Ключевая идея в том, чтобы собрать внутри команды всех необходимых экспертов, чтобы она могла самостоятельно пройти путь от идеи до результата, не передавая задачу последовательно из одного отдела в другой.';
 const CHANGELOG=[
+{v:'1.76.0',date:'2026-12-10',items:[
+ 'Соведущий: допуск, mute, слово, запись и перехват экрана без полного admin; исключение и «завершить для всех» — у ведущего.',
+ 'Опросы в панели комнаты → протокол встречи и запись в Решения; журнал входов/выходов.',
+ 'Баннер переподключения, подсказка low-CPU при слабой сети, счётчик участников в статусе.']},
 {v:'1.75.0',date:'2026-12-10',items:[
  'Комната ВКС по мотивам DION: пароль, старт с ведущим, вебинар («дать слово»), завершить для всех, QR ссылки.',
  'До 4 закреплений, PiP камеры при демонстрации, аннотации на экране, перехват демонстрации ведущим.',
@@ -9110,7 +9186,7 @@ startAnalytics();setInterval(startAnalytics,30000);
   analytics:'аналитика графики velocity сгорание burndown cfd cycle time прогноз распределение',evm:'освоенный объём earned value cpi spi eac etc',
   dora:'частота деплоев deployment frequency lead time change failure rate mttr',risks:'риски реестр вероятность влияние исикава',
   issues:'журнал проблем issue log реестр',incidents:'инциденты постмортем простои',bugs:'баги дефекты качество dre',
-  conferences:'конференции комнаты созвон видеосервер своя комната запись допуск камера микрофон галерея спикер участники ссылка чат настройки шумоподавление масштаб фон размытие кабинет озеро холмы берег поле переговорная сегмент вкс ритуал ритуалы гость deeplink e2ee шифрование реакция рука повестка очередь ведущий pin закрепить сеть lowcpu протокол задача таймер блокеры клавиши пароль вебинар qr pip аннотация файл аудиозапись',daily:'дэйли стендап standup планёрка конференция телемост dion zoom созвон видеосервер',grooming:'груминг уточнение бэклога refinement конференция телемост созвон видео',poker:'планинг покер planning poker оценка',
+  conferences:'конференции комнаты созвон видеосервер своя комната запись допуск камера микрофон галерея спикер участники ссылка чат настройки шумоподавление масштаб фон размытие кабинет озеро холмы берег поле переговорная сегмент вкс ритуал ритуалы гость deeplink e2ee шифрование реакция рука повестка очередь ведущий pin закрепить сеть lowcpu протокол задача таймер блокеры клавиши пароль вебинар qr pip аннотация файл аудиозапись соведущий опрос голосование реконнект журнал',daily:'дэйли стендап standup планёрка конференция телемост dion zoom созвон видеосервер',grooming:'груминг уточнение бэклога refinement конференция телемост созвон видео',poker:'планинг покер planning poker оценка',
   demo:'демо обзор спринта sprint review показ конференция телемост запись',retro:'ретроспектива настроение радар улучшения конференция созвон',
   healthcheck:'здоровье команды самочувствие spotify squad health check',impediments:'импедименты препятствия блокеры',
   lessons:'уроки извлечённые выводы',decisions:'журнал решений adr архитектурные',agile:'agile зрелость maturity safe оценка практик',
@@ -9353,7 +9429,7 @@ const TOUR=[
  {v:'daily',h:'Дэйли',p:'Комната стендапа: видео прямо в приложении или постоянная ссылка на Телемост, Dion или Zoom, таймер на 15 минут и повестка из блокеров и задач спринта. Ниже команда фиксирует, что сделано вчера, план на сегодня и что мешает.',d:8000},
  {v:'demo',h:'Демо спринта',p:'Комната спринт-ревью: ссылка на конференцию, повестка из пунктов демо и решение по инкременту. «Готово» в бэклоге само по себе приёмку не означает. Ссылка на запись хранится у спринта.',d:9000},
  {v:'retro',h:'Ретроспективы',p:'Комната ретро: ссылка на конференцию и повестка из открытых action items. Ниже — итоги спринта и процент закрытия.',d:7000},
- {v:'conferences',h:'Конференции',p:'Комнаты ВКС в духе DION: пароль, вебинар, pin×4, PiP, аннотации, файлы в чате, аудиозапись и QR. Гостевая #meet/… и E2EE на месте.',d:9000},
+ {v:'conferences',h:'Конференции',p:'Комнаты ВКС: соведущий, опросы в протокол, журнал входов и баннер переподключения. DION-пакет и #meet/… на месте.',d:9000},
  {v:'okr',h:'OKR',p:'Цели квартала и прогресс Key Results.',d:6000},
  {v:'budget',h:'Бюджет',p:'Стоимость по ёмкости спринтов и накопленный расход относительно бюджета проекта.',d:6500},
  {v:'scope',h:'Контроль scope',p:'Лог изменений состава спринтов/релизов (scope creep): добавления, переносы и удаления с базовым срезом для сравнения.',d:7000},
