@@ -1536,20 +1536,18 @@ def main():
               const note=room.querySelector('.mnote').innerText;
               const url=room.querySelector('[data-meet-url]');
               const dl=!!room.querySelector('[data-meet-dl]');
-              const hook=typeof openLiveMeet==='function';
-              const before=(document.getElementById('toast')||{}).textContent||'';
-              join.click();
-              const toast=(document.getElementById('toast')||{}).textContent||'';
+              const hook=typeof openLiveMeet==='function'&&typeof openMeetTab==='function';
+              const href=join.getAttribute('href')||'';
               const modal=document.getElementById('meetlive').classList.contains('open');
-              return {local:join.getAttribute('data-meet-local'), href:join.getAttribute('href'),
+              return {local:join.getAttribute('data-meet-local'), href:href.indexOf('#meet/daily')>=0,
+                target:join.getAttribute('target')==='_blank',
                 note:note.indexOf('этом сервере')>=0, hidden:url.style.display==='none', dl, hook,
-                toast:toast!==before && toast.indexOf('сервер')>=0, modal,
-                prov:meetBag('daily').provider};
+                modal, prov:meetBag('daily').provider};
              }catch(e){return {err:e.message};}}""")
             assert isinstance(r, dict) and not r.get('err'), str(r)
-            assert r['local']=='1' and not r['href'], str(r)
+            assert r['local']=='1' and r['href'] and r['target'], str(r)
             assert r['note'] and r['hidden'] and r['dl'] and r['hook'], str(r)
-            assert r['toast'] and not r['modal'], 'offline join toasts and stays closed: ' + str(r)
+            assert not r['modal'], 'join must not open the overlay in the same tab: ' + str(r)
             assert r['prov']=='В приложении', str(r)
         case('meetings: in-app room without a media server', t_inapp_video)
 
@@ -1589,6 +1587,47 @@ def main():
             assert r['saved'] and r['instant'] and r['rituals'] and r['pol'] and r['mic'] and r['still'] and r['prefs'], str(r)
             assert r['btns']==[True,True,True,True,True,True], str(r)
         case('meetings: conferences section, own rooms, device prefs', t_conferences)
+
+        def t_conf_agenda_newtab():
+            r = page.evaluate("""()=>{const keep=JSON.stringify(ST);
+             try{
+              setPerm('editor');applyPerms();
+              const sp=compute().cur;
+              ST.daily=(ST.daily||[]).concat([{id:'DL-AG',sprint:sp,participant:'Орлова',yesterday:'',today:'',blocker:'Нет ответа API'}]);
+              ST.rooms=[{id:'cagenda01',title:'С заказчиком',mode:'saved',host:'',sprint:sp,allowRec:true,recShare:true,wait:false,needHost:false,webinar:false,pass:'',passGuests:false,exp:0,rec:[],agendaMode:'auto',agenda:[]}];
+              meetBag('daily').agendaMode='auto';meetBag('daily').agenda=[];
+              try{sessionStorage.setItem('confHubTab','rooms');}catch(e){}
+              views();activate('conferences');
+              const v=document.getElementById('v_conferences');
+              const dailyCard=[...v.querySelectorAll('.conf-card')].find(c=>c.querySelector('h3')&&c.querySelector('h3').textContent.indexOf('Дэйли')>=0);
+              const roomCard=[...v.querySelectorAll('.conf-card')].find(c=>c.querySelector('h3')&&c.querySelector('h3').textContent.indexOf('С заказчиком')>=0);
+              const join=roomCard&&roomCard.querySelector('[data-meet-join]');
+              const autoTxt=dailyCard?(dailyCard.querySelector('.meet-agenda')||{}).innerText||'':'';
+              const fill=dailyCard&&dailyCard.querySelector('[data-ag-fill]');
+              if(fill)fill.click();
+              const manual=meetBag('daily').agendaMode==='manual';
+              const items=(meetBag('daily').agenda||[]).slice();
+              const box=dailyCard&&dailyCard.querySelector('.conf-agenda');
+              const radios=box?[...box.querySelectorAll('input[type=radio]')]:[];
+              const autoRadio=radios.find(x=>x.value==='auto');
+              if(autoRadio){autoRadio.checked=true;autoRadio.dispatchEvent(new Event('change',{bubbles:true}));}
+              const backAuto=meetBag('daily').agendaMode==='auto';
+              const custom=roomCard&&roomCard.querySelector('.conf-agenda');
+              const man=custom&&[...custom.querySelectorAll('input[type=radio]')].find(x=>x.value==='manual');
+              if(man){man.checked=true;man.dispatchEvent(new Event('change',{bubbles:true}));}
+              const ta=custom&&custom.querySelector('[data-ag-text]');
+              if(ta){ta.value='Пункт A\\nПункт B';ta.dispatchEvent(new Event('change',{bubbles:true}));}
+              const saved=(ST.rooms.find(x=>x.id==='cagenda01')||{}).agenda||[];
+              return {joinBlank:!!(join&&join.target==='_blank'&&(join.href||'').indexOf('#meet/cagenda01')>=0),
+                autoHas:autoTxt.indexOf('Нет ответа API')>=0, manual, items:items.some(x=>String(x).indexOf('Нет ответа API')>=0),
+                backAuto, saved:saved[0]==='Пункт A'&&saved[1]==='Пункт B',
+                fn:typeof meetAgendaItems==='function'&&typeof openMeetTab==='function'};
+             }catch(e){return {err:e.message};}
+             finally{const n=JSON.parse(keep);Object.keys(ST).forEach(k=>delete ST[k]);Object.assign(ST,n);setPerm('editor');applyPerms();views();activate('dash');}}""")
+            assert isinstance(r, dict) and not r.get('err'), str(r)
+            assert r['fn'] and r['joinBlank'], str(r)
+            assert r['autoHas'] and r['manual'] and r['items'] and r['backAuto'] and r['saved'], str(r)
+        case('meetings: conferences agenda auto/manual + join new tab', t_conf_agenda_newtab)
 
         def t_lobby_buttons():
             r = page.evaluate("""()=>{
