@@ -1536,16 +1536,22 @@ def main():
               const note=room.querySelector('.mnote').innerText;
               const url=room.querySelector('[data-meet-url]');
               const dl=!!room.querySelector('[data-meet-dl]');
-              const hook=typeof openLiveMeet==='function'&&typeof openMeetTab==='function';
+              const hook=typeof openLiveMeet==='function'&&typeof openMeetTab==='function'&&typeof mlMeetTabUrl==='function';
               const href=join.getAttribute('href')||'';
+              const tab=mlMeetTabUrl('daily');
+              let opened=null;const real=window.open;window.open=(u,t)=>{opened={u:String(u||''),t:t};return {opener:null};};
+              join.click();
+              window.open=real;
               const modal=document.getElementById('meetlive').classList.contains('open');
-              return {local:join.getAttribute('data-meet-local'), href:href.indexOf('#meet/daily')>=0,
+              return {local:join.getAttribute('data-meet-local'), href:href.indexOf('?meet=daily')>=0&&href.indexOf('#meet/daily')>=0,
                 target:join.getAttribute('target')==='_blank',
+                tab:tab.indexOf('?meet=daily')>=0&&tab.indexOf('#meet/daily')>=0,
+                opened:!!(opened&&opened.u.indexOf('?meet=daily')>=0&&opened.t==='_blank'),
                 note:note.indexOf('этом сервере')>=0, hidden:url.style.display==='none', dl, hook,
                 modal, prov:meetBag('daily').provider};
              }catch(e){return {err:e.message};}}""")
             assert isinstance(r, dict) and not r.get('err'), str(r)
-            assert r['local']=='1' and r['href'] and r['target'], str(r)
+            assert r['local']=='1' and r['href'] and r['target'] and r['tab'] and r['opened'], str(r)
             assert r['note'] and r['hidden'] and r['dl'] and r['hook'], str(r)
             assert not r['modal'], 'join must not open the overlay in the same tab: ' + str(r)
             assert r['prov']=='В приложении', str(r)
@@ -1618,14 +1624,19 @@ def main():
               const ta=custom&&custom.querySelector('[data-ag-text]');
               if(ta){ta.value='Пункт A\\nПункт B';ta.dispatchEvent(new Event('change',{bubbles:true}));}
               const saved=(ST.rooms.find(x=>x.id==='cagenda01')||{}).agenda||[];
-              return {joinBlank:!!(join&&join.target==='_blank'&&(join.href||'').indexOf('#meet/cagenda01')>=0),
+              let opened=null;const real=window.open;window.open=(u,t)=>{opened={u:String(u||''),t:t};return {opener:null};};
+              if(join)join.click();
+              window.open=real;
+              const modal=document.getElementById('meetlive').classList.contains('open');
+              return {joinBlank:!!(join&&join.target==='_blank'&&(join.getAttribute('href')||'').indexOf('?meet=cagenda01')>=0&&(join.getAttribute('href')||'').indexOf('#meet/cagenda01')>=0),
+                opened:!!(opened&&opened.u.indexOf('?meet=cagenda01')>=0&&opened.t==='_blank'), modal,
                 autoHas:autoTxt.indexOf('Нет ответа API')>=0, manual, items:items.some(x=>String(x).indexOf('Нет ответа API')>=0),
                 backAuto, saved:saved[0]==='Пункт A'&&saved[1]==='Пункт B',
-                fn:typeof meetAgendaItems==='function'&&typeof openMeetTab==='function'};
+                fn:typeof meetAgendaItems==='function'&&typeof openMeetTab==='function'&&typeof mlMeetTabUrl==='function'};
              }catch(e){return {err:e.message};}
              finally{const n=JSON.parse(keep);Object.keys(ST).forEach(k=>delete ST[k]);Object.assign(ST,n);setPerm('editor');applyPerms();views();activate('dash');}}""")
             assert isinstance(r, dict) and not r.get('err'), str(r)
-            assert r['fn'] and r['joinBlank'], str(r)
+            assert r['fn'] and r['joinBlank'] and r['opened'] and not r['modal'], str(r)
             assert r['autoHas'] and r['manual'] and r['items'] and r['backAuto'] and r['saved'], str(r)
         case('meetings: conferences agenda auto/manual + join new tab', t_conf_agenda_newtab)
 

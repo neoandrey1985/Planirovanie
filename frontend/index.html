@@ -6605,9 +6605,14 @@ function meetAgendaItems(id){let bag=null;
  else{const r=confRooms().find(x=>x.id===id);if(r)bag=meetAgendaBag(r);}
  if(bag&&bag.agendaMode==='manual')return (bag.agenda||[]).slice(0,20);
  return meetAgendaAuto(id);}
-function openMeetTab(id){if(!mlRoomOk(id)){toast('Неизвестная комната');return;}
- const url=mlMeetLink(id);let w=null;try{w=window.open(url,'_blank','noopener');}catch(e){w=null;}
- if(!w){toast('Разрешите всплывающие окна');location.assign(url);}}
+function mlMeetTabUrl(id){const base=(location.href.split('#')[0]||'').split('?')[0]||(location.origin+location.pathname);
+ return base+'?meet='+encodeURIComponent(id)+'#meet/'+encodeURIComponent(id);}
+function openMeetTab(id,e){if(e){try{e.preventDefault();e.stopPropagation();}catch(err){}}
+ if(!mlRoomOk(id)){toast('Неизвестная комната');return false;}
+ const url=mlMeetTabUrl(id);let w=null;
+ try{w=window.open(url,'_blank');}catch(err){w=null;}
+ if(w){try{w.opener=null;}catch(err){}return true;}
+ toast('Разрешите всплывающие окна, чтобы открыть комнату в новой вкладке');return false;}
 function confAgendaBox(id,bag,onSave){meetAgendaBag(bag);const ro=!PERM.canEdit;
  const box=document.createElement('div');box.className='conf-agenda';
  const paint=()=>{const items=meetAgendaItems(id);const manual=bag.agendaMode==='manual';
@@ -6644,7 +6649,7 @@ function meetingRoom(id){const meta=MEET_META[id]||{title:id,min:30};const m=mee
  const root=document.createElement('div');root.className='card meet-room';root.dataset.meet=id;
  const href=local?'':meetSafeUrl(m.url);
  const recPath=String(rec.url||'');
- const joinHref=local?mlMeetLink(id):href;
+ const joinHref=local?mlMeetTabUrl(id):href;
  root.innerHTML='<p class="ctitle">Конференция · '+esc(meta.title)+'</p>'
   +'<p class="mnote" style="margin-top:0">'+(local
     ?'Комната на этом сервере: камера, микрофон и экран. Запись видна всем в комнате и сохраняется у спринта. Наблюдатель подключается без камеры и микрофона. «Присоединиться» открывает комнату в новой вкладке.'
@@ -6652,7 +6657,7 @@ function meetingRoom(id){const meta=MEET_META[id]||{title:id,min:30};const m=mee
   +'<div class="meet-bar"><select data-meet-prov'+(ro?' disabled':'')+'>'+MEET_PROV.map(p=>'<option'+(m.provider===p?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select>'
   +'<input data-meet-url type="url" placeholder="https://…" value="'+esc(m.url||'')+'"'+(ro?' readonly':'')+(local?' style="display:none"':'')+'>'
   +'<select data-meet-host'+(ro?' disabled':'')+'>'+hostOpts.map(n=>'<option value="'+esc(n)+'"'+(m.host===n?' selected':'')+'>'+esc(n||'Ведущий…')+'</option>').join('')+'</select>'
-  +'<a class="btn primary" data-meet-join'+(local?' data-meet-local="1"':'')+(joinHref?' href="'+esc(joinHref)+'"':'')+' target="_blank" rel="noopener">Присоединиться</a></div>'
+  +'<a class="btn primary" data-meet-join'+(local?' data-meet-local="1"':'')+(joinHref?' href="'+esc(joinHref)+'"':'')+' target="_blank" rel="noopener noreferrer">Присоединиться</a></div>'
   +'<div class="meet-bar" style="margin-top:10px"><span class="meet-clock" data-meet-clock>'+meetFmt(MEET_RUN.id===id?MEET_RUN.left:meta.min*60)+'</span>'
   +'<button type="button" class="btn" data-meet-act="start">Старт</button><button type="button" class="btn" data-meet-act="pause">Пауза</button><button type="button" class="btn" data-meet-act="reset">Сброс</button>'
   +'<span class="mnote">'+meta.min+' мин</span></div>'
@@ -6688,7 +6693,7 @@ function meetingRoom(id){const meta=MEET_META[id]||{title:id,min:30};const m=mee
  const dl=root.querySelector('[data-meet-dl]');
  if(dl)dl.onclick=()=>meetDownload(recPath);
  root.querySelector('[data-meet-join]').addEventListener('click',e=>{
-  if(m.provider===MEET_LOCAL)return;
+  if(m.provider===MEET_LOCAL){openMeetTab(id,e);return;}
   if(!meetSafeUrl(m.url)){e.preventDefault();toast('Укажите ссылку на конференцию (https://…)');}});
  root.querySelectorAll('[data-meet-act]').forEach(b=>b.onclick=()=>{
   const act=b.dataset.meetAct,total=meta.min*60;
@@ -7091,9 +7096,10 @@ function mlPollClose(){const p=LIVE.poll;if(!p||!mlIsModNow())return;
  if(PERM.canEdit){const arr=ST.decisions||(ST.decisions=[]);const id=genId(arr,'id','DC-');
   arr.push({id:id,date:todayISO(),title:p.q.slice(0,80),context:'Опрос ВКС · '+(meetPolicy(LIVE.ritual).title||LIVE.ritual),options:(p.opts||[]).join(' / '),decision:summary,rationale:'Голосов: '+Object.keys(p.votes||{}).length,owner:AUTH.user||AUTH.username||'',status:'Принято'});save();}
  mlSend({t:'pollend',id:p.id,summary:summary});LIVE.poll=null;toast('Опрос в протокол'+(PERM.canEdit?' и решения':''));mlPollPaint();}
-function mlMeetLink(id){return location.href.split('#')[0]+'#meet/'+encodeURIComponent(id);}
+function mlMeetLink(id){return mlMeetTabUrl(id);}
 function mlHashRoom(){const h=(location.hash||'').replace(/^#\/?/, '');const m=h.match(/^meet\/([A-Za-z0-9]+)(?:[?&](.*))?$/);if(!m)return '';
- if(m[2]){const q=new URLSearchParams(m[2]);if(q.get('p'))LIVE.passTry=q.get('p');}return m[1];}
+ if(m[2]){const q=new URLSearchParams(m[2]);if(q.get('p'))LIVE.passTry=q.get('p');}return m[1];
+}
 function mlRoomOk(id){return !!(MEET_META[id]||(id&&/^c[a-z0-9]{4,24}$/.test(id))||(LIVE.breakout&&(LIVE.breakout.rooms||[]).some(r=>r.id===id)));}
 function mlMeetBag(){const id=LIVE.parentRitual||((LIVE.breakout&&LIVE.breakout.parent)||LIVE.ritual);
  if(MEET_META[id])return meetBag(id);return confRooms().find(x=>x.id===id)||null;}
@@ -7597,7 +7603,8 @@ function confPolicyFields(p,saveFn){const box=document.createElement('div');box.
  return box;}
 function conferencesView(){meetReminders();const w=document.createElement('div');w.className='conf-hub';const pref=meetPrefs();
  const upcoming=Object.keys(MEET_META).map(id=>{const m=meetBag(id);const at=m.schedule&&m.schedule.at;if(!at)return null;const t=Date.parse(at);if(!t||t<Date.now()-3600000)return null;return {id,title:MEET_META[id].title,at,who:m.schedule.who||''};}).filter(Boolean).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(0,5);
- if(upcoming.length){const card=document.createElement('div');card.className='card';card.innerHTML='<p class="ctitle">Ближайшие встречи</p>'+upcoming.map(u=>'<p class="mnote">'+esc(u.title)+' · '+esc(String(u.at).replace('T',' '))+(u.who?' · '+esc(u.who):'')+' · <a class="btn primary" data-up="'+esc(u.id)+'" href="'+esc(mlMeetLink(u.id))+'" target="_blank" rel="noopener">В комнату</a></p>').join('');
+ if(upcoming.length){const card=document.createElement('div');card.className='card';card.innerHTML='<p class="ctitle">Ближайшие встречи</p>'+upcoming.map(u=>'<p class="mnote">'+esc(u.title)+' · '+esc(String(u.at).replace('T',' '))+(u.who?' · '+esc(u.who):'')+' · <a class="btn primary" data-up="'+esc(u.id)+'" href="'+esc(mlMeetTabUrl(u.id))+'" target="_blank" rel="noopener noreferrer">В комнату</a></p>').join('');
+  card.querySelectorAll('[data-up]').forEach(a=>a.addEventListener('click',e=>openMeetTab(a.getAttribute('data-up'),e)));
   w.appendChild(card);}
  let tab='rooms';try{tab=sessionStorage.getItem('confHubTab')||'rooms';}catch(e){}
  const tabs=document.createElement('div');tabs.className='conf-tabs';
@@ -7619,7 +7626,8 @@ function conferencesView(){meetReminders();const w=document.createElement('div')
   const bag=kind==='ritual'?meetBag(p.id):meetAgendaBag(p);
   el.innerHTML='<h3>'+esc(p.title)+'</h3><p class="mnote">'+(kind==='ritual'?'ВКС · та же комната, что в церемонии':kind==='instant'?'Только сейчас':'Сохранённая')+(p.host?' · ведущий '+esc(p.host):'')+'</p>';
   const bar=document.createElement('div');bar.className='meet-bar';
-  const join=document.createElement('a');join.className='btn primary';join.textContent='Присоединиться';join.href=mlMeetLink(p.id);join.target='_blank';join.rel='noopener';join.setAttribute('data-meet-join','1');
+  const join=document.createElement('a');join.className='btn primary';join.textContent='Присоединиться';join.href=mlMeetTabUrl(p.id);join.target='_blank';join.rel='noopener noreferrer';join.setAttribute('data-meet-join','1');
+  join.addEventListener('click',e=>openMeetTab(p.id,e));
   bar.appendChild(join);
   if(kind!=='ritual'&&PERM.canEdit){const del=document.createElement('button');del.type='button';del.className='btn';del.textContent='Закрыть';del.onclick=()=>{ST.rooms=confRooms().filter(r=>r.id!==p.id);save();views();activate('conferences');};bar.appendChild(del);}
   el.appendChild(bar);
@@ -8475,9 +8483,11 @@ const NAV=[
  {g:'Система',items:[['params','Параметры','⚙️'],['integrations','Интеграции','🔌'],['calendar','Календарь','📅'],['budget','Бюджет','💰'],['checks','Проверки данных','🧪'],['eda','EDA отчёт','🔬'],['audit','Журнал событий','🧾']]},
  {g:'Справка',items:[['faq','FAQ','❓'],['support','Support','🛟']]},
 ];
-const APP_VERSION='1.80.0';const APP_DATE='2026-12-10';
+const APP_VERSION='1.80.1';const APP_DATE='2026-12-10';
 const APP_ABOUT='Кросс-функциональная команда — это группа специалистов из разных областей (разработчиков, дизайнеров, маркетологов, аналитиков, менеджеров и других), которые объединяются для работы над одним конкретным проектом или задачей. Ключевая идея в том, чтобы собрать внутри команды всех необходимых экспертов, чтобы она могла самостоятельно пройти путь от идеи до результата, не передавая задачу последовательно из одного отдела в другой.';
 const CHANGELOG=[
+{v:'1.80.1',date:'2026-12-10',items:[
+ '«Присоединиться» стабильно открывает комнату в новой вкладке: ссылка с ?meet=… и window.open (hash-only больше не остаётся в текущей вкладке).']},
 {v:'1.80.0',date:'2026-12-10',items:[
  'Конференции: повестка комнаты — авто из данных спринта/церемонии или вручную (список строк), кнопка «Заполнить из авто».',
  '«Присоединиться» и «В комнату» открывают ВКС в новой вкладке браузера (#meet/…).']},
