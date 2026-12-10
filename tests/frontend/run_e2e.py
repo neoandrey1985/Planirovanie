@@ -1663,10 +1663,10 @@ def main():
               views();activate('conferences');
               const v=document.getElementById('v_conferences');
               const zoom=v.querySelector('input[type=range]');
-              const bg=[...v.querySelectorAll('select')].find(s=>[...s.options].some(o=>o.value==='blur'));
+              const bg=[...v.querySelectorAll('select')].find(s=>[...s.options].some(o=>o.value==='lake'));
               zoom.value='130';zoom.dispatchEvent(new Event('input'));
-              bg.value='dark';bg.dispatchEvent(new Event('change'));
-              const saved=meetPrefs().zoom===130&&meetPrefs().bg==='dark';
+              bg.value='lake';bg.dispatchEvent(new Event('change'));
+              const saved=meetPrefs().zoom===130&&meetPrefs().bg==='lake';
               const src=document.createElement('canvas');src.width=160;src.height=90;
               const sx=src.getContext('2d');
               sx.fillStyle='#d9d9d9';sx.fillRect(0,0,160,90);
@@ -1674,21 +1674,43 @@ def main():
               const stream=src.captureStream(5);
               const vid=document.createElement('video');vid.srcObject=stream;vid.muted=true;await vid.play();
               const out=document.createElement('canvas');
+              LIVE.lookMask=null;meetPrefs().zoom=100;
+              mlPaintLook(vid,out);
+              const rawC=out.getContext('2d').getImageData(4,4,1,1).data;
+              const rawM=out.getContext('2d').getImageData(80,45,1,1).data;
+              const W=out.width,H=out.height;
+              const data=new Float32Array(W*H);
+              for(let y=30;y<70;y++)for(let x=50;x<110;x++)data[y*W+x]=1;
+              LIVE.lookMask={w:W,h:H,data:data,invert:false};LIVE.maskBuilt=null;
+              await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res();i.onerror=()=>rej(new Error('bg'));i.src='vendor/backgrounds/bg-lake.jpg';});
               mlPaintLook(vid,out);
               const corner=out.getContext('2d').getImageData(4,4,1,1).data;
-              const mid=out.getContext('2d').getImageData(480,270,1,1).data;
+              const mid=out.getContext('2d').getImageData(80,45,1,1).data;
+              const chip=new ImageData(4,4);
+              for(let i=0;i<chip.data.length;i+=4){chip.data[i]=10;chip.data[i+1]=20;chip.data[i+2]=30;chip.data[i+3]=255;}
+              const md=new Float32Array(16);md[5]=1;
+              mlApplyMask(chip,{w:4,h:4,data:md,invert:false});
+              const edge=[chip.data[0],chip.data[1],chip.data[2],chip.data[3]];
+              const kept=[chip.data[20],chip.data[21],chip.data[22],chip.data[23]];
               stream.getTracks().forEach(t=>t.stop());
-              meetPrefs().zoom=100;meetPrefs().bg='none';
+              LIVE.lookMask=null;meetPrefs().zoom=100;meetPrefs().bg='none';
               const frame=document.getElementById('ml_frame');
-              const opts=[...document.getElementById('ml_pref_bg').options].map(o=>o.value);
-              return {saved, corner:[corner[0],corner[1],corner[2]], mid:[mid[0],mid[1],mid[2]],
-                frame:!!frame, opts};
+              const lobbyOpts=[...document.getElementById('ml_pref_bg').options].map(o=>o.value);
+              const opts=[...bg.options].map(o=>o.value);
+              const files=await Promise.all(['vendor/mediapipe/vision_bundle.mjs','vendor/mediapipe/selfie_segmenter.tflite','vendor/mediapipe/wasm/vision_wasm_internal.wasm','vendor/backgrounds/bg-office.jpg','vendor/backgrounds/bg-meet.jpg'].map(async u=>{const resp=await fetch(u);return resp.ok;}));
+              return {saved, raw:[rawC[0],rawC[1],rawC[2],rawM[0],rawM[1],rawM[2]],
+                corner:[corner[0],corner[1],corner[2]], mid:[mid[0],mid[1],mid[2]],
+                edge, kept, frame:!!frame, opts, lobbyOpts, files:files.every(Boolean)};
             }""")
             assert isinstance(r, dict) and not r.get('err'), str(r)
-            assert r['saved'] and r['frame'], str(r)
-            assert r['opts']==['none','blur','dark','light','gradient','room'], str(r)
-            assert r['corner'][0]<80 and r['mid'][0]>120, 'wall should become the dark backdrop, the person stays: '+str(r)
-        case('meetings: preview scale and wall background', t_preview_look)
+            assert r['saved'] and r['frame'] and r['files'], str(r)
+            assert r['opts']==r['lobbyOpts']==['none','blur','lake','hills','shore','field','office','modern','classic','meet'], str(r)
+            assert min(r['raw'][0],r['raw'][1],r['raw'][2])>180 and abs(r['raw'][0]-r['raw'][2])<20, 'camera wall stays original without a mask: '+str(r)
+            assert r['raw'][3]>140 and r['raw'][3]>r['raw'][5], 'face stays camera pixels: '+str(r)
+            assert r['corner'][2]>r['corner'][0]+12, 'mask replaces only the background: '+str(r)
+            assert r['mid'][0]>140 and r['mid'][0]>r['mid'][2]+40, 'person pixels stay: '+str(r)
+            assert r['edge']==[10,20,30,0] and r['kept']==[10,20,30,255], 'mask keeps rgb: '+str(r)
+        case('meetings: camera pixels stay, picture background uses the mask', t_preview_look)
 
         br.close()
     httpd.shutdown()
