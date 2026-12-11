@@ -111,7 +111,9 @@ changelog/архитектурой или только одним докумен
   обновляй через Dropbox MCP; бинарные deliverables (`.docx`/`.pptx`/`.mp4`/`.xlsx`) и полный снимок —
   через `scripts/sync_dropbox_clone.ps1` в клоне Windows (после merge в `main`):
   `powershell -ExecutionPolicy Bypass -File .\scripts\sync_dropbox_clone.ps1`
-  (эквивалент: `git fetch origin && git reset --hard origin/main`). Не затирай
+  (эквивалент: `git fetch origin && git reset --hard origin/main`).
+  Чтобы подтянуть бинарники **и** пересобрать стек до нового `APP_VERSION` на http://localhost:8080:
+  `powershell -ExecutionPolicy Bypass -File .\scripts\update_windows.ps1`. Не затирай
   `index.html` через MCP перед pull, если это создаст конфликт с бинарниками. Папка уже git-репозиторий.
 - **Обязательно обновляй локально развёрнутое приложение** до только что выпущенной версии в том же цикле:
   пересобери и перезапусти стек (`docker compose up -d --build` / при host-network override —
