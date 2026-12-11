@@ -89,7 +89,8 @@ git push
 # merge: сам (если есть права) ИЛИ сразу попросить владельца смержить PR, затем продолжить
 
 # 7. ОБЯЗАТЕЛЬНО: синхронизировать Dropbox C:\Users\Андрей\Dropbox\Planirovanie (/Planirovanie)
-#    текст — Dropbox MCP; бинарные .docx/.pptx/.mp4/.xlsx и полный снимок — git pull в клоне
+#    текст — Dropbox MCP; бинарные .docx/.pptx/.mp4/.xlsx и полный снимок —
+#    powershell -ExecutionPolicy Bypass -File .\scripts\sync_dropbox_clone.ps1
 
 # 8. ОБЯЗАТЕЛЬНО: обновить локально развёрнутый стек до новой версии
 docker compose up -d --build
@@ -101,6 +102,8 @@ docker compose up -d --build
 > иначе — явная просьба владельцу). Без `main` цикл не завершён (см. `AGENTS.md`).
 
 > **Dropbox:** после каждого релиза обновляй `/Planirovanie` до той же версии, что в GitHub.
+> `powershell -ExecutionPolicy Bypass -File .\scripts\sync_dropbox_clone.ps1`
+> затем проверь размер файлов через Dropbox MCP `get_file_metadata`.
 > Без этого цикл не завершён (правило владельца, см. `AGENTS.md`).
 
 > **Локальный инстанс:** после каждого релиза пересобери и перезапусти docker-стек и проверь
