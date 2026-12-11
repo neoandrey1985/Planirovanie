@@ -1,6 +1,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Управление кросс-функциональной командой</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
 :root{--bg:#EEF2F7;--panel:#FFF;--panel2:#F7F9FC;--ink:#16202E;--muted:#5A6B82;--line:#DCE3EC;
 --accent:#2D5BE3;--accent-soft:#E4EBFB;--good:#1F9D6B;--warn:#C98A00;--crit:#D24545;
@@ -15,7 +16,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",syste
 header.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top .inner{display:flex;align-items:center;gap:14px;height:56px;padding:0 18px}
 .brand{font-weight:700;font-size:16px;display:flex;align-items:center;gap:9px;white-space:nowrap}
-.brand .dot{width:11px;height:11px;border-radius:3px;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.brand .logo{width:28px;height:28px;flex:none;display:block}
 .tools{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
 .dmenu{position:relative}
 .dmenu-pop{position:absolute;top:calc(100% + 6px);right:0;min-width:240px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:none;flex-direction:column;gap:1px;z-index:60}
@@ -942,7 +943,7 @@ body.ro .depc button,body.ro .depm select{display:none}
 </style>
 <header class="top"><div class="inner">
  <button class="btn iconbtn" id="menubtn" aria-label="Меню" title="Свернуть / развернуть меню">☰</button>
- <div class="brand"><span class="dot"></span>Управление кросс-функциональной командой</div>
+ <div class="brand"><svg class="logo" viewBox="0 0 128 128" aria-hidden="true"><rect x="8" y="8" width="112" height="112" rx="28" fill="var(--panel)" stroke="var(--ink)" stroke-width="6"/><path d="M28 90C48 76 66 58 90 40" fill="none" stroke="#2D5BE3" stroke-width="4.5" stroke-linecap="round"/><path d="M86 28L98 40L86 52" fill="none" stroke="#8FB0F6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 22L110 40L96 58" fill="none" stroke="#2D5BE3" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="20" y="80" width="16" height="26" rx="4.5" fill="#C9D6F8"/><rect x="42" y="62" width="16" height="44" rx="4.5" fill="#5B84F0"/><rect x="64" y="44" width="16" height="62" rx="4.5" fill="#2D5BE3"/></svg>Управление кросс-функциональной командой</div>
  <button class="btn iconbtn" id="palettebtn" title="Поиск и переход (Ctrl+K)">🔎</button>
  <div class="tools">
   <div class="dmenu" id="dmenu">
@@ -8606,9 +8607,12 @@ const NAV=[
  {g:'Система',items:[['params','Параметры','⚙️'],['integrations','Интеграции','🔌'],['calendar','Календарь','📅'],['budget','Бюджет','💰'],['checks','Проверки данных','🧪'],['eda','EDA отчёт','🔬'],['audit','Журнал событий','🧾']]},
  {g:'Справка',items:[['faq','FAQ','❓'],['support','Support','🛟']]},
 ];
-const APP_VERSION='1.81.0';const APP_DATE='2026-12-11';
+const APP_VERSION='1.82.0';const APP_DATE='2026-12-11';
 const APP_ABOUT='Кросс-функциональная команда — это группа специалистов из разных областей (разработчиков, дизайнеров, маркетологов, аналитиков, менеджеров и других), которые объединяются для работы над одним конкретным проектом или задачей. Ключевая идея в том, чтобы собрать внутри команды всех необходимых экспертов, чтобы она могла самостоятельно пройти путь от идеи до результата, не передавая задачу последовательно из одного отдела в другой.';
 const CHANGELOG=[
+{v:'1.82.0',date:'2026-12-11',items:[
+ 'Знак приложения в шапке: рамка, три столбца (роли/потоки команды), дуга спринта и шеврон роста — вместо синей точки.',
+ 'Тот же знак во вкладке браузера (favicon.svg).']},
 {v:'1.81.0',date:'2026-12-11',items:[
  'Конференции как в Streamami: расширенный каталог фонов + свой снимок в браузере, вкладки Звук/Видео/Фон/Права/Реакции в хабе и в комнате.',
  'Права участников (микрофон, камера, экран, чат, рука, реакции) с синхронизацией ведущим; 32 реакции и опциональный звук.']},
