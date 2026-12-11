@@ -324,6 +324,22 @@ def main():
             assert r['opened'] and r['closed'], 'menu open/close broken'
         case('toolbar: data actions grouped in «Данные» menu', t_toolbar)
 
+        def t_logo_mark():
+            r = page.evaluate("""()=>{
+              const logo=document.querySelector('.brand svg.logo');
+              const bars=logo?logo.querySelectorAll('rect').length:0;
+              const paths=logo?logo.querySelectorAll('path').length:0;
+              const icon=(document.querySelector('link[rel=icon]')||{}).getAttribute('href')||'';
+              const noDot=!document.querySelector('.brand .dot');
+              return {bars,paths,icon,noDot,hasLogo:!!logo};
+            }""")
+            assert r['hasLogo'], 'brand logo SVG missing'
+            assert r['noDot'], 'old accent .dot still in the brand'
+            assert r['bars'] >= 4, 'logo mark missing frame + three bars: ' + str(r['bars'])
+            assert r['paths'] >= 3, 'logo mark missing sprint arc/chevrons: ' + str(r['paths'])
+            assert r['icon'].endswith('favicon.svg'), 'tab icon missing: ' + r['icon']
+        case('header: app logo mark and favicon', t_logo_mark)
+
         # ---- 5. data quality checks engine ----
         def t_checks():
             ok = page.evaluate("()=>Array.isArray(dataChecks())")
