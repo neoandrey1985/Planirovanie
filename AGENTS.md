@@ -109,7 +109,9 @@ changelog/архитектурой или только одним докумен
   после каждого релиза/обновления — в том же цикле, что и документы. Релиз не завершён, пока Dropbox
   не совпадает с выпущенной версией. Текстовые исходники (`frontend/index.html`, тесты, скрипты, `AGENTS.md`)
   обновляй через Dropbox MCP; бинарные deliverables (`.docx`/`.pptx`/`.mp4`/`.xlsx`) и полный снимок —
-  через `git pull` / `git reset --hard origin/main` в этом клоне (после merge в `main`). Не затирай
+  через `scripts/sync_dropbox_clone.ps1` в клоне Windows (после merge в `main`):
+  `powershell -ExecutionPolicy Bypass -File .\scripts\sync_dropbox_clone.ps1`
+  (эквивалент: `git fetch origin && git reset --hard origin/main`). Не затирай
   `index.html` через MCP перед pull, если это создаст конфликт с бинарниками. Папка уже git-репозиторий.
 - **Обязательно обновляй локально развёрнутое приложение** до только что выпущенной версии в том же цикле:
   пересобери и перезапусти стек (`docker compose up -d --build` / при host-network override —
