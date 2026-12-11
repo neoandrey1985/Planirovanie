@@ -41,5 +41,6 @@ if ($verLine -and $verLine.Matches.Count -gt 0) {
   Write-Host ('APP_VERSION = {0}' -f $verLine.Matches[0].Groups[1].Value)
 }
 
-Write-Host 'Done. Rebuild local stack if needed:'
-Write-Host '  docker compose up -d --build'
+Write-Host 'Done. To rebuild the local stack and switch the UI to this version, run:'
+Write-Host '  powershell -ExecutionPolicy Bypass -File .\scripts\update_windows.ps1'
+Write-Host 'or:  docker compose up -d --build   then Ctrl+F5 in the browser'
