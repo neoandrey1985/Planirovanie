@@ -1580,17 +1580,19 @@ def main():
               const rituals=v3.querySelectorAll('.conf-card').length;
               const pol=!!v3.querySelector('.conf-pol summary');
               v3.querySelector('[data-conf-tab="settings"]').click();
+              const setNav=!!v3.querySelector('[data-conf-set="sound"]')&&!!v3.querySelector('[data-conf-set="rights"]')&&!!v3.querySelector('[data-conf-set="reacts"]');
+              const soundBtn=v3.querySelector('[data-conf-set="sound"]');if(soundBtn)soundBtn.click();
               const mic=[...v3.querySelectorAll('label')].some(l=>l.textContent.indexOf('микрофоном')>=0);
               views();activate('daily');
               const still=!!document.querySelector('#v_daily .meet-room');
               const btns=['ml_mic','ml_cam','ml_record','ml_enter','ml_rec','ml_more'].map(id=>!!document.getElementById(id));
               return {hub, titles, saved:saved.length===1&&saved[0].title==='С заказчиком'&&/^c[a-z0-9]{4,24}$/.test(saved[0].id),
-                instant:instant.length===1, rituals:rituals>=7, pol, mic, still, btns, prefs:ST.meetPrefs.micOn===false};
+                instant:instant.length===1, rituals:rituals>=7, pol, setNav, mic, still, btns, prefs:ST.meetPrefs.micOn===false};
              }catch(e){return {err:e.message};}
              finally{const n=JSON.parse(keep);Object.keys(ST).forEach(k=>delete ST[k]);Object.assign(ST,n);setPerm('editor');applyPerms();views();activate('dash');}}""")
             assert isinstance(r, dict) and not r.get('err'), str(r)
             assert r['hub'] and 'ВКС' in r['titles'] and 'Сохранённые комнаты' in r['titles'] and 'Сейчас' in r['titles'], str(r)
-            assert r['saved'] and r['instant'] and r['rituals'] and r['pol'] and r['mic'] and r['still'] and r['prefs'], str(r)
+            assert r['saved'] and r['instant'] and r['rituals'] and r['pol'] and r['setNav'] and r['mic'] and r['still'] and r['prefs'], str(r)
             assert r['btns']==[True,True,True,True,True,True], str(r)
         case('meetings: conferences section, own rooms, device prefs', t_conferences)
 
@@ -1639,6 +1641,49 @@ def main():
             assert r['fn'] and r['joinBlank'] and r['opened'] and not r['modal'], str(r)
             assert r['autoHas'] and r['manual'] and r['items'] and r['backAuto'] and r['saved'], str(r)
         case('meetings: conferences agenda auto/manual + join new tab', t_conf_agenda_newtab)
+
+        def t_conf_streamami_parity():
+            r = page.evaluate("""()=>{
+              try{
+                setPerm('editor');applyPerms();
+                try{sessionStorage.setItem('confHubTab','settings');sessionStorage.setItem('confSetTab','bg');}catch(e){}
+                views();activate('conferences');
+                const sets=[...document.querySelectorAll('#v_conferences [data-conf-set]')].map(b=>b.textContent).join('|');
+                const sheet=[...document.querySelectorAll('#ml_set_tabs [data-set-tab]')].map(b=>b.textContent).join('|');
+                const reacts=document.querySelectorAll('#ml_reactpop [data-react]').length;
+                const rights=(()=>{
+                  const prevMod=mlIsModNow, prevRoom=LIVE.room, prevRights=LIVE.rights;
+                  const react=document.getElementById('ml_react'), hand=document.getElementById('ml_hand'), chat=document.getElementById('ml_chat_in'), screen=document.getElementById('ml_screen'), attach=document.getElementById('ml_chat_attach');
+                  const prev={rd:react.style.display, hd:hand.style.display, sd:screen.style.display, cd:chat.disabled, ad:attach.disabled};
+                  mlIsModNow=()=>false; LIVE.room={localParticipant:null};
+                  LIVE.rights=mlNormalizeRights({mic:false,cam:false,screen:false,chat:false,hand:false,react:false});
+                  mlApplyRights();
+                  const locked=react.style.display==='none' && hand.style.display==='none' && chat.disabled===true;
+                  mlIsModNow=prevMod; LIVE.room=prevRoom; LIVE.rights=prevRights;
+                  react.style.display=prev.rd; hand.style.display=prev.hd; screen.style.display=prev.sd; chat.disabled=prev.cd; attach.disabled=prev.ad;
+                  document.querySelector('#v_conferences [data-conf-set="rights"]').click();
+                  const labels=document.querySelector('#v_conferences .conf-set-body').textContent;
+                  document.querySelector('#v_conferences [data-conf-set="reacts"]').click();
+                  const shown=document.querySelectorAll('#v_conferences [data-react]').length;
+                  document.querySelector('#v_conferences [data-conf-set="bg"]').click();
+                  return {locked:locked, mic:labels.indexOf('Можно включать микрофон')>=0, chat:labels.indexOf('Можно писать в чат')>=0, shown:shown};
+                })();
+                const add=!!document.querySelector('#v_conferences [data-bg-add]');
+                const kinds=Object.keys(ML_BG).length;
+                const kitchen=!!ML_BG.kitchen && !!ML_BG_SRC.kitchen;
+                localStorage.removeItem('planapp:backgrounds');
+                const id=mlAddCustomBg('data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','Проба');
+                const custom=!!id && mlKnownBg(id) && mlBgCatalog().some(x=>x.k===id);
+                mlRemoveCustom(id);localStorage.removeItem('planapp:backgrounds');
+                return {sets, sheet, reacts, rights, add, kinds, kitchen, custom, store:ML_BG_STORE==='planapp:backgrounds'};
+              }catch(e){return {err:e.message||String(e)};}
+            }""")
+            assert isinstance(r, dict) and not r.get('err'), str(r)
+            assert r['add'] and r['kinds']>=26 and r['kitchen'] and r['custom'] and r['store'], str(r)
+            assert 'Звук' in r['sets'] and 'Права участников' in r['sets'] and 'Реакции' in r['sets'], str(r)
+            assert r['sheet']=='Звук|Видео|Фон на встрече|Права участников|Реакции', str(r)
+            assert r['reacts']>=32 and r['rights']['locked'] and r['rights']['mic'] and r['rights']['chat'] and r['rights']['shown']>=32, str(r)
+        case('meetings: conferences Streamami parity — backgrounds, rights, reactions', t_conf_streamami_parity)
 
         def t_lobby_buttons():
             r = page.evaluate("""()=>{
@@ -1720,12 +1765,15 @@ def main():
             r = page.evaluate("""async()=>{
               setPerm('editor');applyPerms();
               try{sessionStorage.setItem('confHubTab','settings');}catch(e){}
+              try{sessionStorage.setItem('confSetTab','bg');}catch(e){}
               views();activate('conferences');
               const v=document.getElementById('v_conferences');
               const setTab=v.querySelector('[data-conf-tab="settings"]');if(setTab)setTab.click();
+              const videoBtn=v.querySelector('[data-conf-set="video"]');if(videoBtn)videoBtn.click();
               const zoom=v.querySelector('input[type=range]');
-              const cell=v.querySelector('.ml-bggrid [data-bg="lake"]');
               zoom.value='130';zoom.dispatchEvent(new Event('input'));
+              const bgBtn=v.querySelector('[data-conf-set="bg"]');if(bgBtn)bgBtn.click();
+              const cell=v.querySelector('.ml-bggrid [data-bg="lake"]');
               cell.click();
               const saved=meetPrefs().zoom===130&&meetPrefs().bg==='lake';
               const src=document.createElement('canvas');src.width=160;src.height=90;
@@ -1766,7 +1814,7 @@ def main():
             }""")
             assert isinstance(r, dict) and not r.get('err'), str(r)
             assert r['saved'] and r['frame'] and r['files'], str(r)
-            assert r['lobbyOpts']==r['gridOpts']==r['confOpts']==['none','blur','lake','hills','shore','field','office','modern','classic','meet'], str(r)
+            assert r['lobbyOpts']==r['gridOpts']==r['confOpts']==['none','blur','lake','hills','shore','field','kitchen','cafe','amber','home','office','modern','classic','loft','plants','atrium','studio','library','meet','board','glass','dusk','skyline','lounge','waves','dots'], str(r)
             assert min(r['raw'][0],r['raw'][1],r['raw'][2])>180 and abs(r['raw'][0]-r['raw'][2])<20, 'camera wall stays original without a mask: '+str(r)
             assert r['raw'][3]>140 and r['raw'][3]>r['raw'][5], 'face stays camera pixels: '+str(r)
             assert r['corner'][2]>r['corner'][0]+12, 'mask replaces only the background: '+str(r)
@@ -1780,6 +1828,7 @@ def main():
               m.classList.add('open');mlLobby(false);
               document.getElementById('ml_settings').click();
               const sheet=!document.getElementById('ml_settings_panel').hidden;
+              mlSetSheetTab('bg');
               const cells=document.querySelectorAll('#ml_set_bg [data-bg]').length;
               document.getElementById('ml_set_bg').querySelector('[data-bg="blur"]').click();
               const bg=meetPrefs().bg;
@@ -1799,7 +1848,7 @@ def main():
               return {sheet, cells, bg, closed, chat, rows, pop, noise, ico};
             }""")
             assert isinstance(r, dict), str(r)
-            assert r['sheet'] and r['closed'] and r['cells']==10 and r['bg']=='blur', 'settings/bg: '+str(r)
+            assert r['sheet'] and r['closed'] and r['cells']>=26 and r['bg']=='blur', 'settings/bg: '+str(r)
             assert r['chat'] and r['rows']==1 and r['pop'] and r['noise'] and r['ico'], 'chat/devices: '+str(r)
         case('meetings: zoom-like bar, settings grid, chat and device menu', t_zoom_chrome)
 
@@ -2044,24 +2093,31 @@ def main():
                 document.getElementById('ml_settings').click();
                 const sheetEl=document.getElementById('ml_settings_panel');
                 const sheet=!sheetEl.hidden;
-                const setTabs=!!document.querySelector('#ml_set_tabs [data-set-tab="dev"].on');
+                const setTabs=!!document.querySelector('#ml_set_tabs [data-set-tab="sound"].on')
+                  &&!!document.querySelector('#ml_set_tabs [data-set-tab="rights"]')
+                  &&!!document.querySelector('#ml_set_tabs [data-set-tab="reacts"]');
                 const box=sheetEl.getBoundingClientRect();
                 const room=document.querySelector('#meetlive .ml-box').getBoundingClientRect();
-                const compact=box.width>0&&box.width<=440&&box.width<room.width*0.85;
+                const layout=!!document.querySelector('#ml_settings_panel .ml-set-layout')&&box.width>0&&box.width<=760&&box.width<=room.width;
                 const frame=document.getElementById('ml_set_frame');
-                const smallPrev=!!frame&&frame.getBoundingClientRect().height<=130;
+                const prevOk=!!frame&&!frame.hidden&&frame.getBoundingClientRect().height<=160;
                 const noise=document.querySelector('#ml_set_noise')&&getComputedStyle(document.querySelector('label:has(#ml_set_noise)')).flexDirection==='row';
                 mlSetSheetTab('bg');
                 const bgPane=!document.querySelector('[data-set-pane="bg"]').hidden;
+                const addBg=!!document.querySelector('#ml_set_bg [data-bg-add]');
+                mlSetSheetTab('reacts');
+                const reactN=document.querySelectorAll('#ml_reacts_box [data-react]').length;
                 mlClosePops();document.getElementById('ml_side').hidden=true;m.classList.remove('open');mlLobby(true);
-                return {hubTabs,joinFirst,polClosed,settingsOn,panelLab,side,boVisible,trVisible,more,sheet,setTabs,bgPane,compact,smallPrev,noise,w:Math.round(box.width)};
+                const hubSets=[...document.querySelectorAll('#v_conferences [data-conf-set]')].map(b=>b.textContent);
+                return {hubTabs,joinFirst,polClosed,settingsOn,panelLab,side,boVisible,trVisible,more,sheet,setTabs,bgPane,layout,prevOk,noise,addBg,reactN,hubSets,w:Math.round(box.width)};
               }catch(e){return {err:e.message||String(e)};}
             }""")
             assert isinstance(r, dict) and not r.get('err'), str(r)
             assert r['hubTabs'] and r['joinFirst'] and r['polClosed'] and r['settingsOn'], 'hub: '+str(r)
             assert r['panelLab'] and r['side'] and r['boVisible'] and r['trVisible'], 'side: '+str(r)
             assert r['more'] and r['sheet'] and r['setTabs'] and r['bgPane'], 'chrome: '+str(r)
-            assert r['compact'] and r['smallPrev'] and r['noise'], 'compact settings card: '+str(r)
+            assert r['layout'] and r['prevOk'] and r['noise'] and r['addBg'] and r['reactN']>=32, 'settings layout: '+str(r)
+            assert 'Права участников' in r['hubSets'] and 'Реакции' in r['hubSets'], 'hub sets: '+str(r)
         case('meetings: conferences hub tabs + room panel/more/settings ergonomics', t_meet_conf_ergonomics)
 
         br.close()
